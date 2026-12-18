@@ -32,7 +32,7 @@
 </nav></div></header><main id="main"><article class="article">
 <p class="tag">Kubernetes troubleshooting</p>
 <h1>CrashLoopBackOff in Kubernetes: 5 Real Reasons + Debugging Checklist</h1>
-<p class="meta">By Sumedh Lokhande • 18 Dec 2026 • Basic → Bottleneck → Solution</p>
+<p class="meta">By Sumedh Lokhande • 18 Dec 2026 • Basics → Find the Bottleneck → Solution</p>
 <p><strong>Short answer:</strong> CrashLoopBackOff is not the root cause. It is a state that means your container started, exited, and Kubernetes is restarting it with increasing delay. Ghabrao mat. Pehle logs dekho. The real question is simple: <em>container exit kyun ho raha hai?</em></p>
 <p>Main hoon Sumedh, 5 saal se DevOps aur cloud mein production sambhal raha hoon. In this article I will use the same format as my videos: first the basics, then how to find the bottleneck, then how to solve the issue. This flow works in production and also sounds strong in interviews because it shows thinking, not only commands.</p>
 <h2>Part 1: Basics — CrashLoopBackOff actually means what?</h2>
