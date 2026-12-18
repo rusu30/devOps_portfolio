@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OOMKilled in Kubernetes: Exit Code 137 Explained + Real Fix | Sumedh Lokhande</title>
+<meta name="description" content="OOMKilled and Exit Code 137 explained with basics, bottleneck finding, memory leak vs small limit, JVM heap, fixes, checklist and interview answer.">
+<link rel="canonical" href="https://sumedhlokhande.in/blog/oomkilled-kubernetes-exit-code-137/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="OOMKilled in Kubernetes: Exit Code 137 Explained + Real Fix | Sumedh Lokhande">
+<meta property="og:description" content="OOMKilled and Exit Code 137 explained with basics, bottleneck finding, memory leak vs small limit, JVM heap, fixes, checklist and interview answer.">
+<meta property="og:url" content="https://sumedhlokhande.in/blog/oomkilled-kubernetes-exit-code-137/">
+<meta property="og:site_name" content="Sumedh Lokhande">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<!-- TODO after setup: replace this comment with Google Search Console verification meta tag if using HTML-tag verification. Domain verification via Hostinger DNS TXT is preferred. -->
+<!-- TODO after setup: add GA4 gtag.js here using your real Measurement ID (format G-XXXXXXXXXX). Do not invent an ID. -->
+<!-- TODO after AdSense approval: add the exact Google AdSense code supplied in your AdSense account here. Do not invent a publisher ID. -->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "OOMKilled in Kubernetes: Exit Code 137 Explained + Real Fix", "description": "OOMKilled and Exit Code 137 explained with basics, bottleneck finding, memory leak vs small limit, JVM heap, fixes, checklist and interview answer.", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "author": {"@type": "Person", "name": "Sumedh Keshavrao Lokhande", "url": "https://sumedhlokhande.in/about/"}, "publisher": {"@type": "Person", "name": "Sumedh Lokhande"}, "mainEntityOfPage": "https://sumedhlokhande.in/blog/oomkilled-kubernetes-exit-code-137/"}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap nav">
+<a class="brand" href="../../index.html">Sumedh <span>Lokhande</span></a>
+<button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+<nav class="menu" id="menu" aria-label="Main navigation">
+<a href="../../index.html">Home</a>
+<a href="../../blog/index.html" aria-current="page">Blog</a>
+<a href="../../about/index.html">About</a>
+<a href="../../contact/index.html">Contact</a>
+<a class="btn primary" href="https://sumedhlokhande.in/">View My Portfolio</a>
+</nav></div></header><main id="main"><article class="article">
+<p class="tag">Kubernetes memory</p>
+<h1>OOMKilled in Kubernetes: Exit Code 137 Explained + Real Fix</h1>
+<p class="meta">By Sumedh Lokhande • 18 Dec 2026 • Basic → Bottleneck → Solution</p>
+<p><strong>Short answer:</strong> OOMKilled means the container used more memory than allowed and was killed. Exit code 137 is the common signature. But the first fix is not always “RAM badha do”. Pehle bottleneck samjho: limit chhoti hai, usage zyada hai, ya memory leak hai?</p>
+<p>Main hoon Sumedh, 5 saal se DevOps aur cloud mein production sambhal raha hoon. OOMKilled is one of those incidents where a quick limit increase can hide the real problem for a few days and then return during peak traffic. This article follows my format: basics first, bottleneck second, solution third.</p>
+<h2>Part 1: Basics — request, limit and OOMKilled</h2>
+<p>A memory <strong>request</strong> is what Kubernetes uses for scheduling. It helps decide whether a node has enough capacity for the pod. A memory <strong>limit</strong> is the maximum memory the container is allowed to use. If the container tries to use more than the limit, the Linux kernel can kill the process. Kubernetes then shows reason OOMKilled.</p>
+<p>Simple analogy: request is the seat you booked, limit is the size of your dabba. If you keep stuffing food beyond the dabba, the lid will not close. In containers, the process is killed instead of politely asking for a bigger dabba.</p>
+<pre><code>resources:
+  requests:
+    memory: "256Mi"
+  limits:
+    memory: "512Mi"</code></pre>
+<p>Exit code 137 comes from 128 + 9. Signal 9 is SIGKILL, meaning the process was forcefully killed. OOMKilled is a very common reason, but always confirm with pod status and events instead of assuming from the number alone.</p>
+<p>Also understand container limit versus node memory. A pod can be OOMKilled because it crossed its own container limit even when the node still has free memory. Separately, node pressure can cause evictions when the node itself runs out of memory. The debugging path is similar, but the fix may differ.</p>
+<h2>Part 2: Bottleneck kaise dhoondhein?</h2>
+<h3>Step 1: Proof describe se lo</h3>
+<pre><code>kubectl describe pod POD_NAME
+kubectl get pod POD_NAME -o yaml</code></pre>
+<p>In describe output, check Last State, Reason, Exit Code, restart count, requests and limits. If Reason is OOMKilled and Exit Code is 137, you have proof. Then check events for memory pressure, eviction or probe failures that may also be present.</p>
+<h3>Step 2: Metrics aur graph ka shape dekho</h3>
+<pre><code>kubectl top pod POD_NAME --containers
+kubectl top node</code></pre>
+<p><code>kubectl top</code> gives a current snapshot if metrics-server is available. For incidents, graphs are better. In Prometheus/Grafana, compare container memory working set with limit over time. The shape tells the story.</p>
+<p>If memory rises slowly in a straight line and restarts bring temporary peace, suspect a <strong>memory leak</strong>. If memory spikes with traffic, batch jobs or one large request, suspect <strong>capacity or workload spike</strong>. If usage is always close to limit during normal traffic, the <strong>limit may be genuinely small</strong>. If the app is Java/JVM and heap plus native memory exceeds the container limit, check <strong>runtime sizing</strong>.</p>
+<h3>Step 3: Four cases pehchano</h3>
+<p><strong>Case 1: Limit genuinely small.</strong> The application is healthy, graphs are stable, and normal traffic needs more memory than the limit. Right-size requests and limits using real usage, load testing and headroom.</p>
+<p><strong>Case 2: Memory leak.</strong> Usage keeps growing even when traffic is flat. Increasing RAM only buys time. Capture heap dumps or profiles, check caches without eviction, large objects kept in memory, connection leaks and background jobs accumulating data.</p>
+<p><strong>Case 3: JVM or runtime heap bigger than container.</strong> A Java app may set heap based on host memory instead of container limit, then add metaspace, thread stacks, direct buffers and native memory. The total crosses the limit. Use container-aware settings such as MaxRAMPercentage where appropriate and test under load.</p>
+<p><strong>Case 4: One bada request or batch spike.</strong> A report export, file upload, image processing job or analytics query loads too much data at once. Streaming, pagination, chunking, queue-based processing and backpressure are better than giving every replica huge memory.</p>
+<h2>Part 3: Solution — right fix, not only bigger RAM</h2>
+<p>Start with evidence. If limit is small, increase it carefully and also set a realistic request so scheduling stays honest. If leak is suspected, fix code and add memory alerts before the next crash. If runtime heap is the issue, tune heap and native memory together. If spikes come from large work, redesign the work into smaller chunks.</p>
+<p>For production safety, roll out changes gradually. Watch memory usage, restart count, latency, error rate and node pressure. Keep rollback ready. A limit increase without monitoring is only a guess with YAML.</p>
+<pre><code>resources:
+  requests:
+    memory: "512Mi"
+  limits:
+    memory: "1Gi"</code></pre>
+<p>Do not copy these numbers blindly. Your correct values depend on application behaviour, traffic, heap settings and node capacity. Use graphs from normal and peak periods, then leave sensible headroom.</p>
+<div class="callout"><h2>Prevention checklist</h2><ul class="checklist">
+<li>Alert when memory crosses 80% of limit for a sustained period.</li>
+<li>Dashboard memory usage vs limit for every critical workload.</li>
+<li>Set requests and limits for all production containers.</li>
+<li>Load test memory before major releases.</li>
+<li>Review JVM/runtime container-aware settings.</li>
+<li>Use streaming and pagination for large data.</li>
+<li>Track restart count and OOMKilled events in alerts.</li>
+<li>After every OOM incident, write the bottleneck and fix clearly.</li></ul></div>
+<h2>Interview answer</h2>
+<p>“First I confirm OOMKilled from describe output and exit code 137. Then I compare memory usage with limit in graphs. If usage grows continuously, I suspect a leak. If it spikes with traffic, I check capacity and large requests. If JVM heap is involved, I verify container-aware settings. Only after identifying the bottleneck do I right-size limits or fix code, and I add alerts for prevention.”</p>
+<h2>FAQ</h2>
+<h3>Does increasing memory limit always fix OOMKilled?</h3><p>No. It helps only when the limit is genuinely small. With a leak, bigger RAM delays the crash and can waste node capacity.</p>
+<h3>What is the difference between request and limit?</h3><p>Request helps scheduling. Limit is the maximum allowed usage. Both should be based on real metrics.</p>
+<h3>Can OOMKilled cause CrashLoopBackOff?</h3><p>Yes. If the container keeps getting killed and restarted, the pod can enter CrashLoopBackOff. Read my <a href="../crashloopbackoff-kubernetes/index.html">CrashLoopBackOff debugging guide</a> for the full flow.</p>
+<p>For Hinglish production lessons, visit <a href="https://youtube.com/@sumedhlokhande">Production Down Hai by Sumedh on YouTube</a>. Ghabrao mat. Pehle logs dekho.</p>
+
+<div class="card author"><div class="avatar" aria-hidden="true">SL</div><div>
+<h2>About the author</h2><p><strong>Sumedh Keshavrao Lokhande</strong> is an SRE / Cloud / Platform Engineer from Hyderabad with 5 years of DevOps and cloud experience. He creates <a href="https://youtube.com/@sumedhlokhande">Production Down Hai by Sumedh</a>, a Hinglish channel for Kubernetes, DevOps and real production lessons.</p>
+<p><a href="../../about/index.html">About Sumedh</a> • <a href="../../blog/index.html">More articles</a> • <a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a> • <a href="https://github.com/rusu30">GitHub</a></p>
+</div></div></article></main><footer><div class="wrap">
+<p><strong>Production Down Hai by Sumedh</strong> — DevOps, Kubernetes and SRE lessons in simple Hinglish and clear English.</p>
+<div class="links">
+<a href="../../blog/index.html">Blog</a><a href="../../about/index.html">About</a><a href="../../contact/index.html">Contact</a>
+<a href="../../privacy-policy/index.html">Privacy Policy</a><a href="../../terms/index.html">Terms</a><a href="../../disclaimer/index.html">Disclaimer</a>
+<a href="https://youtube.com/@sumedhlokhande">YouTube</a><a href="https://github.com/rusu30">GitHub</a><a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a>
+</div><p>© <span data-year>2026</span> Sumedh Keshavrao Lokhande. Ghabrao mat. Pehle logs dekho.</p>
+</div></footer>
+<script src="../../assets/js/main.js" defer></script>
+</body></html>
