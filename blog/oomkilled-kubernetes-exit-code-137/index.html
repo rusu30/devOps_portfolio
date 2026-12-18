@@ -32,7 +32,7 @@
 </nav></div></header><main id="main"><article class="article">
 <p class="tag">Kubernetes memory</p>
 <h1>OOMKilled in Kubernetes: Exit Code 137 Explained + Real Fix</h1>
-<p class="meta">By Sumedh Lokhande • 18 Dec 2026 • Basic → Bottleneck → Solution</p>
+<p class="meta">By Sumedh Lokhande • 18 Dec 2026 • Basics → Find the Bottleneck → Solution</p>
 <p><strong>Short answer:</strong> OOMKilled means the container used more memory than allowed and was killed. Exit code 137 is the common signature. But the first fix is not always “RAM badha do”. Pehle bottleneck samjho: limit chhoti hai, usage zyada hai, ya memory leak hai?</p>
 <p>Main hoon Sumedh, 5 saal se DevOps aur cloud mein production sambhal raha hoon. OOMKilled is one of those incidents where a quick limit increase can hide the real problem for a few days and then return during peak traffic. This article follows my format: basics first, bottleneck second, solution third.</p>
 <h2>Part 1: Basics — request, limit and OOMKilled</h2>
