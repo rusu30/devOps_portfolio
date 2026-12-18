@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrashLoopBackOff in Kubernetes: 5 Real Reasons + Debugging Checklist | Sumedh Lokhande</title>
+<meta name="description" content="CrashLoopBackOff is a symptom, not the root cause. Learn kubectl describe, previous logs, exit codes, 5 real reasons, fixes, checklist and interview answer.">
+<link rel="canonical" href="https://sumedhlokhande.in/blog/crashloopbackoff-kubernetes/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CrashLoopBackOff in Kubernetes: 5 Real Reasons + Debugging Checklist | Sumedh Lokhande">
+<meta property="og:description" content="CrashLoopBackOff is a symptom, not the root cause. Learn kubectl describe, previous logs, exit codes, 5 real reasons, fixes, checklist and interview answer.">
+<meta property="og:url" content="https://sumedhlokhande.in/blog/crashloopbackoff-kubernetes/">
+<meta property="og:site_name" content="Sumedh Lokhande">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<!-- TODO after setup: replace this comment with Google Search Console verification meta tag if using HTML-tag verification. Domain verification via Hostinger DNS TXT is preferred. -->
+<!-- TODO after setup: add GA4 gtag.js here using your real Measurement ID (format G-XXXXXXXXXX). Do not invent an ID. -->
+<!-- TODO after AdSense approval: add the exact Google AdSense code supplied in your AdSense account here. Do not invent a publisher ID. -->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "CrashLoopBackOff in Kubernetes: 5 Real Reasons + Debugging Checklist", "description": "CrashLoopBackOff is a symptom, not the root cause. Learn kubectl describe, previous logs, exit codes, 5 real reasons, fixes, checklist and interview answer.", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "author": {"@type": "Person", "name": "Sumedh Keshavrao Lokhande", "url": "https://sumedhlokhande.in/about/"}, "publisher": {"@type": "Person", "name": "Sumedh Lokhande"}, "mainEntityOfPage": "https://sumedhlokhande.in/blog/crashloopbackoff-kubernetes/"}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap nav">
+<a class="brand" href="../../index.html">Sumedh <span>Lokhande</span></a>
+<button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+<nav class="menu" id="menu" aria-label="Main navigation">
+<a href="../../index.html">Home</a>
+<a href="../../blog/index.html" aria-current="page">Blog</a>
+<a href="../../about/index.html">About</a>
+<a href="../../contact/index.html">Contact</a>
+<a class="btn primary" href="https://sumedhlokhande.in/">View My Portfolio</a>
+</nav></div></header><main id="main"><article class="article">
+<p class="tag">Kubernetes troubleshooting</p>
+<h1>CrashLoopBackOff in Kubernetes: 5 Real Reasons + Debugging Checklist</h1>
+<p class="meta">By Sumedh Lokhande • 18 Dec 2026 • Basic → Bottleneck → Solution</p>
+<p><strong>Short answer:</strong> CrashLoopBackOff is not the root cause. It is a state that means your container started, exited, and Kubernetes is restarting it with increasing delay. Ghabrao mat. Pehle logs dekho. The real question is simple: <em>container exit kyun ho raha hai?</em></p>
+<p>Main hoon Sumedh, 5 saal se DevOps aur cloud mein production sambhal raha hoon. In this article I will use the same format as my videos: first the basics, then how to find the bottleneck, then how to solve the issue. This flow works in production and also sounds strong in interviews because it shows thinking, not only commands.</p>
+<h2>Part 1: Basics — CrashLoopBackOff actually means what?</h2>
+<p>A pod contains one or more containers. When the main container process exits, Kubernetes may restart it depending on the restart policy. If it keeps exiting quickly, Kubernetes waits longer between restarts. That waiting period is the “backoff”. So the status is telling you, “I tried, it died, I am waiting before trying again.”</p>
+<p>Think of it like a lift that keeps stopping between floors. The display says “lift stopped”, but that is not the fault. The fault could be power, a sensor, a door switch or overload. In Kubernetes, the fault is usually in application logs, pod events, configuration, probes, image/command, memory, or a dependency.</p>
+<pre><code>kubectl get pods
+kubectl describe pod POD_NAME
+kubectl logs POD_NAME --previous</code></pre>
+<p>These three commands solve most beginner confusion. <code>get pods</code> confirms status and restart count. <code>describe</code> shows events, last state, reason and exit code. <code>logs --previous</code> shows why the crashed container died, not only what the new container is doing now.</p>
+<h2>Part 2: Bottleneck kaise dhoondhein?</h2>
+<h3>Step 1: Describe karo, guess mat karo</h3>
+<p>Run <code>kubectl describe pod POD_NAME</code> and read the container section carefully. Look for <strong>Last State: Terminated</strong>, <strong>Reason</strong>, <strong>Exit Code</strong>, restart count, image name, command, environment variables, mounts and resource limits. Then scroll to <strong>Events</strong> at the bottom. Events often say the truth in plain English: probe failed, image pull failed, container could not start, or permission denied.</p>
+<pre><code>Last State:     Terminated
+Reason:         OOMKilled
+Exit Code:      137
+Restart Count:  7</code></pre>
+<p>Exit code 137 usually points to OOMKilled. Exit code 1 usually means application error. Exit code 0 can mean the process finished successfully or the command was wrong for a long-running service. Do not treat exit codes as magic; use them as direction.</p>
+<h3>Step 2: Previous logs padho</h3>
+<p>Normal logs can mislead you during CrashLoopBackOff because the current container may have just started. Previous logs belong to the container that crashed. Use <code>kubectl logs POD_NAME --previous --tail=100</code>. Read the last meaningful lines and the first clear error. Database connection refused, missing environment variable, config file not found and permission denied are common clues.</p>
+<p>If the pod has multiple containers, add <code>-c CONTAINER_NAME</code>. If logs are empty, the container may be failing before the application logger starts, so events and describe output become even more important.</p>
+<h3>Step 3: Five real reasons to check</h3>
+<p><strong>1. Application crash or bad config.</strong> The app starts, cannot connect to the database, misses a secret, uses a wrong port, or reads a bad config file and exits. Fix the config, validate required environment variables at startup, and make error messages clear.</p>
+<p><strong>2. OOMKilled.</strong> The container crosses its memory limit and is killed. Exit code 137 is the signature. Do not only increase RAM. Check whether the limit is genuinely small, traffic spiked, or memory is leaking slowly. I explain this deeply in <a href="../oomkilled-kubernetes-exit-code-137/index.html">OOMKilled in Kubernetes: Exit Code 137 Explained</a>.</p>
+<p><strong>3. Liveness probe killing a slow app.</strong> The application is healthy but takes two minutes to start. The liveness probe checks too early, fails repeatedly, and Kubernetes restarts the container before it becomes ready. Use a startup probe for slow-starting applications and keep liveness for truly dead processes.</p>
+<p><strong>4. Wrong image, command or permission.</strong> Wrong tag, missing entrypoint, script without execute permission, or architecture mismatch can stop the container immediately. Events often show “failed to start container”. Test the image locally and add a smoke test in CI before pushing.</p>
+<p><strong>5. Dependency not ready.</strong> Database, cache, queue or DNS is unavailable, or a network policy blocks traffic. The app tries once, fails and exits. Production applications should retry with backoff and expose readiness correctly instead of dying instantly.</p>
+<h2>Part 3: Solution — fix the cause, then prevent repeat</h2>
+<p>Once evidence points to a reason, make the smallest safe fix. Correct the secret or config. Adjust memory only after checking usage graphs. Add or tune startup, readiness and liveness probes separately. Fix image tags and entrypoints in the pipeline. Add retry with backoff for dependencies. Then watch restart count, logs, readiness and error rate after rollout.</p>
+<p>Prevention is where SRE thinking shows. Add alerts for restart rate and CrashLoopBackOff duration. Keep dashboards for memory, CPU, probe failures and dependency errors. Use Helm values reviews for resources and probes. In CI, run the container, check the health endpoint, and fail the build if the image cannot start. For production changes, use gradual rollout and rollback criteria.</p>
+<div class="callout"><h2>60-second checklist</h2><ol class="checklist">
+<li><code>kubectl get pods</code> — confirm status and restarts.</li>
+<li><code>kubectl describe pod POD_NAME</code> — events, reason, exit code.</li>
+<li><code>kubectl logs POD_NAME --previous --tail=100</code> — real crash error.</li>
+<li>Check config, secrets, image, command and permissions.</li>
+<li>Check memory limit, usage graph and OOMKilled signs.</li>
+<li>Check startup/readiness/liveness probes.</li>
+<li>Check dependency, DNS and network policy.</li>
+<li>Fix one cause, roll out safely, watch restarts and alerts.</li></ol></div>
+<h2>Interview answer</h2>
+<p>“CrashLoopBackOff is a symptom, not a root cause. I first check pod events and last terminated state with describe, then previous logs and exit code. If it is OOMKilled, I check memory graphs and limits. If probe failure is shown, I review startup and liveness settings. After fixing, I add alerts and prevention so the same incident does not repeat.”</p>
+<h2>FAQ</h2>
+<h3>Should I delete the pod?</h3><p>Deleting a pod may recreate it, but if the deployment, config or image is wrong, the new pod will crash again. First collect describe output and previous logs.</p>
+<h3>Why are logs empty?</h3><p>The container may fail before logging starts, or you may be reading the wrong container. Check events, command, image and previous logs with the container name.</p>
+<h3>Is CrashLoopBackOff always serious?</h3><p>If the workload should be running, yes. It means users may see errors or reduced capacity. Treat restart rate as a production signal.</p>
+<p>Watch practical DevOps lessons on <a href="https://youtube.com/@sumedhlokhande">Production Down Hai by Sumedh</a>, and read the next article on <a href="../oomkilled-kubernetes-exit-code-137/index.html">OOMKilled and Exit Code 137</a>.</p>
+
+<div class="card author"><div class="avatar" aria-hidden="true">SL</div><div>
+<h2>About the author</h2><p><strong>Sumedh Keshavrao Lokhande</strong> is an SRE / Cloud / Platform Engineer from Hyderabad with 5 years of DevOps and cloud experience. He creates <a href="https://youtube.com/@sumedhlokhande">Production Down Hai by Sumedh</a>, a Hinglish channel for Kubernetes, DevOps and real production lessons.</p>
+<p><a href="../../about/index.html">About Sumedh</a> • <a href="../../blog/index.html">More articles</a> • <a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a> • <a href="https://github.com/rusu30">GitHub</a></p>
+</div></div></article></main><footer><div class="wrap">
+<p><strong>Production Down Hai by Sumedh</strong> — DevOps, Kubernetes and SRE lessons in simple Hinglish and clear English.</p>
+<div class="links">
+<a href="../../blog/index.html">Blog</a><a href="../../about/index.html">About</a><a href="../../contact/index.html">Contact</a>
+<a href="../../privacy-policy/index.html">Privacy Policy</a><a href="../../terms/index.html">Terms</a><a href="../../disclaimer/index.html">Disclaimer</a>
+<a href="https://youtube.com/@sumedhlokhande">YouTube</a><a href="https://github.com/rusu30">GitHub</a><a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a>
+</div><p>© <span data-year>2026</span> Sumedh Keshavrao Lokhande. Ghabrao mat. Pehle logs dekho.</p>
+</div></footer>
+<script src="../../assets/js/main.js" defer></script>
+</body></html>
