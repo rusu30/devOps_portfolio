@@ -14,6 +14,20 @@
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/topic-themes.css">
+<style>
+/* Sticky top tab bar — always visible, top-right clickable tabs */
+header.site{position:sticky;top:0;z-index:1000}
+.top-tabs{display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 0}
+.top-tabs::-webkit-scrollbar{display:none}
+.top-tabs a{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--border,#24466f);background:rgba(13,32,63,.85);color:var(--text,#f2f6ff);font-weight:800;font-size:.92rem;text-decoration:none;white-space:nowrap;transition:.18s}
+.top-tabs a:hover,.top-tabs a:focus-visible{border-color:var(--green,#34ff8c);color:var(--green,#34ff8c);text-decoration:none;transform:translateY(-1px)}
+.top-tabs a[aria-current="page"]{background:rgba(52,255,140,.16);border-color:var(--green,#34ff8c);color:var(--green,#34ff8c)}
+.top-tabs a.tab-youtube{background:#ff0000;border-color:#ff0000;color:#fff}
+.top-tabs a.tab-youtube:hover,.top-tabs a.tab-youtube:focus-visible{background:#cc0000;border-color:#cc0000;color:#fff}
+.top-tabs a.tab-resume{background:linear-gradient(135deg,#34ff8c,#20d9ff);border-color:transparent;color:#03170d}
+.nav{flex-wrap:wrap}
+@media(max-width:900px){.nav{gap:8px}.brand{flex:1 1 auto}.top-tabs{order:3;flex:1 1 100%;justify-content:flex-start;padding-bottom:8px}}
+</style>
 <!-- TODO after AdSense approval: add the exact Google AdSense code supplied in your AdSense account here. Do not invent a publisher ID. -->
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "name": "Sumedh Keshavrao Lokhande", "url": "https://sumedhlokhande.in/", "email": "mailto:sumedhkl30@gmail.com", "jobTitle": "SRE / Cloud / Platform Engineer", "address": {"@type": "PostalAddress", "addressLocality": "Hyderabad", "addressCountry": "IN"}, "sameAs": ["https://www.linkedin.com/in/sumedh-l-8ab91527b", "https://github.com/rusu30", "https://youtube.com/@sumedhlokhande"]}, {"@type": "WebSite", "name": "Sumedh Lokhande — Production Down Hai", "url": "https://sumedhlokhande.in/"}]}</script>
 <meta name="google-site-verification" content="zv1_FUy6rTaJsyBn-XqstAYFnoBIyPIShOaRWiTeeMc">
@@ -22,18 +36,18 @@
 </head><body class="theme-devops">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap nav">
-<a class="brand" href="index.html">Sumedh <span>Lokhande</span></a>
-<button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
-<nav class="menu" id="menu" aria-label="Main navigation">
-<a href="index.html" aria-current="page">Portfolio</a>
-<a href="blog/index.html">Blog</a>
-<a href="insights/index.html">Insights</a>
-<a href="insights/sports/index.html">Sports</a>
-<a href="open-source/index.html">Open Source</a>
-<a href="contact/index.html">Contact</a>
-<a class="btn primary" href="Sumedh_Lokhande_Resume_Updated.pdf" download>Download Résumé</a>
+<a class="brand" href="#top">Sumedh <span>Lokhande</span></a>
+<nav class="top-tabs" aria-label="Main tabs">
+<a href="#top" aria-current="page">🏠 Portfolio</a>
+<a href="blog/index.html">📝 Blog</a>
+<a href="insights/index.html">📰 Insights</a>
+<a href="insights/live-wire/index.html">🔴 Live News</a>
+<a href="insights/sports/index.html">🏏 Sports</a>
+<a href="open-source/index.html">💻 Open Source</a>
+<a class="tab-youtube" href="https://youtube.com/@sumedhlokhande" target="_blank" rel="noopener">▶️ YouTube</a>
+<a class="tab-resume" href="Sumedh_Lokhande_Resume_Updated.pdf" download>⬇️ Resume</a>
 </nav></div></header>
-<main id="main">
+<main id="main"><span id="top"></span>
 <section class="hero"><div class="wrap hero-grid"><div class="hero-copy">
 <p class="eyebrow">Open to SRE / Cloud / Platform Engineering roles</p>
 <h1>Sumedh Keshavrao Lokhande</h1>
@@ -45,6 +59,7 @@
 <a class="btn" href="mailto:sumedhkl30@gmail.com?subject=SRE%20%2F%20Platform%20Engineering%20Opportunity">Email Me</a>
 <a class="btn" href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a>
 <a class="btn" href="https://github.com/rusu30">GitHub</a>
+<a class="btn" style="background:#ff0000;border-color:#ff0000;color:#fff" href="https://youtube.com/@sumedhlokhande" target="_blank" rel="noopener">▶️ YouTube</a>
 </div>
 </div><aside class="profile-card" aria-label="Sumedh profile summary"><img src="assets/img/sumedh-profile.jpg" alt="Sumedh Lokhande, SRE and Platform Engineer"><div class="profile-meta"><span class="status-dot"></span><strong>Open to opportunities</strong><p>SRE • Cloud • Platform Engineering</p><div class="mini-stats"><div><strong>5</strong><span>Years DevOps</span></div><div><strong>K8s</strong><span>Production</span></div><div><strong>Now</strong><span>Available</span></div></div><a class="btn primary full" href="Sumedh_Lokhande_Resume_Updated.pdf" download>Download Professional Résumé</a><a class="btn full" href="mailto:sumedhkl30@gmail.com?subject=SRE%20%2F%20Platform%20Engineering%20Opportunity">Contact for Opportunity</a></div></aside>
 <div class="proof-strip" aria-label="Proof of work">
