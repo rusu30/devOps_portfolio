@@ -80,7 +80,7 @@ Restart Count:  7</code></pre>
 <h3>Should I delete the pod?</h3><p>Deleting a pod may recreate it, but if the deployment, config or image is wrong, the new pod will crash again. First collect describe output and previous logs.</p>
 <h3>Why are logs empty?</h3><p>The container may fail before logging starts, or you may be reading the wrong container. Check events, command, image and previous logs with the container name.</p>
 <h3>Is CrashLoopBackOff always serious?</h3><p>If the workload should be running, yes. It means users may see errors or reduced capacity. Treat restart rate as a production signal.</p>
-<p>Watch practical DevOps lessons on <a href="https://youtube.com/@sumedhlokhande">Production Down Hai by Sumedh</a>, and read the next article on <a href="../oomkilled-kubernetes-exit-code-137/index.html">OOMKilled and Exit Code 137</a>.</p>
+<p><strong>Watch the video:</strong> <a href="https://youtu.be/fFDsKffbiwg">CrashLoopBackOff in Kubernetes? 5 Real Reasons + 60-Second Debugging Checklist</a> on YouTube.</p><p>Watch practical DevOps lessons on <a href="https://youtube.com/@sumedhlokhande">Production Down Hai by Sumedh</a>, and read the next article on <a href="../oomkilled-kubernetes-exit-code-137/index.html">OOMKilled and Exit Code 137</a>.</p>
 
 <div class="card author"><div class="avatar" aria-hidden="true">SL</div><div>
 <h2>About the author</h2><p><strong>Sumedh Keshavrao Lokhande</strong> is an SRE / Cloud / Platform Engineer from Hyderabad with 5 years of DevOps and cloud experience. He creates <a href="https://youtube.com/@sumedhlokhande">Production Down Hai by Sumedh</a>, a Hinglish channel for Kubernetes, DevOps and real production lessons.</p>
