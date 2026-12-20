@@ -87,7 +87,7 @@ kubectl top node</code></pre>
 <h3>Does increasing memory limit always fix OOMKilled?</h3><p>No. It helps only when the limit is genuinely small. With a leak, bigger RAM delays the crash and can waste node capacity.</p>
 <h3>What is the difference between request and limit?</h3><p>Request helps scheduling. Limit is the maximum allowed usage. Both should be based on real metrics.</p>
 <h3>Can OOMKilled cause CrashLoopBackOff?</h3><p>Yes. If the container keeps getting killed and restarted, the pod can enter CrashLoopBackOff. Read my <a href="../crashloopbackoff-kubernetes/index.html">CrashLoopBackOff debugging guide</a> for the full flow.</p>
-<p>For Hinglish production lessons, visit <a href="https://youtube.com/@sumedhlokhande">Production Down Hai by Sumedh on YouTube</a>. Ghabrao mat. Pehle logs dekho.</p>
+<p><strong>Watch the full tutorial:</strong> <a href="https://youtu.be/wAJjL13cp5A">OOMKilled in Kubernetes? Exit Code 137 Explained + Real Fix</a> • <a href="https://youtube.com/shorts/ZIz2O8gYxkY">60-second Short</a> on Production Down Hai by Sumedh. Ghabrao mat. Pehle logs dekho.</p>
 
 <div class="card author"><div class="avatar" aria-hidden="true">SL</div><div>
 <h2>About the author</h2><p><strong>Sumedh Keshavrao Lokhande</strong> is an SRE / Cloud / Platform Engineer from Hyderabad with 5 years of DevOps and cloud experience. He creates <a href="https://youtube.com/@sumedhlokhande">Production Down Hai by Sumedh</a>, a Hinglish channel for Kubernetes, DevOps and real production lessons.</p>
