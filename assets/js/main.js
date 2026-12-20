@@ -10,3 +10,13 @@
   var year=document.querySelector('[data-year]');
   if(year){year.textContent=new Date().getFullYear();}
 })();
+
+/* Work / Hire Me navigation: keep every section reachable on desktop and mobile. */
+(function(){
+  function norm(p){try{return new URL(p,location.href).pathname.replace(/index\.html$/,'');}catch(e){return p;}}
+  function has(c,h,l){return Array.prototype.some.call(c.querySelectorAll('a'),function(a){return norm(a.href)===norm(h)||a.textContent.trim().toLowerCase()===l.toLowerCase();});}
+  function add(c,l,h,cls){if(!c||has(c,h,l))return;var a=document.createElement('a');a.href=h;a.textContent=l;if(cls)a.className=cls;var b=c.querySelector('a.btn');if(b&&c.classList.contains('menu')){c.insertBefore(a,b);}else{c.appendChild(a);}}
+  var nav=[['Work','/work/'],['Blog','/blog/'],['Open Source','/open-source/'],['Insights','/insights/'],['Live Wire','/insights/live-wire/'],['Incident Agent','/incident-agent/'],['About','/about/'],['Contact','/contact/'],['Game','/game/']];
+  document.querySelectorAll('.menu,.top-tabs,footer .links').forEach(function(c){nav.forEach(function(x){add(c,x[0],x[1]);});add(c,'Hire Me','/#freelance','hire-me-link');});
+  var s=document.createElement('style');s.textContent='.hire-me-link{color:#03170d!important;background:linear-gradient(135deg,#34ff8c,#20d9ff);border-color:transparent!important;font-weight:800;border-radius:999px}';document.head.appendChild(s);
+})();
