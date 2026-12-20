@@ -4,9 +4,22 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/css/style.css">
 <meta name="google-site-verification" content="zv1_FUy6rTaJsyBn-XqstAYFnoBIyPIShOaRWiTeeMc">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-PQ7GT63FR8"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PQ7GT63FR8');</script>
+<style>
+/* Sticky top tab bar — same as homepage */
+header.site{position:sticky;top:0;z-index:1000}
+.top-tabs{display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 0}
+.top-tabs::-webkit-scrollbar{display:none}
+.top-tabs a{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--border,#24466f);background:rgba(13,32,63,.85);color:var(--text,#f2f6ff);font-weight:800;font-size:.92rem;text-decoration:none;white-space:nowrap;transition:.18s}
+.top-tabs a:hover,.top-tabs a:focus-visible{border-color:var(--green,#34ff8c);color:var(--green,#34ff8c);text-decoration:none;transform:translateY(-1px)}
+.top-tabs a[aria-current="page"]{background:rgba(52,255,140,.16);border-color:var(--green,#34ff8c);color:var(--green,#34ff8c)}
+.top-tabs a.tab-youtube{background:#ff0000;border-color:#ff0000;color:#fff}
+.top-tabs a.tab-youtube:hover,.top-tabs a.tab-youtube:focus-visible{background:#cc0000;border-color:#cc0000;color:#fff}
+.top-tabs a.tab-resume{background:linear-gradient(135deg,#34ff8c,#20d9ff);border-color:transparent;color:#03170d}
+.nav{flex-wrap:wrap}
+@media(max-width:900px){.nav{gap:8px}.brand{flex:1 1 auto}.top-tabs{order:3;flex:1 1 100%;justify-content:flex-start;padding-bottom:8px}}
+</style>
 </head><body><a class="skip" href="#main">Skip to content</a>
-<header class="site"><div class="wrap nav"><a class="brand" href="../index.html">Sumedh <span>Lokhande</span></a><button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
-<nav class="menu" id="menu" aria-label="Main navigation"><a href="../index.html">Home</a><a href="../blog/index.html">Blog</a><a href="../insights/index.html" aria-current="page">Insights</a><a href="../about/index.html">About</a><a href="../contact/index.html">Contact</a><a class="btn primary" href="https://sumedhlokhande.in/">View My Portfolio</a></nav></div></header>
+<header class="site"><div class="wrap nav"><a class="brand" href="../index.html">Sumedh <span>Lokhande</span></a><nav class="top-tabs" aria-label="Main tabs"><a href="../index.html">🏠 Portfolio</a><a href="../blog/index.html">📝 Blog</a><a href="../insights/index.html" aria-current="page">📰 Insights</a><a href="../insights/live-wire/index.html">🔴 Live News</a><a href="../insights/sports/index.html">🏏 Sports</a><a href="../open-source/index.html">💻 Open Source</a><a class="tab-youtube" href="https://youtube.com/@sumedhlokhande" target="_blank" rel="noopener">▶️ YouTube</a><a class="tab-resume" href="../Sumedh_Lokhande_Resume_Updated.pdf" download>⬇️ Resume</a></nav></div></header>
 <main id="main"><section class="hero"><div class="wrap"><p class="eyebrow">Insights • Separate from DevOps portfolio</p><h1>Markets, movies and global events — explained simply</h1><p class="lead">This is a 30-day traffic experiment: original analysis, clear sources, no copied headlines and no investment tips. The DevOps portfolio and blog remain the main professional identity of this website.</p></div></section>
 <section><div class="wrap"><div class="grid2">
 <article class="card"><p class="tag">Morning Signal • 20 Dec 2026</p><h2><a href="morning-signal-2026-12-20/index.html">Gill 172*, Kohli 107*: India series jeet gayi — plus Claude Indian languages, Aadhaar, Istio patch</a></h2><p>Five sourced signals for Sunday morning: record chase in Ahmedabad, AI in your language, 3 crore plus Aadhaar deactivated, Istio security patch and the market week.</p><a href="morning-signal-2026-12-20/index.html">Read Morning Signal →</a></article><article class="card"><p class="tag">Live Wire ⚡ Auto hourly</p><h2><a href="live-wire/index.html">Hourly news headlines: world, business, tech, cricket, football, entertainment</a></h2><p>Auto-updated every hour from free public news feeds, with source links and IST timestamps.</p><a href="live-wire/index.html">Open Live Wire →</a></article><article class="card"><p class="tag">Global Market Pulse</p><h2><a href="market-pulse/index.html">Politics, stocks, crypto, forex and oil: what moved and why</a></h2><p>Central-bank decisions, India market close, US tech rally, Bitcoin/Ether, rupee, dollar, yen and scenario-based watchpoints.</p><a href="market-pulse/index.html">Read Market Pulse →</a></article>
