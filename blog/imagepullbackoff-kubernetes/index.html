@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ImagePullBackOff in Kubernetes: Registry, Tag and Secret Debugging | Sumedh Lokhande</title>
+<meta name="description" content="ImagePullBackOff explained with basics, bottleneck finding, wrong tag, imagePullSecrets, private registry auth, rate limits, fixes, checklist and interview answer.">
+<link rel="canonical" href="https://sumedhlokhande.in/blog/imagepullbackoff-kubernetes/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ImagePullBackOff in Kubernetes: Registry, Tag and Secret Debugging | Sumedh Lokhande">
+<meta property="og:description" content="ImagePullBackOff explained with basics, bottleneck finding, wrong tag, imagePullSecrets, private registry auth, rate limits, fixes, checklist and interview answer.">
+<meta property="og:url" content="https://sumedhlokhande.in/blog/imagepullbackoff-kubernetes/">
+<meta property="og:site_name" content="Sumedh Lokhande">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<!-- TODO after AdSense approval: add the exact Google AdSense code supplied in your AdSense account here. Do not invent a publisher ID. -->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "ImagePullBackOff in Kubernetes: Registry, Tag and Secret Debugging", "description": "ImagePullBackOff explained with basics, bottleneck finding, wrong tag, imagePullSecrets, private registry auth, rate limits, fixes, checklist and interview answer.", "datePublished": "2026-12-21", "dateModified": "2026-12-21", "author": {"@type": "Person", "name": "Sumedh Keshavrao Lokhande", "url": "https://sumedhlokhande.in/about/"}, "publisher": {"@type": "Person", "name": "Sumedh Lokhande"}, "mainEntityOfPage": "https://sumedhlokhande.in/blog/imagepullbackoff-kubernetes/"}</script>
+<meta name="google-site-verification" content="zv1_FUy6rTaJsyBn-XqstAYFnoBIyPIShOaRWiTeeMc">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PQ7GT63FR8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PQ7GT63FR8');</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap nav">
+<a class="brand" href="../../index.html">Sumedh <span>Lokhande</span></a>
+<button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+<nav class="menu" id="menu" aria-label="Main navigation">
+<a href="../../index.html">Home</a>
+<a href="../../blog/index.html" aria-current="page">Blog</a>
+<a href="../../insights/index.html">Insights</a>
+<a href="../../open-source/index.html">Contribution to Open Source</a>
+<a href="../../about/index.html">About</a>
+<a href="../../contact/index.html">Contact</a>
+<a class="btn primary" href="https://sumedhlokhande.in/">View My Portfolio</a>
+</nav></div></header><main id="main"><article class="article">
+<p class="tag">Kubernetes troubleshooting</p>
+<h1>ImagePullBackOff in Kubernetes: Registry, Tag and Secret Debugging</h1>
+<p class="meta">By Sumedh Lokhande • 21 Dec 2026 • Basics → Find the Bottleneck → Solution</p>
+<p><strong>Short answer:</strong> ImagePullBackOff means Kubernetes tried to download your container image, the pull failed, and now it is waiting with increasing delay before retrying. Your application code has not even started yet. So do not debug the app first. Read the exact pull error in pod Events, then check three things: image name and tag, pull secret in the correct namespace, and registry access from the node.</p>
+<p>Main hoon Sumedh, 5 saal se DevOps aur cloud mein production sambhal raha hoon. ImagePullBackOff looks scary during a release, especially when the image clearly exists in the registry UI. But most cases I have seen are simple: a wrong tag from CI, an expired registry token, a secret created in the wrong namespace, or a private registry that the node cannot reach. This article follows my format: basics first, bottleneck second, solution third.</p>
+<p><strong>Watch the Hinglish tutorial:</strong> <a href="https://youtu.be/uXKrC6BYDJ0">ImagePullBackOff in Kubernetes — Production Down Hai by Sumedh</a></p>
+<h2>Part 1: Basics — image, tag, registry and pull secret</h2>
+<p>A container <strong>image</strong> is the packaged application with its runtime and libraries. A <strong>registry</strong> is where images are stored, for example Docker Hub, Amazon ECR, Google Artifact Registry, Azure Container Registry or a private Harbor. The image reference in your YAML has three parts: registry, repository and tag, like <code>registry.example.com/team/payment-api:v1.4.2</code>. If any part is wrong, the node cannot pull it, even if a similar image exists somewhere else.</p>
+<p>The <strong>tag</strong> is a label pointing to one image version. Tags can move. The <code>latest</code> tag is especially risky in production because you never know exactly which build a new pod will receive, and rollback becomes guesswork. A <strong>digest</strong>, written after <code>@sha256:</code>, identifies one exact image content. Pinning by digest, or at least by an immutable version tag from CI, makes deploys repeatable.</p>
+<p><strong>imagePullPolicy</strong> tells the kubelet when to pull. <code>Always</code> pulls on every pod start, <code>IfNotPresent</code> uses the image already cached on the node, and <code>Never</code> only uses a local image. With <code>latest</code> and no policy set, Kubernetes defaults to <code>Always</code>, which is another reason production teams avoid <code>latest</code>.</p>
+<p>For a <strong>private registry</strong>, Kubernetes needs credentials. Those live in a Secret of type <code>kubernetes.io/dockerconfigjson</code>, referenced through <code>imagePullSecrets</code> in the pod spec or attached to the pod's ServiceAccount. One rule causes half of all incidents: the Secret must exist in the <strong>same namespace</strong> as the pod. A perfect secret in the <code>default</code> namespace does nothing for a pod running in <code>production</code>.</p>
+<pre><code>spec:
+  imagePullSecrets:
+    - name: registry-pull-secret
+  containers:
+    - name: payment-api
+      image: registry.example.com/team/payment-api:v1.4.2
+      imagePullPolicy: IfNotPresent</code></pre>
+<p>Finally, remember the node does the pulling, not your laptop. The node needs network access, DNS resolution for the registry hostname, valid TLS, and enough disk space. Your laptop pulling successfully proves very little about the node.</p>
+<h2>Part 2: Find the Bottleneck — read the exact error first</h2>
+<h3>Step 1: Events mein exact error padho</h3>
+<pre><code>kubectl describe pod POD_NAME
+kubectl get pod POD_NAME -o yaml</code></pre>
+<p>In the Events section at the bottom of describe output, look for <code>Failed to pull image</code> and read the full message. That one line usually names the bottleneck. <code>manifest unknown</code> or <code>not found</code> means the repository or tag does not exist. <code>unauthorized</code> or <code>authentication required</code> means credentials are missing, wrong or expired. <code>denied</code> can mean the account has no permission for that repository. Connection timeouts and DNS errors point to node network or registry reachability. Do not guess before reading this line.</p>
+<p>From the YAML output, confirm the exact <code>image</code> value the pod is using, the <code>imagePullSecrets</code> list, the <code>serviceAccountName</code> and the pod namespace. Compare character by character with what CI actually pushed. A tag like <code>v1.4.2</code> in YAML and <code>1.4.2</code> in the registry is a classic silent mismatch.</p>
+<h3>Step 2: Tag aur secret verify karo</h3>
+<pre><code>kubectl get secret SECRET_NAME -n NAMESPACE
+kubectl get serviceaccount SERVICEACCOUNT_NAME -n NAMESPACE -o yaml</code></pre>
+<p>Check that the referenced secret exists in the pod namespace, not only somewhere in the cluster. If the secret is attached to a ServiceAccount, confirm the pod actually uses that ServiceAccount. Registry tokens also expire: cloud registry tokens can be short-lived, and a secret created months ago may quietly stop working after rotation. If authentication suddenly broke with no YAML change, suspect expiry first.</p>
+<h3>Step 3: Registry, rate limit aur architecture</h3>
+<p>Public registries apply pull rate limits, and shared node IPs can hit them during large rollouts. If many pods fail together with a rate-limit message, use a private registry mirror or authenticated pulls instead of retrying harder. Also check architecture: an image built only for <code>arm64</code> will not run correctly on <code>amd64</code> nodes, and the error may mention no matching manifest. Multi-architecture builds from CI prevent this class of failure.</p>
+<p>One more distinction helps: <code>ErrImagePull</code> is the first failure, while <code>ImagePullBackOff</code> means Kubernetes is now waiting longer between retries. The root cause is the same; only the retry timing changed. Waiting will not fix a wrong tag or an expired secret.</p>
+<h2>Part 3: Solution — fix the proven cause</h2>
+<p>If the tag is wrong, correct the image reference to the tag CI actually pushed, ideally an immutable version or digest, and redeploy through your normal pipeline instead of editing live pods by hand. If the secret is missing or expired, recreate or rotate it in the pod namespace using your registry's documented method, attach it through <code>imagePullSecrets</code> or the ServiceAccount, and never paste real registry passwords into chat, tickets or Git.</p>
+<pre><code>kubectl create secret docker-registry SECRET_NAME \
+  --docker-server=REGISTRY_HOST \
+  --docker-username=REGISTRY_USERNAME \
+  --docker-password=REGISTRY_PASSWORD \
+  -n NAMESPACE</code></pre>
+<p>Run that command only with values supplied through your approved secret process, and prefer cloud IAM based access or external secret managers where your platform supports them. After fixing the cause, delete the stuck pod if your controller will recreate it, then watch the new pod pull and start.</p>
+<pre><code>kubectl delete pod POD_NAME
+kubectl get pods -w</code></pre>
+<p>For prevention, test the pull in CI before deploy, promote the same digest across environments, alert when pods stay in ImagePullBackOff for more than a few minutes, and keep a private mirror for critical public images. A release should fail in the pipeline, not during production rollout.</p>
+<div class="callout"><h2>Checklist</h2><ul class="checklist">
+<li>Read the exact Failed to pull image error in pod Events first.</li>
+<li>Verify registry, repository and tag character by character against CI output.</li>
+<li>Confirm imagePullSecret exists in the same namespace as the pod.</li>
+<li>Check secret expiry and rotation after sudden authentication failures.</li>
+<li>Attach pull secrets to the ServiceAccount the pod actually uses.</li>
+<li>Avoid latest in production; pin an immutable tag or digest.</li>
+<li>Watch for registry rate limits and architecture mismatch on rollouts.</li>
+<li>Alert on ImagePullBackOff lasting more than a few minutes.</li></ul></div>
+<h2>Interview answer</h2>
+<p>“ImagePullBackOff means the kubelet cannot pull the image and is backing off between retries, so the container never started. First I run kubectl describe pod and read the exact error in Events. Manifest unknown points to a wrong tag, unauthorized points to missing or expired imagePullSecrets, and timeouts point to node network or DNS. I verify the image reference, confirm the secret exists in the pod namespace and is attached to the right ServiceAccount, then fix that cause, redeploy with an immutable tag or digest, and add an alert so the next failure is caught early.”</p>
+<h2>FAQ</h2>
+<h3>What is the difference between ErrImagePull and ImagePullBackOff?</h3><p>ErrImagePull is the initial pull failure. ImagePullBackOff means Kubernetes is waiting with increasing delay before retrying the same pull. Fix the error shown in Events; waiting alone will not resolve it.</p>
+<h3>The image exists in the registry. Why does the pull still fail?</h3><p>Common reasons are a tag mismatch, credentials missing or expired, the secret sitting in a different namespace, no permission for that repository, rate limits, or an architecture mismatch. The Events message tells you which one.</p>
+<h3>Can ImagePullBackOff turn into CrashLoopBackOff?</h3><p>Not directly. ImagePullBackOff means the container never started. CrashLoopBackOff means it started and kept crashing. If your pod starts and then restarts, read my <a href="../crashloopbackoff-kubernetes/index.html">CrashLoopBackOff debugging guide</a>. If it is killed for memory, read the <a href="../oomkilled-kubernetes-exit-code-137/index.html">OOMKilled and Exit Code 137 guide</a>.</p>
+<p>For Hinglish production lessons, visit <a href="https://youtube.com/@sumedhlokhande">Production Down Hai by Sumedh on YouTube</a> or see my work on the <a href="https://sumedhlokhande.in/">portfolio homepage</a>. Ghabrao mat. Pehle logs dekho.</p>
+
+<div class="card author"><div class="avatar" aria-hidden="true">SL</div><div>
+<h2>About the author</h2><p><strong>Sumedh Keshavrao Lokhande</strong> is an SRE / Cloud / Platform Engineer from Hyderabad with 5 years of DevOps and cloud experience. He creates <a href="https://youtube.com/@sumedhlokhande">Production Down Hai by Sumedh</a>, a Hinglish channel for Kubernetes, DevOps and real production lessons.</p>
+<p><a href="../../about/index.html">About Sumedh</a> • <a href="../../blog/index.html">More articles</a> • <a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a> • <a href="https://github.com/rusu30">GitHub</a></p>
+</div></div></article></main><footer><div class="wrap">
+<p><strong>Production Down Hai by Sumedh</strong> — DevOps, Kubernetes and SRE lessons in simple Hinglish and clear English.</p>
+<div class="links">
+<a href="../../blog/index.html">Blog</a><a href="../../about/index.html">About</a><a href="../../contact/index.html">Contact</a>
+<a href="../../privacy-policy/index.html">Privacy Policy</a><a href="../../terms/index.html">Terms</a><a href="../../disclaimer/index.html">Disclaimer</a>
+<a href="https://youtube.com/@sumedhlokhande">YouTube</a><a href="https://github.com/rusu30">GitHub</a><a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a>
+</div><p>© <span data-year>2026</span> Sumedh Keshavrao Lokhande. Ghabrao mat. Pehle logs dekho.</p>
+</div></footer>
+<script src="../../assets/js/main.js" defer></script>
+</body></html>
