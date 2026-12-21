@@ -39,6 +39,24 @@ header.site{position:sticky;top:0;z-index:1000}
 <meta name="google-site-verification" content="zv1_FUy6rTaJsyBn-XqstAYFnoBIyPIShOaRWiTeeMc">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-PQ7GT63FR8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PQ7GT63FR8');</script>
+
+<style id="polish-dec22">
+/* Polish 22 Dec: clean, attractive, professional — nothing removed */
+@keyframes polishUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes polishFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+html{scroll-behavior:smooth}
+body::before{content:"∞  ⎈  ⚙  ☁  ∞";position:fixed;inset:auto 0 6% 0;text-align:center;font-size:clamp(60px,12vw,150px);letter-spacing:.35em;color:rgba(127,176,255,.05);pointer-events:none;z-index:0;animation:polishFloat 10s ease-in-out infinite}
+.hero,.card,.profile-card{animation:polishUp .7s ease both}
+.card{transition:transform .2s ease,border-color .2s ease}
+.card:hover{transform:translateY(-4px)}
+.btn,a.tab-resume,a.tab-youtube{transition:transform .18s ease,filter .18s ease}
+.btn:hover,a.tab-resume:hover,a.tab-youtube:hover{transform:translateY(-2px);filter:brightness(1.08)}
+nav a{line-height:1.5;padding-top:.35em;padding-bottom:.35em}
+footer .links a,footer a{display:inline-block;margin:.28em .55em .28em 0;line-height:1.6}
+img{max-width:100%;height:auto}
+@media (max-width:640px){nav a{font-size:.95rem}footer a{margin:.35em .6em .35em 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head><body class="theme-devops">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap nav">
