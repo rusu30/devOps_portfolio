@@ -1,26 +1,32 @@
 {
- "updated_ist": "21 Dec 2026, 02:14 PM IST",
+ "updated_ist": "22 Dec 2026, 12:20 AM IST",
  "sections": [
   {
    "topic": "World",
    "items": [
     {
-     "title": "Four Seasons singer Frankie Valli has died aged 92",
+     "title": "China vows measures against US laws to restrict AI chip exports",
+     "link": "https://www.bbc.co.uk/news/articles/cqp88nw0nxyyo?at_medium=RSS&at_campaign=rss",
+     "source": "BBC News",
+     "published_ist": "21 Dec 2026, 09:24 PM IST"
+    },
+    {
+     "title": "Four Seasons singer Frankie Valli dies aged 92",
      "link": "https://www.bbc.co.uk/news/articles/c3y00rpvzy8yo?at_medium=RSS&at_campaign=rss",
      "source": "BBC News",
-     "published_ist": "21 Dec 2026, 11:05 AM IST"
+     "published_ist": "21 Dec 2026, 06:56 PM IST"
     },
     {
      "title": "European investigators to help Serbia establish cause of deadly explosion",
      "link": "https://www.bbc.co.uk/news/articles/cvrllr2w18n0o?at_medium=RSS&at_campaign=rss",
      "source": "BBC News",
-     "published_ist": "21 Dec 2026, 10:44 AM IST"
+     "published_ist": "21 Dec 2026, 06:38 PM IST"
     },
     {
-     "title": "Fresh strikes on Putin's Crimean Bridge halt rail traffic, Ukraine says",
+     "title": "Ukraine says strikes on Putin's Crimean Bridge halted rail traffic",
      "link": "https://www.bbc.co.uk/news/articles/cxnvvyqjeldzo?at_medium=RSS&at_campaign=rss",
      "source": "BBC News",
-     "published_ist": "21 Dec 2026, 12:02 PM IST"
+     "published_ist": "21 Dec 2026, 03:11 PM IST"
     },
     {
      "title": "Drug-carrying drones leave India's Punjab gripped by fear and addiction",
@@ -29,16 +35,10 @@
      "published_ist": "21 Dec 2026, 05:42 AM IST"
     },
     {
-     "title": "Stanford student charged with rape is back in class - many on campus want to know why",
+     "title": "Many at Stanford want to know why a  student charged with rape returned to class",
      "link": "https://www.bbc.co.uk/news/articles/cw1mdmrekrjeo?at_medium=RSS&at_campaign=rss",
      "source": "BBC News",
      "published_ist": "21 Dec 2026, 08:18 AM IST"
-    },
-    {
-     "title": "Tens of thousands of Hezbollah supporters stage mass protest in central Beirut",
-     "link": "https://www.bbc.co.uk/news/articles/cq3dd9xlz8x9o?at_medium=RSS&at_campaign=rss",
-     "source": "BBC News",
-     "published_ist": "21 Dec 2026, 08:50 AM IST"
     }
    ]
   },
@@ -46,10 +46,22 @@
    "topic": "India & Business",
    "items": [
     {
+     "title": "China vows measures against US laws to restrict AI chip exports",
+     "link": "https://www.bbc.co.uk/news/articles/cqp88nw0nxyyo?at_medium=RSS&at_campaign=rss",
+     "source": "BBC News",
+     "published_ist": "21 Dec 2026, 09:24 PM IST"
+    },
+    {
      "title": "Keep the labels and sell it straight away - how to make money from unwanted Christmas presents",
      "link": "https://www.bbc.co.uk/news/articles/c35y19vlx8vpo?at_medium=RSS&at_campaign=rss",
      "source": "BBC News",
      "published_ist": "21 Dec 2026, 06:13 AM IST"
+    },
+    {
+     "title": "OpenAI shuts down AI model after it created virtual world for 'wedding'",
+     "link": "https://www.bbc.co.uk/news/articles/ckqxxjdl92l7o?at_medium=RSS&at_campaign=rss",
+     "source": "BBC News",
+     "published_ist": "21 Dec 2026, 08:23 PM IST"
     },
     {
      "title": "'Dunesday' helps smash US box office record with $465m weekend",
@@ -58,22 +70,10 @@
      "published_ist": "21 Dec 2026, 01:35 AM IST"
     },
     {
-     "title": "I asked an AI bot to make my phone calls. Here's what happened",
-     "link": "https://www.bbc.co.uk/news/articles/cm0eve81dlxro?at_medium=RSS&at_campaign=rss",
+     "title": "South East Water shareholders exploring possible sale",
+     "link": "https://www.bbc.co.uk/news/articles/c5j99l1rz8zmo?at_medium=RSS&at_campaign=rss",
      "source": "BBC News",
-     "published_ist": "20 Dec 2026, 06:10 AM IST"
-    },
-    {
-     "title": "Iran bans sale of GTA 6 over violence and nudity",
-     "link": "https://www.bbc.co.uk/news/articles/ckddd77d0769o?at_medium=RSS&at_campaign=rss",
-     "source": "BBC News",
-     "published_ist": "20 Dec 2026, 03:07 PM IST"
-    },
-    {
-     "title": "Cartel of building firms overcharged for schools and hospitals, regulator says",
-     "link": "https://www.bbc.co.uk/news/articles/c9n70004py6ko?at_medium=RSS&at_campaign=rss",
-     "source": "BBC News",
-     "published_ist": "18 Dec 2026, 05:50 PM IST"
+     "published_ist": "21 Dec 2026, 04:20 PM IST"
     },
     {
      "title": "We're optimistic about the new Spanish government",
@@ -86,6 +86,18 @@
   {
    "topic": "Technology & AI",
    "items": [
+    {
+     "title": "China vows measures against US laws to restrict AI chip exports",
+     "link": "https://www.bbc.co.uk/news/articles/cqp88nw0nxyyo?at_medium=RSS&at_campaign=rss",
+     "source": "BBC News",
+     "published_ist": "21 Dec 2026, 09:24 PM IST"
+    },
+    {
+     "title": "OpenAI shuts down AI model after it created virtual world for 'wedding'",
+     "link": "https://www.bbc.co.uk/news/articles/ckqxxjdl92l7o?at_medium=RSS&at_campaign=rss",
+     "source": "BBC News",
+     "published_ist": "21 Dec 2026, 08:23 PM IST"
+    },
     {
      "title": "I asked an AI bot to make my phone calls. Here's what happened",
      "link": "https://www.bbc.co.uk/news/articles/cm0eve81dlxro?at_medium=RSS&at_campaign=rss",
@@ -109,18 +121,6 @@
      "link": "https://www.bbc.co.uk/news/articles/cm879zv1v791o?at_medium=RSS&at_campaign=rss",
      "source": "BBC News",
      "published_ist": "18 Dec 2026, 09:55 PM IST"
-    },
-    {
-     "title": "Meta loses legal challenge against Ofcom's Online Safety Act fines",
-     "link": "https://www.bbc.co.uk/news/articles/cm4gnnnyq5pzo?at_medium=RSS&at_campaign=rss",
-     "source": "BBC News",
-     "published_ist": "18 Dec 2026, 08:50 PM IST"
-    },
-    {
-     "title": "Anthropic unveils hundreds of potential biological AI discoveries",
-     "link": "https://www.bbc.co.uk/news/articles/cq8e00j065nro?at_medium=RSS&at_campaign=rss",
-     "source": "BBC News",
-     "published_ist": "18 Dec 2026, 12:36 PM IST"
     }
    ]
   },
@@ -128,40 +128,40 @@
    "topic": "Cricket",
    "items": [
     {
+     "title": "'People expected us to get smashed' - Atkinson on 'huge' win",
+     "link": "https://www.bbc.co.uk/sport/cricket/articles/c39wwjej42jjo?at_medium=RSS&at_campaign=rss",
+     "source": "BBC Sport",
+     "published_ist": "21 Dec 2026, 05:30 PM IST"
+    },
+    {
+     "title": "Stokes named Kolkata Knight Riders captain",
+     "link": "https://www.bbc.co.uk/sport/cricket/articles/c6p99rexd8kvo?at_medium=RSS&at_campaign=rss",
+     "source": "BBC Sport",
+     "published_ist": "21 Dec 2026, 09:04 PM IST"
+    },
+    {
+     "title": "Test Match Special Podcast",
+     "link": "https://www.bbc.co.uk/sounds/play/p0pvg6sh?at_medium=RSS&at_campaign=rss",
+     "source": "BBC Sport",
+     "published_ist": "21 Dec 2026, 10:00 PM IST"
+    },
+    {
+     "title": "New Zealand pull off last-gasp win over Australia",
+     "link": "https://www.bbc.co.uk/sport/cricket/articles/cmpqqjwe7918o?at_medium=RSS&at_campaign=rss",
+     "source": "BBC Sport",
+     "published_ist": "21 Dec 2026, 03:11 PM IST"
+    },
+    {
      "title": "Professional & disciplined England is just what was needed - Agnew",
      "link": "https://www.bbc.co.uk/sport/cricket/articles/cmy00nd86w46o?at_medium=RSS&at_campaign=rss",
      "source": "BBC Sport",
      "published_ist": "21 Dec 2026, 11:53 AM IST"
     },
     {
-     "title": "New Zealand complete last-gasp victory over Australia - second Test scorecard",
-     "link": "https://www.bbc.co.uk/sport/cricket/scorecard/e-237190?at_medium=RSS&at_campaign=rss",
-     "source": "BBC Sport",
-     "published_ist": "17 Dec 2026, 05:30 AM IST"
-    },
-    {
      "title": "England still 'miles off' despite SA win - Root",
      "link": "https://www.bbc.co.uk/sport/cricket/articles/cmkggw12wrzpo?at_medium=RSS&at_campaign=rss",
      "source": "BBC Sport",
      "published_ist": "20 Dec 2026, 11:17 PM IST"
-    },
-    {
-     "title": "England begin Fleming era with statement win in South Africa",
-     "link": "https://www.bbc.co.uk/sport/cricket/articles/cw055jgm3dn2o?at_medium=RSS&at_campaign=rss",
-     "source": "BBC Sport",
-     "published_ist": "20 Dec 2026, 08:12 PM IST"
-    },
-    {
-     "title": "Has Tribe created selection decision? SA-England player ratings",
-     "link": "https://www.bbc.co.uk/sport/cricket/articles/cmz773q30djlo?at_medium=RSS&at_campaign=rss",
-     "source": "BBC Sport",
-     "published_ist": "20 Dec 2026, 08:34 PM IST"
-    },
-    {
-     "title": "Test Match Special Podcast",
-     "link": "https://www.bbc.co.uk/sounds/play/p0pv9b0l?at_medium=RSS&at_campaign=rss",
-     "source": "BBC Sport",
-     "published_ist": "20 Dec 2026, 10:37 PM IST"
     }
    ]
   },
@@ -169,40 +169,40 @@
    "topic": "Football",
    "items": [
     {
-     "title": "Man Utd bottom of the table at Christmas - what does history tell us?",
-     "link": "https://www.bbc.co.uk/sport/football/articles/c6jrrd7gr1d2o?at_medium=RSS&at_campaign=rss",
+     "title": "Striker, centre-back and left-back - rock-bottom Man Utd's January transfer plan",
+     "link": "https://www.bbc.co.uk/sport/football/articles/cmvggxz6ve3wo?at_medium=RSS&at_campaign=rss",
      "source": "BBC Sport",
-     "published_ist": "21 Dec 2026, 12:23 AM IST"
+     "published_ist": "21 Dec 2026, 07:44 PM IST"
     },
     {
-     "title": "Ipswich sack manager O'Neil after just six months",
-     "link": "https://www.bbc.co.uk/sport/football/articles/cx8dvz2yeprdo?at_medium=RSS&at_campaign=rss",
+     "title": "England assistant Barry on Ipswich job shortlist",
+     "link": "https://www.bbc.co.uk/sport/football/articles/cwp99rp8emgzo?at_medium=RSS&at_campaign=rss",
      "source": "BBC Sport",
-     "published_ist": "21 Dec 2026, 04:24 AM IST"
+     "published_ist": "21 Dec 2026, 06:05 PM IST"
     },
     {
-     "title": "Man Utd hit rock bottom but Pochettino sure 'disaster' only temporary",
-     "link": "https://www.bbc.co.uk/sport/football/articles/cj200r4ev26po?at_medium=RSS&at_campaign=rss",
+     "title": "Martinez confirmed as new USA manager",
+     "link": "https://www.bbc.co.uk/sport/football/articles/cvp86877252eo?at_medium=RSS&at_campaign=rss",
      "source": "BBC Sport",
-     "published_ist": "21 Dec 2026, 02:34 AM IST"
+     "published_ist": "21 Dec 2026, 08:22 PM IST"
     },
     {
-     "title": "Arsenal eye winger Nusa as Arteta bids to boost attack",
-     "link": "https://www.bbc.co.uk/sport/football/articles/c65yylgk5jn7o?at_medium=RSS&at_campaign=rss",
+     "title": "Tottenham agree to sell Richarlison to Trabzonspor",
+     "link": "https://www.bbc.co.uk/sport/football/articles/cmdxx6kdr9p7o?at_medium=RSS&at_campaign=rss",
      "source": "BBC Sport",
-     "published_ist": "21 Dec 2026, 03:00 AM IST"
+     "published_ist": "21 Dec 2026, 04:14 PM IST"
     },
     {
-     "title": "'I felt I was representing all girls' - life as a female Premier League official",
-     "link": "https://www.bbc.co.uk/sport/football/articles/c6kgrr711g04o?at_medium=RSS&at_campaign=rss",
+     "title": "Pocognoli - from humble beginnings to Scotland job",
+     "link": "https://www.bbc.co.uk/sport/football/articles/cm9wwjne728qo?at_medium=RSS&at_campaign=rss",
      "source": "BBC Sport",
-     "published_ist": "21 Dec 2026, 12:19 PM IST"
+     "published_ist": "21 Dec 2026, 02:50 PM IST"
     },
     {
-     "title": "Arsenal edge five-goal contest to leave Man Utd bottom at Christmas",
-     "link": "https://www.bbc.co.uk/sport/football/videos/cxr5g11e830do?at_medium=RSS&at_campaign=rss",
+     "title": "I block critics on social media - Kerkez",
+     "link": "https://www.bbc.co.uk/sport/football/articles/c6177gn1ppw9o?at_medium=RSS&at_campaign=rss",
      "source": "BBC Sport",
-     "published_ist": "21 Dec 2026, 01:33 AM IST"
+     "published_ist": "21 Dec 2026, 05:31 PM IST"
     }
    ]
   },
@@ -210,10 +210,16 @@
    "topic": "Entertainment",
    "items": [
     {
-     "title": "Four Seasons singer Frankie Valli has died aged 92",
+     "title": "Aliens and Terminator actor Lance Henriksen dies at 86",
+     "link": "https://www.bbc.co.uk/news/articles/cmr44019er32o?at_medium=RSS&at_campaign=rss",
+     "source": "BBC News",
+     "published_ist": "21 Dec 2026, 06:31 PM IST"
+    },
+    {
+     "title": "Four Seasons singer Frankie Valli dies aged 92",
      "link": "https://www.bbc.co.uk/news/articles/c3y00rpvzy8yo?at_medium=RSS&at_campaign=rss",
      "source": "BBC News",
-     "published_ist": "21 Dec 2026, 11:05 AM IST"
+     "published_ist": "21 Dec 2026, 06:56 PM IST"
     },
     {
      "title": "Frankie Valli: The Four Seasons falsetto star who rose to the top",
@@ -222,28 +228,22 @@
      "published_ist": "21 Dec 2026, 10:20 AM IST"
     },
     {
+     "title": "Tina Daheley named as new BBC Breakfast host",
+     "link": "https://www.bbc.co.uk/news/articles/cmy88x125nz7o?at_medium=RSS&at_campaign=rss",
+     "source": "BBC News",
+     "published_ist": "21 Dec 2026, 04:30 PM IST"
+    },
+    {
      "title": "'Dunesday' helps smash US box office record with $465m weekend",
      "link": "https://www.bbc.co.uk/news/articles/cr3eejvq1z2jo?at_medium=RSS&at_campaign=rss",
      "source": "BBC News",
      "published_ist": "21 Dec 2026, 01:35 AM IST"
     },
     {
-     "title": "Kylie Minogue on her new track: 'I'm not expecting a Christmas number one'",
-     "link": "https://www.bbc.co.uk/news/articles/cq702dgxz9wdo?at_medium=RSS&at_campaign=rss",
+     "title": "One Piece, Naruto and Bleach creators reveal updates at Jump Festa 2027",
+     "link": "https://www.bbc.co.uk/news/articles/c6rrrlx4nxxko?at_medium=RSS&at_campaign=rss",
      "source": "BBC News",
-     "published_ist": "20 Dec 2026, 06:21 AM IST"
-    },
-    {
-     "title": "Watch: Tomasz Schafernaker presents his last forecast for BBC",
-     "link": "https://www.bbc.co.uk/news/videos/ckgeedqwndrro?at_medium=RSS&at_campaign=rss",
-     "source": "BBC News",
-     "published_ist": "21 Dec 2026, 05:22 AM IST"
-    },
-    {
-     "title": "Sir Jonathan Pryce says dementia diagnosis support should be more than just a leaflet",
-     "link": "https://www.bbc.co.uk/news/articles/crz6q5zy4v1go?at_medium=RSS&at_campaign=rss",
-     "source": "BBC News",
-     "published_ist": "21 Dec 2026, 12:01 PM IST"
+     "published_ist": "21 Dec 2026, 05:45 PM IST"
     }
    ]
   }
