@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Production Down Hai: Incident Room — Hinglish DevOps Lab</title>
+<meta name="description" content="Free Hinglish lab: browser ke terminal me asal production problem khud fix karo. Basics, Find the Bottleneck, Solution. By Sumedh Lokhande.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1220;color:#e8eef7;line-height:1.55}
+  .wrap{max-width:920px;margin:0 auto;padding:20px 16px 48px}
+  header{text-align:center;padding:28px 0 8px}
+  .badge{display:inline-block;background:#e11d48;color:#fff;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px;letter-spacing:.4px}
+  h1{font-size:clamp(28px,6vw,44px);margin:12px 0 6px}
+  .sub{color:#a9b8cc;max-width:640px;margin:0 auto}
+  .flow{font-weight:700;color:#fbbf24;margin-top:10px}
+  .card{background:#121c30;border:1px solid #223354;border-radius:16px;padding:18px;margin-top:18px}
+  .card h2{font-size:19px;margin-bottom:8px}
+  .card p,.card li{color:#c4d2e6;font-size:15px}
+  ul{padding-left:20px}
+  .incidents{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+  button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid #2b4470;background:#16263f;color:#e8eef7;padding:12px;text-align:left}
+  button:hover{border-color:#fbbf24}
+  button.active{border-color:#e11d48;background:#2a1830}
+  button b{display:block;font-size:15px}
+  button span{font-size:13px;color:#a9b8cc}
+  .story{font-size:16px;color:#e8eef7}
+  .meta{display:flex;gap:16px;flex-wrap:wrap;color:#a9b8cc;font-size:14px;margin-top:8px}
+  .meta b{color:#fbbf24}
+  .terminal{background:#050a14;border:1px solid #223354;border-radius:14px;padding:14px;margin-top:14px;font-family:ui-monospace,Consolas,monospace;font-size:14px;min-height:260px;max-height:420px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+  .prompt{color:#34d399}.out{color:#c4d2e6}.err{color:#fb7185}.ok{color:#34d399}.hint{color:#fbbf24}.ai{color:#93c5fd}
+  .row{display:flex;gap:8px;margin-top:12px}
+  input{flex:1;font-family:ui-monospace,Consolas,monospace;font-size:15px;padding:13px;border-radius:12px;border:1px solid #2b4470;background:#050a14;color:#e8eef7;min-width:0}
+  .run{background:#e11d48;border-color:#e11d48;color:#fff;font-weight:700;text-align:center;padding:13px 20px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .chip{font-family:ui-monospace,Consolas,monospace;font-size:13px;padding:8px 10px;border-radius:999px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .actions button{text-align:center;font-weight:600}
+  .success{display:none;border-color:#166534;background:#0d2417}
+  .success.show{display:block}
+  a{color:#fbbf24}
+  .langbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+  .langbar button{text-align:center;font-weight:700;padding:10px 16px;border-radius:999px}
+  .langbar button.active{border-color:#fbbf24;background:#3a2c07;color:#fbbf24}
+  .gig{display:inline-block;margin-top:10px;background:#16a34a;color:#fff;font-weight:700;text-decoration:none;padding:12px 18px;border-radius:12px}
+
+  /* Animation — attractive but clean */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes pulseBadge{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(225,29,72,.55)}50%{transform:scale(1.06);box-shadow:0 0 0 12px rgba(225,29,72,0)}}
+  @keyframes glowTitle{0%,100%{text-shadow:0 0 18px rgba(251,191,36,.25)}50%{text-shadow:0 0 34px rgba(225,29,72,.55)}}
+  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+  @keyframes popIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+  @keyframes confettiFall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  body{background:radial-gradient(900px 500px at 50% -10%,#1d2f52 0%,#0b1220 60%)}
+  header{animation:fadeUp .7s ease both}
+  .badge{animation:pulseBadge 1.8s ease-in-out infinite}
+  h1{animation:glowTitle 3s ease-in-out infinite}
+  .card{animation:fadeUp .7s ease both}
+  .card:nth-of-type(2){animation-delay:.12s}.card:nth-of-type(3){animation-delay:.22s}
+  .card:nth-of-type(4){animation-delay:.32s}.card:nth-of-type(5){animation-delay:.42s}
+  button{transition:transform .18s ease,border-color .18s ease,background .18s ease}
+  button:hover{transform:translateY(-3px)}
+  button:active{transform:scale(.97)}
+  .terminal div{animation:fadeUp .35s ease both}
+  .terminal::after{content:"▋";color:#34d399;animation:blink 1s steps(1) infinite}
+  .success.show{animation:popIn .55s cubic-bezier(.2,1.6,.4,1) both}
+  .shake{animation:shake .35s ease}
+  .confetti{position:fixed;top:-4vh;width:10px;height:16px;z-index:50;pointer-events:none;border-radius:2px;animation:confettiFall 2.8s ease-in forwards}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* DevOps symbol watermark — floating behind everything, never blocking clicks or text */
+  @keyframes floatSym{0%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-26px) rotate(14deg)}100%{transform:translateY(0) rotate(0deg)}}
+  @keyframes spinSlow{to{transform:rotate(360deg)}}
+  .watermark{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .watermark span{position:absolute;color:#7fb0ff;opacity:.07;font-weight:700;user-select:none;animation:floatSym 9s ease-in-out infinite}
+  .watermark .spin{animation:spinSlow 40s linear infinite}
+  .wrap{position:relative;z-index:1}
+  footer{text-align:center;color:#7d90ad;font-size:13px;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="watermark" aria-hidden="true"><span class="" style="left:4%;top:8%;font-size:120px;animation-delay:0s">∞</span><span class="spin" style="left:86%;top:6%;font-size:110px;animation-delay:1.2s">⎈</span><span class="spin" style="left:10%;top:62%;font-size:90px;animation-delay:.6s">⚙</span><span class="" style="left:80%;top:58%;font-size:100px;animation-delay:2s">☁</span><span class="" style="left:6%;top:38%;font-size:64px;animation-delay:1.6s"></></span><span class="" style="left:88%;top:34%;font-size:64px;animation-delay:.3s">$_</span><span class="" style="left:46%;top:4%;font-size:80px;animation-delay:2.4s">⎇</span><span class="" style="left:70%;top:84%;font-size:72px;animation-delay:1s">🐳</span><span class="" style="left:30%;top:86%;font-size:90px;animation-delay:3s">∞</span><span class="spin" style="left:58%;top:78%;font-size:76px;animation-delay:.9s">⎈</span></div>
+<div class="wrap">
+  <header>
+    <span class="badge">PRODUCTION DOWN HAI</span>
+    <h1>Incident Room</h1>
+    <p class="sub" id="subtitle">Fix a real production problem yourself, inside a browser terminal. Built even for someone seeing a laptop for the first time — every command explained, every step together.</p>
+    <p class="flow">Basics → Find the Bottleneck → Solution</p>
+    <div class="langbar" id="langbar">
+      <button data-lang="en" class="active">English</button>
+      <button data-lang="hinglish">Hinglish</button>
+      <button data-lang="te">Telugu + English</button>
+      <button data-lang="ta">Tamil + English</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2 id="introTitle">First understand this — the Class-1 way</h2>
+    <ul id="introList">
+      <li><b>Terminal</b> means the window where you give orders to the computer by typing. The black window below is the terminal.</li>
+      <li>Type the command, then press <b>Enter</b> on the keyboard. Enter means: "send the order".</li>
+      <li>There is <b>one space</b> between every word. On a phone, you can also tap the command buttons below.</li>
+      <li>If you make a mistake, do not be scared — you will get a hint. A pro is someone who learns to read errors.</li>
+      <li><b>Level 1:</b> fix it yourself. <b>Level 2:</b> take the AI Agent's advice, but check it against evidence and decide yourself. AI will advise, the human will approve.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2 id="waysTitle">One incident, three ways</h2>
+    <div id="waysBody"><ul>
+      <li><b>Way 1 — Only DevOps (Traditional):</b> The human runs commands in the terminal, reads logs, finds the bottleneck, and fixes it. Best for learning, but takes more time.</li>
+      <li><b>Way 2 — Only AI:</b> The AI agent reads logs and gives the fix itself. Fast, but AI can make mistakes — a wrong fix can make production worse. Trusting it without checking is dangerous.</li>
+      <li><b>Way 3 — DevOps + AI (the best):</b> The AI agent reads logs and advises, the human checks it against evidence, decides, and applies the fix. Fast and safe. This is the future, and this is what you will learn in this lab.</li>
+    </ul>
+    <p style="margin-top:10px"><b>The security point, the most important one:</b> In the traditional way, data stays inside the company network, so leak risk is low. But with an outside AI, logs can go outside — if logs contain a password, secret, or customer data, it can be exposed. Company data is secure and the DevOps engineer holds its access, so this responsibility is very big. That is why you must learn all three ways, and these rules are fixed when using AI:</p>
+    <ul>
+      <li>Never send a secret, password, or API key to AI.</li>
+      <li>Before sending logs, hide customer name, number, and money data (mask it).</li>
+      <li>Send only as many logs as the problem needs, not the full data.</li>
+      <li>At a company, use only the company-approved AI inside the network, not an outside free AI.</li>
+      <li>AI will advise; the fix will always be approved and applied by the DevOps engineer.</li>
+    </ul></div>
+  </section>
+
+  <section class="card">
+    <h2 id="chooseTitle">Choose an incident</h2>
+    <div class="incidents" id="incidentList"></div>
+  </section>
+
+  <section class="card" id="playCard">
+    <h2 id="title"></h2>
+    <p class="story" id="story"></p>
+    <div class="meta">
+      <span>Step: <b id="stepNo"></b></span>
+      <span>Score: <b id="score">0</b></span>
+      <span>Time: <b id="timer">0s</b></span>
+    </div>
+    <div class="terminal" id="term" aria-live="polite"></div>
+    <div class="row">
+      <input id="cmd" placeholder="Type the command here, then press Enter" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="run" id="runBtn">Enter ▶</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="actions">
+      <button id="hintBtn">I need a hint</button>
+      <button id="aiBtn">Level 2: Ask the AI Agent</button>
+      <button id="resetBtn">Start again</button>
+    </div>
+    <div id="aiBox"></div>
+  </section>
+
+  <section class="card success" id="successCard">
+    <h2 id="successTitle">Production is saved!</h2>
+    <p id="successText"></p>
+    <div class="actions">
+      <button id="shareBtn">Copy share text</button>
+      <button id="nextBtn">Play next incident</button>
+    </div>
+    <p style="margin-top:14px">Asal production down hai? Main fix kar dunga — Kubernetes CrashLoopBackOff, OOMKilled aur production problems.</p>
+    <a class="gig" href="https://www.fiverr.com/sumedh_devops/fix-your-kubernetes-crashloopbackoff-and-oomkilled-issues" target="_blank" rel="noopener">Fiverr par Sumedh ko hire karo</a>
+  </section>
+
+  <footer>Production Down Hai by Sumedh · Roz 8 AM · 5 PM · 7 PM IST · <a href="https://sumedhlokhande.in/">sumedhlokhande.in</a></footer>
+</div>
+
+<script>
+const INCIDENTS = [
+{
+  name:"Incident 1", title:"Dukaan band hai — CrashLoopBackOff",
+  story:"Online dukaan ki website down hai. Pod matlab chhota dabba jisme app chalti hai. Wo dabba baar-baar band hokar phir chalu ho raha hai. Pehle halat dekho, phir logs padho — logs matlab app ki diary, band hone se pehle usne kya bola.",
+  ai:{text:"AI Agent: Logs me 'could not translate host name galat-db' dikh raha hai. Meri salah: database ka naam galat hai, use 'db' karo.", correct:true},
+  steps:[
+    {cmd:"kubectl get pods", matlab:"kubectl = Kubernetes ko order dene wala tool. get = dikhao. pods = saare dabbe.",
+     out:"NAME          READY   STATUS             RESTARTS   AGE\ndukaan-abc    0/1     CrashLoopBackOff   5          6m\n\nMatlab: dukaan wala dabba 5 baar band hokar chalu hua. 0/1 matlab abhi taiyaar nahi hai."},
+    {cmd:"kubectl logs dukaan-abc", matlab:"logs = app ki diary padho. dukaan-abc = us dabbe ka naam.",
+     out:"Starting dukaan app...\nConnecting to database galat-db:5432\nERROR: could not translate host name \"galat-db\"\n\nBottleneck mil gaya: app database ko 'galat-db' naam se dhundh rahi hai. Asal naam 'db' hai. Galat pate par chitthi bhejne jaisa hai."},
+    {cmd:"kubectl set env deployment/dukaan DATABASE_HOST=db", matlab:"set env = setting badlo. DATABASE_HOST=db matlab database ka sahi pata 'db' likh do. Barabar (=) ke aas-paas space nahi hai, dhyaan do.",
+     out:"deployment.apps/dukaan env updated\n\nSetting badal gayi. Ab test karo — pod phir se dekho."},
+    {cmd:"kubectl get pods", matlab:"Wahi pehla command dobara — fix ke baad test karna hamesha zaroori hai.",
+     out:"NAME          READY   STATUS    RESTARTS   AGE\ndukaan-abc    1/1     Running   0          20s\n\n1/1 Running matlab dabba chal raha hai aur taiyaar hai. Dukaan khul gayi!"}
+  ]
+},
+{
+  name:"Incident 2", title:"Sale day par app marr gayi — OOMKilled",
+  story:"Sale ke din bahut customer aaye, app band ho gayi. OOM matlab Out Of Memory — dabbe ko jagah kam pad gayi. Pehle halat dekho, phir pod ki puri report padho.",
+  ai:{text:"AI Agent: Exit Code 137 dikh raha hai. Meri salah: memory limit badhao, 128Mi maango aur 256Mi tak jaane do.", correct:true},
+  steps:[
+    {cmd:"kubectl get pods", matlab:"Saare dabbo ki halat dekho.",
+     out:"NAME          READY   STATUS      RESTARTS   AGE\ndukaan-abc    0/1     OOMKilled   3          9m\n\nOOMKilled matlab jagah (memory) kam padne par Kubernetes ne dabba band kar diya."},
+    {cmd:"kubectl describe pod dukaan-abc", matlab:"describe = puri report do. Isme wajah likhi hoti hai.",
+     out:"Last State:  Terminated\n  Reason:    OOMKilled\n  Exit Code: 137\nLimits:\n  memory: 32Mi\n\nBottleneck: sirf 32Mi jagah mili thi, sale day ke traffic ke liye bahut kam. Exit Code 137 matlab zabardasti band kiya gaya."},
+    {cmd:"kubectl set resources deployment/dukaan --limits=memory=256Mi --requests=memory=128Mi", matlab:"set resources = dabbe ki jagah badlo. requests=128Mi matlab kam se kam itni jagah do. limits=256Mi matlab isse zyada mat jaane do.",
+     out:"deployment.apps/dukaan resource requirements updated\n\nJagah badh gayi. Ab test karo."},
+    {cmd:"kubectl get pods", matlab:"Fix ke baad test — pod ki halat phir dekho.",
+     out:"NAME          READY   STATUS    RESTARTS   AGE\ndukaan-abc    1/1     Running   0          25s\n\nRunning, restart zero. Sale day bach gaya!"}
+  ]
+},
+{
+  name:"Incident 3", title:"Nayi photo hi nahi aayi — ImagePullBackOff",
+  story:"Website ka naya version dala, lekin pod atka hua hai. Image matlab dabbe ki photo/copy jisse naya dabba banta hai. Tag matlab us photo ka version naam.",
+  ai:{text:"AI Agent: Mujhe lagta hai memory kam hai, memory badha do.", correct:false},
+  steps:[
+    {cmd:"kubectl get pods", matlab:"Saare dabbo ki halat dekho.",
+     out:"NAME          READY   STATUS             RESTARTS   AGE\ndukaan-abc    0/1     ImagePullBackOff   0          4m\n\nImagePullBackOff matlab naya dabba banane wali photo hi nahi mil rahi."},
+    {cmd:"kubectl describe pod dukaan-abc", matlab:"Puri report padho, khaas karke neeche wala Events hissa.",
+     out:"Events:\n  Warning  Failed  Failed to pull image \"dukaan:v22\": not found\n\nBottleneck: tag 'v22' likha hai, lekin asal version 'v2' hai. Ek extra '2' typing ki galti hai. AI Agent ne memory bola tha — saboot kuch aur bol raha hai. Isiliye AI ki baat hamesha check karni hai."},
+    {cmd:"kubectl set image deployment/dukaan dukaan=dukaan:v2", matlab:"set image = photo badlo. dukaan=dukaan:v2 matlab sahi version v2 lagao.",
+     out:"deployment.apps/dukaan image updated\n\nSahi photo lag gayi. Ab test karo."},
+    {cmd:"kubectl get pods", matlab:"Fix ke baad test — pod ki halat phir dekho.",
+     out:"NAME          READY   STATUS    RESTARTS   AGE\ndukaan-abc    1/1     Running   0          18s\n\nNaya version chal gaya. Website update ho gayi!"}
+  ]
+},
+{
+  name:"Incident 4", title:"Pod chal raha hai, website phir bhi down",
+  story:"Sab dabbe Running hain, phir bhi customer ko website nahi khul rahi. Service matlab wo darwaza jahan se customer andar aata hai. Darwaze par naam ki plate (label) sahi dabbe ki taraf ishara karni chahiye.",
+  ai:{text:"AI Agent: Pod Running hai lekin endpoints khali hain. Meri salah: label check karo, darwaza galat dabbe ki taraf khul raha hoga.", correct:true},
+  steps:[
+    {cmd:"kubectl get pods", matlab:"Pehle dabbo ki halat dekho.",
+     out:"NAME          READY   STATUS    RESTARTS   AGE\ndukaan-abc    1/1     Running   0          12m\n\nDabba to chal raha hai. To problem kahin aur hai — darwaze par."},
+    {cmd:"kubectl get endpoints", matlab:"endpoints = darwaze ke peeche asal me kaun hai, uski list.",
+     out:"NAME      ENDPOINTS   AGE\ndukaan    <none>      12m\n\n<none> matlab darwaze ke peeche koi nahi hai. Bottleneck: dabbe par naam ki plate (label) galat hai, isliye darwaza use pehchan nahi raha."},
+    {cmd:"kubectl label pod dukaan-abc app=dukaan --overwrite", matlab:"label = naam ki plate lagao. app=dukaan matlab plate par 'dukaan' likho. --overwrite matlab purani plate badal do.",
+     out:"pod/dukaan-abc labeled\n\nPlate sahi lag gayi. Ab test karo — endpoints phir dekho."},
+    {cmd:"kubectl get endpoints", matlab:"Fix ke baad test — darwaze ke peeche ab kaun hai?",
+     out:"NAME      ENDPOINTS       AGE\ndukaan    10.244.0.15:5000   12m\n\nAb address dikh raha hai matlab darwaza sahi dabbe tak ja raha hai. Website khul gayi!"}
+  ]
+},
+{
+  name:"Incident 5", title:"Pod khada hi nahi ho raha — Pending",
+  story:"Naya pod ghanto se Pending hai — matlab line me khada hai, chalu hi nahi ho raha. Node matlab asal computer jahan dabba rakha jata hai. Dabbe ko jagah milni chahiye tabhi wo chalega.",
+  ai:{text:"AI Agent: Events me 'Insufficient memory' hoga. Meri salah: pod ki memory maang kam karo.", correct:true},
+  steps:[
+    {cmd:"kubectl get pods", matlab:"Saare dabbo ki halat dekho.",
+     out:"NAME          READY   STATUS    RESTARTS   AGE\ndukaan-abc    0/1     Pending   0          47m\n\nPending matlab dabba line me khada hai, use jagah nahi mili."},
+    {cmd:"kubectl describe pod dukaan-abc", matlab:"Puri report padho, Events hisse me wajah milegi.",
+     out:"Events:\n  Warning  FailedScheduling  0/1 nodes are available: 1 Insufficient memory.\n\nBottleneck: dabbe ne itni zyada memory maang li jitni computer par hai hi nahi. Jaise chhote kamre me bada sofa ghusana."},
+    {cmd:"kubectl set resources deployment/dukaan --requests=memory=128Mi", matlab:"set resources = maang badlo. requests=memory=128Mi matlab ab sirf 128Mi jagah maango, jo computer de sakta hai.",
+     out:"deployment.apps/dukaan resource requirements updated\n\nMaang sahi ho gayi. Ab test karo."},
+    {cmd:"kubectl get pods", matlab:"Fix ke baad test — pod ki halat phir dekho.",
+     out:"NAME          READY   STATUS    RESTARTS   AGE\ndukaan-abc    1/1     Running   0          22s\n\nJagah mil gayi, dabba chal gaya!"}
+  ]
+}
+];
+
+let lang='en';
+let current=0, step=0, score=0, startTime=null, timerId=null, aiAnswered=false;
+const $=id=>document.getElementById(id);
+const term=$("term");
+
+
+function confetti(){
+  const colors=["#e11d48","#fbbf24","#34d399","#93c5fd","#f472b6"];
+  for(let i=0;i<70;i++){
+    const c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=Math.random()*100+"vw";
+    c.style.background=colors[i%colors.length];
+    c.style.animationDelay=(Math.random()*0.7)+"s";
+    c.style.transform="rotate("+(Math.random()*360)+"deg)";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4200);
+  }
+}
+function print(text, cls){
+  const div=document.createElement("div");
+  if(cls) div.className=cls;
+  div.textContent=text;
+  term.appendChild(div);
+  term.scrollTop=term.scrollHeight;
+}
+function startTimer(){
+  clearInterval(timerId); startTime=Date.now();
+  timerId=setInterval(()=>{ $("timer").textContent=Math.floor((Date.now()-startTime)/1000)+"s"; },500);
+}
+function loadIncident(i){
+  current=i; step=0; aiAnswered=false;
+  document.querySelectorAll("#incidentList button").forEach((b,j)=>b.classList.toggle("active",j===i));
+  const inc=INCIDENTS[i];
+  const tr=(window.I18N&&I18N[lang]&&I18N[lang].incidents&&I18N[lang].incidents[i])||null;
+  $("title").textContent=tr?tr.title:inc.title;
+  $("story").textContent=tr?tr.story:inc.story;
+  $("successCard").classList.remove("show");
+  $("aiBox").innerHTML="";
+  term.innerHTML="";
+  print("Incident Room terminal taiyaar hai. Neeche command type karo, phir Enter dabao.","hint");
+  print("Pehla kadam: "+inc.steps[0].matlab,"hint");
+  updateMeta(); renderChips(); startTimer();
+  $("cmd").focus();
+}
+function updateMeta(){
+  $("stepNo").textContent=(step+1)+" / "+INCIDENTS[current].steps.length;
+  $("score").textContent=score;
+}
+function renderChips(){
+  const chips=$("chips"); chips.innerHTML="";
+  INCIDENTS[current].steps.forEach((s,j)=>{
+    if(j<step) return;
+    const b=document.createElement("button");
+    b.className="chip"; b.textContent=s.cmd;
+    b.onclick=()=>{ $("cmd").value=s.cmd; $("cmd").focus(); };
+    chips.appendChild(b);
+  });
+}
+function normalize(c){ return c.trim().replace(/\s+/g," "); }
+function run(){
+  const raw=$("cmd").value;
+  if(!raw.trim()){ print("Pehle command type karo, phir Enter dabao. Upar diye button tap karke bhi command la sakte ho.","hint"); return; }
+  print("$ "+raw,"prompt");
+  $("cmd").value="";
+  const expected=INCIDENTS[current].steps[step];
+  if(normalize(raw)===normalize(expected.cmd)){
+    print(expected.out,"out");
+    score+=25; step++;
+    if(step>=INCIDENTS[current].steps.length){
+      clearInterval(timerId);
+      const secs=Math.floor((Date.now()-startTime)/1000);
+      print("Production bach gayi! Score: "+score+" | Time: "+secs+" second","ok");
+      $("successText").textContent="Tumne "+INCIDENTS[current].title+" fix kar diya, "+secs+" second me. Score ab "+score+" hai. Basics samjha, bottleneck dhundha, solution lagaya — yahi asal DevOps hai.";
+      $("successCard").classList.add("show");
+      confetti();
+      $("successCard").scrollIntoView({behavior:"smooth"});
+    } else {
+      print("Agla kadam: "+INCIDENTS[current].steps[step].matlab,"hint");
+    }
+  } else {
+    term.classList.remove("shake"); void term.offsetWidth; term.classList.add("shake");
+    print("Ye command is kadam ke liye sahi nahi hai. Koi baat nahi, galti se hi seekhte hain.","err");
+    print("Hint: "+expected.matlab,"hint");
+    print("Sahi command ye hai, bilkul aise hi type karo (har shabd ke beech ek space):","hint");
+    print("  "+expected.cmd,"prompt");
+  }
+  updateMeta(); renderChips();
+}
+$("runBtn").onclick=run;
+$("cmd").addEventListener("keydown",e=>{ if(e.key==="Enter") run(); });
+$("hintBtn").onclick=()=>{
+  const s=INCIDENTS[current].steps[Math.min(step,INCIDENTS[current].steps.length-1)];
+  print("Hint: "+s.matlab,"hint");
+  print("Command: "+s.cmd,"prompt");
+};
+$("resetBtn").onclick=()=>loadIncident(current);
+$("aiBtn").onclick=()=>{
+  const inc=INCIDENTS[current];
+  print(inc.ai.text,"ai");
+  if(aiAnswered) return;
+  const box=$("aiBox"); box.innerHTML="";
+  const p=document.createElement("p");
+  p.style.marginTop="12px";
+  p.textContent="AI ki baat ko saboot se check karo. AI sahi hai ya galat?";
+  box.appendChild(p);
+  const row=document.createElement("div"); row.className="actions";
+  [["AI sahi hai",true],["AI galat hai",false]].forEach(([label,val])=>{
+    const b=document.createElement("button"); b.textContent=label;
+    b.onclick=()=>{
+      if(aiAnswered) return; aiAnswered=true;
+      if(val===inc.ai.correct){ score+=10; print("Bilkul sahi pehchana! +10 score. AI salah deta hai, faisla insaan leta hai.","ok"); }
+      else { print("Yahan AI ki baat saboot se ulta thi ya sahi thi — logs aur describe output hi asal saboot hai. Agli baar pehle saboot, phir faisla.","err"); }
+      updateMeta();
+    };
+    row.appendChild(b);
+  });
+  box.appendChild(row);
+};
+$("shareBtn").onclick=async()=>{
+  const secs=$("timer").textContent;
+  const text="Maine Production Down Hai: Incident Room me '"+INCIDENTS[current].title+"' fix kar diya! Score "+score+", time "+secs+". Hinglish me DevOps seekho, bilkul zero se: https://sumedhlokhande.in/";
+  try{ await navigator.clipboard.writeText(text); $("shareBtn").textContent="Copy ho gaya! Ab share karo"; }
+  catch(e){ print(text,"hint"); }
+};
+$("nextBtn").onclick=()=>loadIncident((current+1)%INCIDENTS.length);
+
+INCIDENTS.forEach((inc,i)=>{
+  const b=document.createElement("button");
+  b.innerHTML="<b>"+inc.name+"</b><span>"+inc.title+"</span>";
+  b.onclick=()=>loadIncident(i);
+  $("incidentList").appendChild(b);
+});
+
+const I18N={
+ en:{subtitle:"Fix a real production problem yourself, inside a browser terminal. Built even for someone seeing a laptop for the first time — every command explained, every step together.",
+  introTitle:"First understand this — the Class-1 way", waysTitle:"One incident, three ways", chooseTitle:"Choose an incident",
+  hint:"I need a hint", ai:"Level 2: Ask the AI Agent", reset:"Start again", placeholder:"Type the command here, then press Enter",
+  successTitle:"Production is saved!", share:"Copy share text", next:"Play next incident",
+  incidents:[
+   {title:"The shop is down — CrashLoopBackOff",story:"The online shop website is down. A pod means a small box where the app runs. That box keeps stopping and starting again. First check the condition, then read the logs — logs mean the app's diary, what it said before stopping."},
+   {title:"The app died on sale day — OOMKilled",story:"On sale day many customers came and the app stopped. OOM means Out Of Memory — the box got too little space. First check the condition, then read the pod's full report."},
+   {title:"The new photo never arrived — ImagePullBackOff",story:"A new website version was deployed, but the pod is stuck. Image means the photo/copy from which a new box is made. Tag means that photo's version name."},
+   {title:"Pod is running, website still down",story:"All boxes are Running, yet customers cannot open the website. Service means the door from which the customer enters. The name plate (label) on the door must point to the right box."},
+   {title:"The pod will not start — Pending",story:"The new pod has been Pending for hours — standing in line, not starting. Node means the real computer where the box is kept. The box must get space, only then it will run."}]},
+ hinglish:{subtitle:"Browser ke terminal me asal production problem khud fix karo. Pehli baar laptop dekhne wale ke liye bhi — har command ka matlab, har kadam saath me.",
+  introTitle:"Pehle ye samjho — Class-1 tareeka", waysTitle:"Ek incident, teen tarike", chooseTitle:"Ek incident chuno",
+  hint:"Hint chahiye", ai:"Level 2: AI Agent se pucho", reset:"Dobara shuru karo", placeholder:"Yahan command type karo, phir Enter dabao",
+  successTitle:"Production bach gayi!", share:"Share wala text copy karo", next:"Agla incident khelo",
+  incidents:null},
+ te:{subtitle:"Browser terminal lo real production problem meeru swaayam fix cheyyandi. Modati saari laptop choosina vaariki kuda — prathi command ardham, prathi step kalisi.",
+  introTitle:"Modata idi ardham chesukondi — Class-1 paddhati", waysTitle:"Oka incident, moodu vidhaalu", chooseTitle:"Oka incident enchukondi",
+  hint:"Hint kaavaali", ai:"Level 2: AI Agent ni adagandi", reset:"Malli modalu pettandi", placeholder:"Ikkada command type cheyyandi, tarvata Enter nokkandi",
+  successTitle:"Production kapadabaddadi!", share:"Share text copy cheyyandi", next:"Tarvata incident aadandi",
+  incidents:[
+   {title:"Shop band ayindi — CrashLoopBackOff",story:"Online shop website down ayindi. Pod ante app run ayye chinna box. Aa box malli malli aagipothu start avuthondi. Modata condition choodandi, tarvata logs chadavandi — logs ante app diary, aagipoye mundu adi em cheppindo."},
+   {title:"Sale day app chanipoyindi — OOMKilled",story:"Sale day chaala customers vacharu, app aagipoyindi. OOM ante Out Of Memory — box ki space takkuva ayindi. Modata condition choodandi, tarvata pod full report chadavandi."},
+   {title:"Kotha photo raaledu — ImagePullBackOff",story:"Website kotha version vesaru, kaani pod irukkupoyindi. Image ante kotha box tayaru ayye photo/copy. Tag ante aa photo version peru."},
+   {title:"Pod running, website inka down",story:"Anni boxes Running lo unnaayi, ayina customers website open cheyyalekapothunnaru. Service ante customer lopatiki vachhe door. Door meeda name plate (label) sariyina box vaipu choopinchali."},
+   {title:"Pod start avvatam ledu — Pending",story:"Kotha pod gantalu Pending lo undi — line lo nilabadi, start avvatam ledu. Node ante box pette real computer. Box ki space dorikithe ne adi run avuthundi."}]},
+ ta:{subtitle:"Browser terminal-il real production problem-ai neengale fix seyyungal. Mudhal murai laptop paarkiravarukkum — ovvoru command-in artham, ovvoru step-um serndhu.",
+  introTitle:"Mudhalil idhai purindhu kollungal — Class-1 murai", waysTitle:"Oru incident, moondru vazhigal", chooseTitle:"Oru incident-ai therndhedukkavum",
+  hint:"Hint vendum", ai:"Level 2: AI Agent-idam kelungal", reset:"Meendum thodangungal", placeholder:"Inge command type seyyungal, pinbu Enter azhuthungal",
+  successTitle:"Production kaappatrapattadhu!", share:"Share text copy seyyungal", next:"Adutha incident vilaiyaadungal",
+  incidents:[
+   {title:"Kadai moodiyadhu — CrashLoopBackOff",story:"Online shop website down aagivittadhu. Pod endraal app run aagum chinna box. Andha box meendum meendum nindru start aagiradhu. Mudhalil condition paarungal, pinbu logs padiyungal — logs endraal app-in diary, nirpadharku mun adhu enna sonnadhu."},
+   {title:"Sale day app sethuvittadhu — OOMKilled",story:"Sale day-il neraya customers vandhaargal, app nindruvittadhu. OOM endraal Out Of Memory — box-ukku space kuraiyaagivittadhu. Mudhalil condition paarungal, pinbu pod-in full report padiyungal."},
+   {title:"Pudhu photo varavillai — ImagePullBackOff",story:"Website pudhu version pottaargal, aanaal pod maattikondadhu. Image endraal pudhu box uruvaagum photo/copy. Tag endraal andha photo-vin version peyar."},
+   {title:"Pod running, website innum down",story:"Ella boxes-um Running-il ullana, aanaalum customers website open seiya mudiyavillai. Service endraal customer ullae varum door. Door-il name plate (label) sariyaana box-ai kaattanum."},
+   {title:"Pod start aagavillai — Pending",story:"Pudhu pod mani neramaaga Pending-il ulladhu — line-il nindru, start aagavillai. Node endraal box vaikka padum real computer. Box-ukku space kidaithaal dhaan adhu run aagum."}]}
+};
+function applyLang(l){
+  lang=l;
+  document.querySelectorAll("#langbar button").forEach(b=>b.classList.toggle("active",b.dataset.lang===l));
+  const t=I18N[l]||I18N.en;
+  $("subtitle").textContent=t.subtitle;
+  $("introTitle").textContent=t.introTitle;
+  $("waysTitle").textContent=t.waysTitle;
+  $("chooseTitle").textContent=t.chooseTitle;
+  $("hintBtn").textContent=t.hint;
+  $("aiBtn").textContent=t.ai;
+  $("resetBtn").textContent=t.reset;
+  $("cmd").placeholder=t.placeholder;
+  $("successTitle").textContent=t.successTitle;
+  $("shareBtn").textContent=t.share;
+  $("nextBtn").textContent=t.next;
+  loadIncident(current);
+}
+document.querySelectorAll("#langbar button").forEach(b=>{ b.onclick=()=>applyLang(b.dataset.lang); });
+
+loadIncident(0);
+</script>
+</body>
+</html>
