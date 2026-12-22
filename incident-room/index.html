@@ -132,9 +132,9 @@
     <h2 id="title"></h2>
     <p class="story" id="story"></p>
     <div class="meta">
-      <span>Step: <b id="stepNo"></b></span>
-      <span>Score: <b id="score">0</b></span>
-      <span>Time: <b id="timer">0s</b></span>
+      <span><span id="stepLabel">Step</span>: <b id="stepNo"></b></span>
+      <span><span id="scoreLabel">Score</span>: <b id="score">0</b></span>
+      <span><span id="timeLabel">Time</span>: <b id="timer">0s</b></span>
     </div>
     <div class="terminal" id="term" aria-live="polite"></div>
     <div class="row">
@@ -157,8 +157,8 @@
       <button id="shareBtn">Copy share text</button>
       <button id="nextBtn">Play next incident</button>
     </div>
-    <p style="margin-top:14px">Asal production down hai? Main fix kar dunga — Kubernetes CrashLoopBackOff, OOMKilled aur production problems.</p>
-    <a class="gig" href="https://www.fiverr.com/sumedh_devops/fix-your-kubernetes-crashloopbackoff-and-oomkilled-issues" target="_blank" rel="noopener">Fiverr par Sumedh ko hire karo</a>
+    <p style="margin-top:14px" id="gigText">Asal production down hai? Main fix kar dunga — Kubernetes CrashLoopBackOff, OOMKilled aur production problems.</p>
+    <a class="gig" href="https://www.fiverr.com/sumedh_devops/fix-your-kubernetes-crashloopbackoff-and-oomkilled-issues" target="_blank" rel="noopener" id="gigBtn">Fiverr par Sumedh ko hire karo</a>
   </section>
 
   <footer>Production Down Hai by Sumedh · Roz 8 AM · 5 PM · 7 PM IST · <a href="https://sumedhlokhande.in/">sumedhlokhande.in</a></footer>
@@ -277,7 +277,7 @@ function loadIncident(i){
   current=i; step=0; aiAnswered=false;
   document.querySelectorAll("#incidentList button").forEach((b,j)=>b.classList.toggle("active",j===i));
   const inc=INCIDENTS[i];
-  const tr=(window.I18N&&I18N[lang]&&I18N[lang].incidents&&I18N[lang].incidents[i])||null;
+  const tr=(I18N[lang]&&I18N[lang].incidents&&I18N[lang].incidents[i])||null;
   $("title").textContent=tr?tr.title:inc.title;
   $("story").textContent=tr?tr.story:inc.story;
   $("successCard").classList.remove("show");
@@ -379,6 +379,7 @@ INCIDENTS.forEach((inc,i)=>{
 
 const I18N={
  en:{subtitle:"Fix a real production problem yourself, inside a browser terminal. Built even for someone seeing a laptop for the first time — every command explained, every step together.",
+  intro:"<li><b>Terminal</b> means the window where you give orders to the computer by typing. The black window below is the terminal.</li><li>Type the command, then press <b>Enter</b> on the keyboard. Enter means: \"send the order\".</li><li>There is <b>one space</b> between every word. On a phone, you can also tap the command buttons below.</li><li>If you make a mistake, do not be scared — you will get a hint. A pro is someone who learns to read errors.</li><li><b>Level 1:</b> fix it yourself. <b>Level 2:</b> take the AI Agent's advice, but check it against evidence and decide yourself. AI will advise, the human will approve.</li>", ways:"<ul><li><b>Way 1 — Only DevOps (Traditional):</b> The human runs commands in the terminal, reads logs, finds the bottleneck, and fixes it. Best for learning, but takes more time.</li><li><b>Way 2 — Only AI:</b> The AI agent reads logs and gives the fix itself. Fast, but AI can make mistakes — a wrong fix can make production worse. Trusting it without checking is dangerous.</li><li><b>Way 3 — DevOps + AI (the best):</b> The AI agent reads logs and advises, the human checks it against evidence, decides, and applies the fix. Fast and safe. This is the future, and this is what you will learn in this lab.</li></ul><p style=\"margin-top:10px\"><b>The security point, the most important one:</b> In the traditional way, data stays inside the company network, so leak risk is low. But with an outside AI, logs can go outside — if logs contain a password, secret, or customer data, it can be exposed. Company data is secure and the DevOps engineer holds its access, so this responsibility is very big. That is why you must learn all three ways, and these rules are fixed when using AI:</p><ul><li>Never send a secret, password, or API key to AI.</li><li>Before sending logs, hide customer name, number, and money data (mask it).</li><li>Send only as many logs as the problem needs, not the full data.</li><li>At a company, use only the company-approved AI inside the network, not an outside free AI.</li><li>AI will advise; the fix will always be approved and applied by the DevOps engineer.</li></ul>", step:"Step",score:"Score",time:"Time",gigText:"Is your real production down? I will fix it — Kubernetes CrashLoopBackOff, OOMKilled and production problems.",gigBtn:"Hire Sumedh on Fiverr",
   introTitle:"First understand this — the Class-1 way", waysTitle:"One incident, three ways", chooseTitle:"Choose an incident",
   hint:"I need a hint", ai:"Level 2: Ask the AI Agent", reset:"Start again", placeholder:"Type the command here, then press Enter",
   successTitle:"Production is saved!", share:"Copy share text", next:"Play next incident",
@@ -389,11 +390,13 @@ const I18N={
    {title:"Pod is running, website still down",story:"All boxes are Running, yet customers cannot open the website. Service means the door from which the customer enters. The name plate (label) on the door must point to the right box."},
    {title:"The pod will not start — Pending",story:"The new pod has been Pending for hours — standing in line, not starting. Node means the real computer where the box is kept. The box must get space, only then it will run."}]},
  hinglish:{subtitle:"Browser ke terminal me asal production problem khud fix karo. Pehli baar laptop dekhne wale ke liye bhi — har command ka matlab, har kadam saath me.",
+  intro:"<li><b>Terminal</b> matlab wo window jahan type karke computer ko order dete hain. Neeche wali kaali window hi terminal hai.</li><li>Command type karo, phir keyboard par <b>Enter</b> dabao. Enter matlab: \"order bhej do\".</li><li>Har shabd ke beech <b>ek space</b> hai. Phone par neeche diye command button tap bhi kar sakte ho.</li><li>Galti ho jaye to daro mat — hint milega. Pro wo hai jo error padhna seekh le.</li><li><b>Level 1:</b> khud fix karo. <b>Level 2:</b> AI Agent ki salah lo, lekin saboot se check karke faisla khud lo. AI salah dega, insaan approve karega.</li>", ways:"<ul><li><b>Tarika 1 — Sirf DevOps (Traditional):</b> Insaan terminal me command chalata hai, logs padhta hai, bottleneck dhundhta hai aur fix karta hai. Seekhne ke liye best, lekin time zyada lagta hai.</li><li><b>Tarika 2 — Sirf AI:</b> AI agent logs padh kar khud fix deta hai. Fast hai, lekin AI galti kar sakta hai — galat fix production aur bigaad sakta hai. Bina check bharosa karna khatarnak hai.</li><li><b>Tarika 3 — DevOps + AI (sabse best):</b> AI agent logs padh kar salah deta hai, insaan saboot se check karta hai, faisla leta hai aur fix lagata hai. Fast bhi, safe bhi. Yahi future hai, aur yahi is lab me seekhoge.</li></ul><p style=\"margin-top:10px\"><b>Security point, sabse important:</b> Traditional tarike me data company network ke andar rehta hai, leak ka risk kam hai. Lekin bahar wale AI ke saath logs bahar ja sakte hain — logs me password, secret ya customer data ho to wo expose ho sakta hai. Company data secure hai aur uska access DevOps engineer ke paas hai, isliye ye zimmedari bahut badi hai. Isiliye teeno tarike seekhne hain, aur AI use karte waqt ye rules fix hain:</p><ul><li>Secret, password ya API key AI ko kabhi mat bhejo.</li><li>Logs bhejne se pehle customer ka naam, number aur paisa data chhupao (mask karo).</li><li>Sirf utne logs bhejo jitne problem ke liye chahiye, pura data nahi.</li><li>Company me sirf company-approved AI network ke andar use karo, bahar wala free AI nahi.</li><li>AI salah dega; fix hamesha DevOps engineer approve karke lagayega.</li></ul>", step:"Step",score:"Score",time:"Time",gigText:"Asal production down hai? Main fix kar dunga — Kubernetes CrashLoopBackOff, OOMKilled aur production problems.",gigBtn:"Fiverr par Sumedh ko hire karo",
   introTitle:"Pehle ye samjho — Class-1 tareeka", waysTitle:"Ek incident, teen tarike", chooseTitle:"Ek incident chuno",
   hint:"Hint chahiye", ai:"Level 2: AI Agent se pucho", reset:"Dobara shuru karo", placeholder:"Yahan command type karo, phir Enter dabao",
   successTitle:"Production bach gayi!", share:"Share wala text copy karo", next:"Agla incident khelo",
   incidents:null},
  te:{subtitle:"Browser terminal lo real production problem meeru swaayam fix cheyyandi. Modati saari laptop choosina vaariki kuda — prathi command ardham, prathi step kalisi.",
+  intro:"<li><b>Terminal</b> ante type chesi computer ki order iche window. Kinda unna nalla window ye terminal.</li><li>Command type cheyyandi, tarvata keyboard meeda <b>Enter</b> nokkandi. Enter ante: \"order pampandi\".</li><li>Prathi padam madhya <b>oka space</b> undi. Phone lo kinda unna command buttons tap kuda cheyyavachu.</li><li>Thappu ayithe bhayapadakandi — hint vastundi. Error chadavdam nerchukunna vaade pro.</li><li><b>Level 1:</b> meeru swaayam fix cheyyandi. <b>Level 2:</b> AI Agent salah teesukondi, kaani saboot tho check chesi nirnayam meeru teesukondi. AI salah istundi, manishi approve chestadu.</li>", ways:"<ul><li><b>Vidham 1 — Only DevOps (Traditional):</b> Manishi terminal lo commands run chestadu, logs chaduvutadu, bottleneck kanugontadu, fix chestadu. Nerchukovadaniki best, kaani time ekkuva paduthundi.</li><li><b>Vidham 2 — Only AI:</b> AI agent logs chadivi swaayam fix istundi. Fast, kaani AI thappu cheyyavachu — thappu fix production ni inka chedagottavachu. Check cheyyakunda nammadam pramaadam.</li><li><b>Vidham 3 — DevOps + AI (best):</b> AI agent logs chadivi salah istundi, manishi saboot tho check chestadu, nirnayam teesukontadu, fix apply chestadu. Fast kuda, safe kuda. Ide future, ide ee lab lo nerchukuntaru.</li></ul><p style=\"margin-top:10px\"><b>Security point, annitikante mukhyam:</b> Traditional vidham lo data company network lopale untundi, leak risk takkuva. Kaani bayata AI tho logs bayatiki vellavachu — logs lo password, secret leda customer data unte adi expose avuthundi. Company data secure, daani access DevOps engineer daggara undi, anduke ee baadhyata chaala peddadi. Anduke moodu vidhaalu nerchukovli, AI vaadetappudu ee rules fix:</p><ul><li>Secret, password leda API key AI ki eppudu pampakandi.</li><li>Logs pampaka mundu customer peru, number, dabbu data daachandi (mask cheyyandi).</li><li>Problem ki entha kaavaalo anthe logs pampandi, full data kaadu.</li><li>Company lo company-approved AI matrame network lopala vaadandi, bayata free AI kaadu.</li><li>AI salah istundi; fix eppudu DevOps engineer approve chesi apply chestadu.</li></ul>", step:"Step",score:"Score",time:"Time",gigText:"Meeru real production down ayinda? Nenu fix chestanu — Kubernetes CrashLoopBackOff, OOMKilled mariyu production problems.",gigBtn:"Fiverr lo Sumedh ni hire cheyyandi",
   introTitle:"Modata idi ardham chesukondi — Class-1 paddhati", waysTitle:"Oka incident, moodu vidhaalu", chooseTitle:"Oka incident enchukondi",
   hint:"Hint kaavaali", ai:"Level 2: AI Agent ni adagandi", reset:"Malli modalu pettandi", placeholder:"Ikkada command type cheyyandi, tarvata Enter nokkandi",
   successTitle:"Production kapadabaddadi!", share:"Share text copy cheyyandi", next:"Tarvata incident aadandi",
@@ -404,6 +407,7 @@ const I18N={
    {title:"Pod running, website inka down",story:"Anni boxes Running lo unnaayi, ayina customers website open cheyyalekapothunnaru. Service ante customer lopatiki vachhe door. Door meeda name plate (label) sariyina box vaipu choopinchali."},
    {title:"Pod start avvatam ledu — Pending",story:"Kotha pod gantalu Pending lo undi — line lo nilabadi, start avvatam ledu. Node ante box pette real computer. Box ki space dorikithe ne adi run avuthundi."}]},
  ta:{subtitle:"Browser terminal-il real production problem-ai neengale fix seyyungal. Mudhal murai laptop paarkiravarukkum — ovvoru command-in artham, ovvoru step-um serndhu.",
+  intro:"<li><b>Terminal</b> endraal type seidhu computer-ukku order kodukkum window. Keezhe ulla karuppu window dhaan terminal.</li><li>Command type seyyungal, pinbu keyboard-il <b>Enter</b> azhuthungal. Enter endraal: \"order anuppungal\".</li><li>Ovvoru vaarthaikku naduvil <b>oru space</b> ulladhu. Phone-il keezhe ulla command buttons tap-um seyyalaam.</li><li>Thappu seidhaal bayappadaadheergal — hint kidaikkum. Error padikka katru kondavar dhaan pro.</li><li><b>Level 1:</b> neengale fix seyyungal. <b>Level 2:</b> AI Agent salah edungal, aanaal saboot-udan check seidhu mudivu neengale edungal. AI salah kodukkum, manidhan approve seivaan.</li>", ways:"<ul><li><b>Vazhi 1 — Only DevOps (Traditional):</b> Manidhan terminal-il commands run seivaan, logs padippaan, bottleneck kandupidippaan, fix seivaan. Katru kolla best, aanaal time adhigam aagum.</li><li><b>Vazhi 2 — Only AI:</b> AI agent logs padithu thaane fix kodukkum. Fast, aanaal AI thappu seyyalaam — thappu fix production-ai innum kedukkalaam. Check seiyaamal nambuvadhu aabathu.</li><li><b>Vazhi 3 — DevOps + AI (best):</b> AI agent logs padithu salah kodukkum, manidhan saboot-udan check seivaan, mudivu eduppaan, fix apply seivaan. Fast-um, safe-um. Idhu dhaan future, idhu dhaan indha lab-il katru kolveer-gal.</li></ul><p style=\"margin-top:10px\"><b>Security point, ellaavatrilum mukkiyam:</b> Traditional vazhiyil data company network ullae irukkum, leak risk kuraiyu. Aanaal veli AI-udan logs veliye pogalaam — logs-il password, secret alladhu customer data irundhaal adhu expose aagum. Company data secure, adhan access DevOps engineer-idam ulladhu, adhanaal indha poruppu romba peridhu. Adhanaal moondru vazhigalum katru kolla vendum, AI payanpaduthum podhu indha rules fix:</p><ul><li>Secret, password alladhu API key AI-kku eppodhum anuppaadheergal.</li><li>Logs anuppum mun customer peyar, number, panam data maraikkavum (mask seyyungal).</li><li>Problem-ukku evvalavu thevaiyo avvalavu logs mattum anuppungal, full data alla.</li><li>Company-il company-approved AI mattum network ullae payanpaduthungal, veli free AI alla.</li><li>AI salah kodukkum; fix eppodhum DevOps engineer approve seidhu apply seivaan.</li></ul>", step:"Step",score:"Score",time:"Time",gigText:"Ungal real production down aagivittadhaa? Naan fix seiven — Kubernetes CrashLoopBackOff, OOMKilled matrum production problems.",gigBtn:"Fiverr-il Sumedh-ai hire seyyungal",
   introTitle:"Mudhalil idhai purindhu kollungal — Class-1 murai", waysTitle:"Oru incident, moondru vazhigal", chooseTitle:"Oru incident-ai therndhedukkavum",
   hint:"Hint vendum", ai:"Level 2: AI Agent-idam kelungal", reset:"Meendum thodangungal", placeholder:"Inge command type seyyungal, pinbu Enter azhuthungal",
   successTitle:"Production kaappatrapattadhu!", share:"Share text copy seyyungal", next:"Adutha incident vilaiyaadungal",
@@ -419,6 +423,19 @@ function applyLang(l){
   document.querySelectorAll("#langbar button").forEach(b=>b.classList.toggle("active",b.dataset.lang===l));
   const t=I18N[l]||I18N.en;
   $("subtitle").textContent=t.subtitle;
+  if(t.intro) $("introList").innerHTML=t.intro;
+  if(t.ways) $("waysBody").innerHTML=t.ways;
+  if(t.step) $("stepLabel").textContent=t.step;
+  if(t.score) $("scoreLabel").textContent=t.score;
+  if(t.time) $("timeLabel").textContent=t.time;
+  if(t.gigText) $("gigText").textContent=t.gigText;
+  if(t.gigBtn) $("gigBtn").textContent=t.gigBtn;
+  document.documentElement.lang={en:"en",hinglish:"hi",te:"te",ta:"ta"}[l]||"en";
+  try{localStorage.setItem("incident-room-lang",l);}catch(e){}
+  document.querySelectorAll("#incidentList button").forEach((b,j)=>{
+    const tr=(t.incidents&&t.incidents[j])||null;
+    b.innerHTML="<b>"+INCIDENTS[j].name+"</b><span>"+(tr?tr.title:INCIDENTS[j].title)+"</span>";
+  });
   $("introTitle").textContent=t.introTitle;
   $("waysTitle").textContent=t.waysTitle;
   $("chooseTitle").textContent=t.chooseTitle;
@@ -433,7 +450,7 @@ function applyLang(l){
 }
 document.querySelectorAll("#langbar button").forEach(b=>{ b.onclick=()=>applyLang(b.dataset.lang); });
 
-loadIncident(0);
+(function(){var saved=null;try{saved=localStorage.getItem("incident-room-lang");}catch(e){} if(saved&&I18N[saved]&&saved!=="en"){applyLang(saved);}else{loadIncident(0);}})();
 </script>
 </body>
 </html>
