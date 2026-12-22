@@ -66,3 +66,19 @@ section{padding:54px 0}.alt-section{background:linear-gradient(180deg,transparen
 .mobile-contact-bar a.primary{background:linear-gradient(135deg,#34ff8c,#20d9ff);color:#03170d}
 body{padding-bottom:76px}}
 @media(max-width:520px){.proof-strip{grid-template-columns:1fr}.buttons .btn{flex:1 1 42%;text-align:center}}
+
+/* Side-space ambience (23 Dec 2026): subtle DevOps watermark in the empty
+   margins on wide screens only. Content width unchanged, nothing clickable,
+   very low opacity so it never looks messy or distracts from reading. */
+@media(min-width:1240px){
+  body::before,body::after{content:"";position:fixed;top:0;bottom:0;width:calc((100vw - var(--max,1120px))/2);pointer-events:none;z-index:0;
+    background-repeat:no-repeat;background-size:300px 900px}
+  body::before{left:0;background-position:center 18%;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='900' viewBox='0 0 300 900'%3E%3Cg fill='none' stroke='%2362b6ff' stroke-opacity='.10'%3E%3Ccircle cx='110' cy='170' r='86'/%3E%3Ccircle cx='110' cy='170' r='58'/%3E%3Ccircle cx='110' cy='170' r='14'/%3E%3Cpath d='M110 84v172M24 170h172M49 109l122 122M171 109L49 231'/%3E%3Ccircle cx='190' cy='520' r='52'/%3E%3Ccircle cx='190' cy='520' r='30'/%3E%3Cpath d='M110 256v150l80 62M190 468v104M60 640h180M60 680h130M60 720h165' stroke-opacity='.07'/%3E%3C/g%3E%3Cg fill='%2334ff8c' fill-opacity='.14'%3E%3Ccircle cx='110' cy='84' r='5'/%3E%3Ccircle cx='196' cy='170' r='5'/%3E%3Ccircle cx='110' cy='256' r='5'/%3E%3Ccircle cx='190' cy='468' r='4'/%3E%3Ccircle cx='60' cy='640' r='4'/%3E%3C/g%3E%3C/svg%3E")}
+  body::after{right:0;background-position:center 30%;transform:scaleX(-1);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='900' viewBox='0 0 300 900'%3E%3Cg fill='none' stroke='%2334ff8c' stroke-opacity='.08'%3E%3Ccircle cx='120' cy='240' r='72'/%3E%3Ccircle cx='120' cy='240' r='44'/%3E%3Cpath d='M120 168v144M48 240h144M69 189l102 102M171 189L69 291'/%3E%3Cpath d='M70 470h160M70 510h115M70 550h145M120 312v120' stroke-opacity='.06'/%3E%3Ccircle cx='180' cy='700' r='46'/%3E%3Ccircle cx='180' cy='700' r='24'/%3E%3C/g%3E%3Cg fill='%2362b6ff' fill-opacity='.13'%3E%3Ccircle cx='120' cy='168' r='5'/%3E%3Ccircle cx='192' cy='240' r='5'/%3E%3Ccircle cx='70' cy='470' r='4'/%3E%3Ccircle cx='180' cy='654' r='4'/%3E%3C/g%3E%3C/svg%3E");
+    animation:sideGlow 14s ease-in-out infinite alternate}
+  @keyframes sideGlow{from{opacity:.75}to{opacity:1}}
+  header.site,main,footer{position:relative;z-index:1}
+}
+@media(prefers-reduced-motion:reduce){body::after{animation:none}}
