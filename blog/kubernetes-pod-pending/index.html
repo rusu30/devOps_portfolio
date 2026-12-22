@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubernetes Pod Pending: Scheduling, Resources and Node Selector Fix | Sumedh Lokhande</title>
+<meta name="description" content="Kubernetes Pod Pending explained with basics, bottleneck finding, insufficient CPU and memory, taints and tolerations, nodeSelector, PVC and quota checks, fixes, checklist and interview answer.">
+<link rel="canonical" href="https://sumedhlokhande.in/blog/kubernetes-pod-pending/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Kubernetes Pod Pending: Scheduling, Resources and Node Selector Fix | Sumedh Lokhande">
+<meta property="og:description" content="Kubernetes Pod Pending explained with basics, bottleneck finding, insufficient CPU and memory, taints and tolerations, nodeSelector, PVC and quota checks, fixes, checklist and interview answer.">
+<meta property="og:url" content="https://sumedhlokhande.in/blog/kubernetes-pod-pending/">
+<meta property="og:site_name" content="Sumedh Lokhande">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<!-- TODO after AdSense approval: add the exact Google AdSense code supplied in your AdSense account here. Do not invent a publisher ID. -->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Kubernetes Pod Pending: Scheduling, Resources and Node Selector Fix", "description": "Kubernetes Pod Pending explained with basics, bottleneck finding, insufficient CPU and memory, taints and tolerations, nodeSelector, PVC and quota checks, fixes, checklist and interview answer.", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "author": {"@type": "Person", "name": "Sumedh Keshavrao Lokhande", "url": "https://sumedhlokhande.in/about/"}, "publisher": {"@type": "Person", "name": "Sumedh Lokhande"}, "mainEntityOfPage": "https://sumedhlokhande.in/blog/kubernetes-pod-pending/"}</script>
+<meta name="google-site-verification" content="zv1_FUy6rTaJsyBn-XqstAYFnoBIyPIShOaRWiTeeMc">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PQ7GT63FR8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PQ7GT63FR8');</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap nav">
+<a class="brand" href="../../index.html">Sumedh <span>Lokhande</span></a>
+<button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+<nav class="menu" id="menu" aria-label="Main navigation">
+<a href="../../index.html">Home</a>
+<a href="../../blog/index.html" aria-current="page">Blog</a>
+<a href="../../insights/index.html">Insights</a>
+<a href="../../open-source/index.html">Contribution to Open Source</a>
+<a href="../../about/index.html">About</a>
+<a href="../../contact/index.html">Contact</a>
+<a class="btn primary" href="https://sumedhlokhande.in/">View My Portfolio</a>
+</nav></div></header><main id="main"><article class="article">
+<p class="tag">Kubernetes troubleshooting</p>
+<h1>Kubernetes Pod Pending: Scheduling, Resources and Node Selector Fix</h1>
+<p class="meta">By Sumedh Lokhande • 22 Dec 2026 • Basics → Find the Bottleneck → Solution</p>
+<p><strong>Short answer:</strong> A Pod stuck in Pending has been accepted by Kubernetes but has not been placed on a node yet, or it is placed and still waiting for something like a volume. Your container has not started, so do not debug application code or logs first. Run <code>kubectl describe pod POD_NAME</code>, read the <code>FailedScheduling</code> event, and it will usually tell you exactly why no node was accepted: not enough CPU or memory, an untolerated taint, a nodeSelector that matches nothing, or an unbound PersistentVolumeClaim.</p>
+<p>Main hoon Sumedh, 5 saal se DevOps aur cloud mein production sambhal raha hoon. Pod Pending hai… cluster khaali dikh raha hai? The confusing part: the dashboard shows free capacity somewhere, yet the pod refuses to move. The scheduler checks one node at a time, and a single node must satisfy every rule for that pod at the same moment. This article follows my format: basics first, bottleneck second, solution third.</p>
+<p><strong>Watch the Hinglish tutorial:</strong> <a href="https://youtu.be/urI2hvO6BWU">Kubernetes Pod Pending: Scheduling, Resources and Node Selector Fix — Production Down Hai by Sumedh</a> (live 22 Dec 2026, 7:00 PM IST)</p>
+<h2>Part 1: Basics — scheduler pehle node chunta hai, phir pod chalta hai</h2>
+<p>When you create a pod, the <strong>scheduler</strong> filters all nodes and keeps only the ones where the pod can run, then scores the survivors and binds the pod to the best one. Filtering is strict. If even one hard rule fails on a node, that node is out, no matter how empty it looks.</p>
+<p>The first rule is <strong>resource requests</strong>. Every container can declare how much CPU and memory it requests, and the scheduler reserves that amount on the node. It compares requests against the node's <strong>allocatable</strong> capacity, which is the node's total capacity minus what the system and Kubernetes reserve for themselves. It does not compare against live usage. A node can show low real usage and still be full on paper, because other pods reserved the space with large requests. Requests are a booking, not a measurement.</p>
+<pre><code>resources:
+  requests:
+    cpu: "500m"
+    memory: "512Mi"
+  limits:
+    cpu: "1"
+    memory: "1Gi"</code></pre>
+<p>The second rule is <strong>taints and tolerations</strong>. A taint on a node says “keep pods away unless they explicitly tolerate me”. GPU nodes, control-plane nodes and nodes being drained often carry taints. Your pod needs a matching toleration, otherwise the scheduler skips that node completely.</p>
+<p>The third rule is placement labels: <strong>nodeSelector</strong> and required <strong>node affinity</strong>. If your YAML says <code>nodeSelector: disktype: ssd</code> but no node carries that exact label, the pod can never schedule, even in an empty cluster. A small typo in a label value is enough.</p>
+<p>The fourth rule is storage. If the pod mounts a <strong>PersistentVolumeClaim (PVC)</strong> that is still Pending and unbound, the pod waits with it. Some StorageClasses use <code>WaitForFirstConsumer</code>, where binding deliberately waits for a pod, so read pod and PVC events together before blaming storage. Finally, a node that is <strong>cordoned</strong> (marked SchedulingDisabled) or <strong>NotReady</strong> receives no new pods at all.</p>
+<h2>Part 2: Find the Bottleneck — FailedScheduling event padho</h2>
+<h3>Step 1: Events mein wajah likhi hoti hai</h3>
+<pre><code>kubectl describe pod POD_NAME</code></pre>
+<p>Scroll to Events at the bottom. A typical message reads: <code>0/3 nodes are available: 2 Insufficient cpu, 1 node(s) had untolerated taint</code>. That one line splits your problem per node. <code>Insufficient cpu</code> or <code>Insufficient memory</code> means requests do not fit in any node's free allocatable space. <code>untolerated taint</code> names the taint you must tolerate or avoid. <code>node(s) didn't match Pod's node affinity/selector</code> means your labels match nothing. <code>pod has unbound immediate PersistentVolumeClaims</code> points at storage. Read this before changing anything.</p>
+<h3>Step 2: Nodes ki asal haalat dekho</h3>
+<pre><code>kubectl get nodes
+kubectl describe node NODE_NAME</code></pre>
+<p><code>kubectl get nodes</code> shows which nodes are Ready and which are cordoned or NotReady. In <code>kubectl describe node NODE_NAME</code>, check three sections: <strong>Allocatable</strong> for the real bookable CPU and memory, <strong>Taints</strong> for what a pod must tolerate, and <strong>Allocated resources</strong> for how much is already reserved by requests. Compare your pod's requests with the unreserved remainder on each node, not with the cluster total. Also confirm the node labels your nodeSelector expects are actually present.</p>
+<h3>Step 3: PVC aur quota alag se verify karo</h3>
+<pre><code>kubectl get pvc
+kubectl get resourcequota -n NAMESPACE</code></pre>
+<p>If the PVC status is Pending, describe it and read its events: the StorageClass may not exist, the provisioner may be failing, or the requested size or access mode may not be satisfiable in that zone. One honest distinction on quota: a <strong>ResourceQuota</strong> that is exhausted usually blocks pod creation itself, so the ReplicaSet reports FailedCreate and no pod object appears, rather than a pod sitting in Pending. Still check <code>kubectl get resourcequota -n NAMESPACE</code> when new pods are not appearing at all, because teams often describe both situations as “pod pending”.</p>
+<h2>Part 3: Solution — proven wajah fix karo, andha scale mat karo</h2>
+<p>If requests are too large, right-size them from real usage data. Lowering an inflated memory request to what the app truly needs can free space instantly, while requests far below real usage invite throttling and OOMKilled trouble later. If the workload genuinely does not fit anywhere, then scale the node pool or add a node, but only after the event proves capacity is the bottleneck.</p>
+<p>If a taint is blocking you, add a toleration only when the pod truly belongs on that node pool, for example a GPU workload on GPU nodes. Never tolerate every taint blindly just to make the pod move. If nodeSelector or affinity matches nothing, fix the label on the node or correct the selector in YAML, and check spelling character by character. If the PVC is unbound, fix the StorageClass, provisioner or zone mismatch so the claim can bind. If a node is cordoned for maintenance, wait for the uncordon or schedule elsewhere; do not force pods onto a node someone deliberately closed.</p>
+<pre><code>kubectl get pods -w</code></pre>
+<p>After the fix, watch the pod move from Pending to ContainerCreating to Running. For prevention, alert when any pod stays Pending for more than five minutes, review requests against real usage regularly, and test label and toleration changes in staging before production. Pending is silent: nothing crashes, the deploy simply never arrives. An alert catches it early.</p>
+<div class="callout"><h2>Checklist</h2><ul class="checklist">
+<li>Run kubectl describe pod POD_NAME and read the FailedScheduling event first.</li>
+<li>Compare pod requests with each node's unreserved allocatable CPU and memory.</li>
+<li>Check node taints and add a toleration only where the pod truly belongs.</li>
+<li>Verify nodeSelector and required affinity labels exist on real nodes.</li>
+<li>Check kubectl get pvc for unbound claims and StorageClass problems.</li>
+<li>Check kubectl get resourcequota -n NAMESPACE when pods are not even created.</li>
+<li>Confirm nodes are Ready and not cordoned before blaming capacity.</li>
+<li>Alert on any pod Pending for more than five minutes.</li></ul></div>
+<h2>Interview answer</h2>
+<p>“A Pending pod means the scheduler has not bound it to a node, so the container never started. First I run kubectl describe pod and read the FailedScheduling event, which breaks the reason down per node. Insufficient cpu or memory means the pod's requests do not fit any node's free allocatable capacity, so I right-size requests or add capacity with proof. An untolerated taint needs a matching toleration, a node affinity or selector mismatch means the labels match no node, and an unbound PVC means storage must bind first. I verify with kubectl get nodes, kubectl describe node and kubectl get pvc, fix the proven cause, and alert on pods Pending beyond five minutes.”</p>
+<h2>FAQ</h2>
+<h3>Cluster mein free CPU dikh raha hai, phir pod Pending kyun hai?</h3><p>Because the scheduler books by requests, not by live usage, and one single node must fit the whole pod. Free capacity spread across many nodes, or reserved by other pods' requests, does not help if no individual node has enough unreserved allocatable space.</p>
+<h3>Pod Pending aur CrashLoopBackOff mein kya farak hai?</h3><p>Pending means the container never started because the pod was not placed. CrashLoopBackOff means it started and keeps crashing. For that case, read my <a href="../crashloopbackoff-kubernetes/index.html">CrashLoopBackOff debugging guide</a>. If the pod starts and gets killed for memory, read the <a href="../oomkilled-kubernetes-exit-code-137/index.html">OOMKilled and Exit Code 137 guide</a>. If the image itself cannot download, read the <a href="../imagepullbackoff-kubernetes/index.html">ImagePullBackOff guide</a>.</p>
+<h3>Node pool scale karna hi solution hai kya?</h3><p>Only when the FailedScheduling event proves capacity is the bottleneck. Scaling will not fix a wrong nodeSelector, a missing toleration or an unbound PVC; the new node will reject the pod for the same reason.</p>
+<p>For Hinglish production lessons, visit <a href="https://youtube.com/@sumedhlokhande">Production Down Hai by Sumedh on YouTube</a> or see my work on the <a href="https://sumedhlokhande.in/">portfolio homepage</a>. Ghabrao mat. Pehle logs dekho.</p>
+
+<div class="card author"><div class="avatar" aria-hidden="true">SL</div><div>
+<h2>About the author</h2><p><strong>Sumedh Keshavrao Lokhande</strong> is an SRE / Cloud / Platform Engineer from Hyderabad with 5 years of DevOps and cloud experience. He creates <a href="https://youtube.com/@sumedhlokhande">Production Down Hai by Sumedh</a>, a Hinglish channel for Kubernetes, DevOps and real production lessons.</p>
+<p><a href="../../about/index.html">About Sumedh</a> • <a href="../../blog/index.html">More articles</a> • <a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a> • <a href="https://github.com/rusu30">GitHub</a></p>
+</div></div></article></main><footer><div class="wrap">
+<p><strong>Production Down Hai by Sumedh</strong> — DevOps, Kubernetes and SRE lessons in simple Hinglish and clear English.</p>
+<div class="links">
+<a href="../../blog/index.html">Blog</a><a href="../../about/index.html">About</a><a href="../../contact/index.html">Contact</a>
+<a href="../../privacy-policy/index.html">Privacy Policy</a><a href="../../terms/index.html">Terms</a><a href="../../disclaimer/index.html">Disclaimer</a>
+<a href="https://youtube.com/@sumedhlokhande">YouTube</a><a href="https://github.com/rusu30">GitHub</a><a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a>
+</div><p>© <span data-year>2026</span> Sumedh Keshavrao Lokhande. Ghabrao mat. Pehle logs dekho.</p>
+</div></footer>
+<script src="../../assets/js/main.js" defer></script>
+</body></html>
