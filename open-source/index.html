@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contribution to Open Source | Sumedh Lokhande</title>
-<meta name="description" content="Open source contributions by Sumedh Lokhande, SRE / Cloud / Platform Engineer: Kubernetes, Helm, GitOps and observability projects, documented as Basics, Find the Bottleneck, Solution.">
+<title>Open Source Contributions | Sumedh Lokhande</title>
+<meta name="description" content="Open Source Contributions by Sumedh Lokhande, an SRE, Cloud and Platform Engineer, covering Kubernetes, Helm, GitOps and observability projects and documented in the Basics → Find the Bottleneck → Solution format.">
 <link rel="canonical" href="https://sumedhlokhande.in/open-source/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Contribution to Open Source | Sumedh Lokhande">
-<meta property="og:description" content="My open source contributions in Kubernetes, Helm and platform engineering, with full documentation of each change.">
+<meta property="og:title" content="Open Source Contributions | Sumedh Lokhande">
+<meta property="og:description" content="My open-source contributions to Kubernetes, Helm and platform engineering, with full documentation of each change.">
 <meta property="og:url" content="https://sumedhlokhande.in/open-source/">
 <meta property="og:site_name" content="Sumedh Lokhande">
 <meta name="twitter:card" content="summary">
@@ -31,7 +31,7 @@ header.site{position:sticky;top:0;z-index:1000}
 .nav{flex-wrap:wrap}
 @media(max-width:900px){.nav{gap:8px}.brand{flex:1 1 auto}.top-tabs{order:3;flex:1 1 100%;justify-content:flex-start;padding-bottom:8px}}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Contribution to Open Source | Sumedh Lokhande", "url": "https://sumedhlokhande.in/open-source/", "author": {"@type": "Person", "name": "Sumedh Keshavrao Lokhande", "url": "https://sumedhlokhande.in/", "jobTitle": "SRE / Cloud / Platform Engineer", "sameAs": ["https://www.linkedin.com/in/sumedh-l-8ab91527b", "https://github.com/rusu30", "https://youtube.com/@sumedhlokhande"]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Open Source Contributions | Sumedh Lokhande", "url": "https://sumedhlokhande.in/open-source/", "author": {"@type": "Person", "name": "Sumedh Keshavrao Lokhande", "url": "https://sumedhlokhande.in/", "jobTitle": "SRE / Cloud / Platform Engineer", "sameAs": ["https://www.linkedin.com/in/sumedh-l-8ab91527b", "https://github.com/rusu30", "https://youtube.com/@sumedhlokhande"]}}</script>
 </head><body class="theme-opensource">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap nav">
@@ -40,8 +40,8 @@ header.site{position:sticky;top:0;z-index:1000}
 <main id="main">
 <section class="hero"><div class="wrap">
 <p class="eyebrow">Open Source</p>
-<h1>Contribution to Open Source</h1>
-<p class="lead">I am <strong>Sumedh Keshavrao Lokhande</strong>, an SRE / Cloud / Platform Engineer from Hyderabad. Along with my production work, I contribute to open source projects in the Kubernetes, Helm and observability ecosystem. Every contribution here is documented in my usual format: <span class="accent"><strong>Basics → Find the Bottleneck → Solution</strong></span>.</p>
+<h1>Open Source Contributions</h1>
+<p class="lead">I am <strong>Sumedh Keshavrao Lokhande</strong>, an SRE / Cloud / Platform Engineer based in Hyderabad, India. Alongside my production work, I contribute to open-source projects in the Kubernetes, Helm and observability ecosystems. Every contribution here is documented in my usual format: <span class="accent"><strong>Basics → Find the Bottleneck → Solution</strong></span>.</p>
 <div class="buttons">
 <a class="btn primary" href="https://github.com/rusu30">My GitHub profile</a>
 <a class="btn" href="../blog/index.html">Read my DevOps blog</a>
@@ -51,15 +51,15 @@ header.site{position:sticky;top:0;z-index:1000}
 <section><div class="wrap">
 <article class="card">
 <p class="tag">NPCI Falcon • Helm • Kubernetes Secrets</p>
-<h2>Allow peer/orderer identity secret from an existing Kubernetes Secret</h2>
-<p class="meta">19 Dec 2026 • Status: Pull request open, under maintainer review</p>
+<h2>Allow the peer/orderer identity secret to come from an existing Kubernetes Secret</h2>
+<p class="meta">19 Dec 2026 • Status: pull request open and under maintainer review</p>
 <p><a href="https://github.com/npci/falcon/pull/46">Pull Request #46 on npci/falcon</a> • <a href="https://github.com/npci/falcon/issues/5">Issue #5</a> • <a href="https://github.com/npci/falcon">NPCI Falcon project</a></p>
 
 <h3>Basics</h3>
-<p><a href="https://github.com/npci/falcon">Falcon</a> is NPCI's open source helper for deploying Hyperledger Fabric networks on Kubernetes using Helm charts. The <code>fabric-peer</code> and <code>fabric-orderer</code> charts run an enrollment init container that registers the peer/orderer identity with the Fabric CA using an identity password.</p>
+<p><a href="https://github.com/npci/falcon">Falcon</a> is NPCI's open-source helper for deploying Hyperledger Fabric networks on Kubernetes using Helm charts. The <code>fabric-peer</code> and <code>fabric-orderer</code> charts run an enrollment init container that registers the peer/orderer identity with the Fabric CA using an identity password.</p>
 
 <h3>Find the Bottleneck</h3>
-<p>That identity password had to be passed as plaintext in Helm values (<code>identity_secret</code>), and it was rendered directly into the workload spec. Anyone who can read the values file or describe the pod can see the password. This also does not fit modern secret-management workflows: teams using HashiCorp Vault, External Secrets Operator or AWS Secrets Manager keep credentials in a Kubernetes Secret and never write them into values files. This gap was reported in <a href="https://github.com/npci/falcon/issues/5">issue #5</a>.</p>
+<p>That identity password had to be passed as plain text in Helm values (<code>identity_secret</code>), and it was rendered directly into the workload spec. Anyone who could read the values file or describe the pod could see the password. This also did not fit modern secret-management workflows: teams using HashiCorp Vault, External Secrets Operator or AWS Secrets Manager keep credentials in a Kubernetes Secret and never write them into values files. This gap was reported in <a href="https://github.com/npci/falcon/issues/5">issue #5</a>.</p>
 
 <h3>Solution</h3>
 <p>I added an optional <code>identity_secret_existing_secret</code> value to both charts:</p>
@@ -67,19 +67,19 @@ header.site{position:sticky;top:0;z-index:1000}
 <li><code>fabric-peer</code>: <code>peers[].identity_secret_existing_secret</code></li>
 <li><code>fabric-orderer</code>: <code>orderers[].identity_secret_existing_secret</code></li>
 </ul>
-<p>When this value is set, the enrollment init container receives the password through a <code>secretKeyRef</code> environment variable (<code>IDENTITY_SECRET</code>, key <code>identity_secret</code>) from the existing Kubernetes Secret, and the enroll command uses <code>"$IDENTITY_SECRET"</code>. The plaintext password no longer appears in Helm values or in the rendered workload spec. It works with manually created Secrets as well as Secrets synced by External Secrets Operator from Vault or AWS Secrets Manager.</p>
+<p>When this value is set, the enrollment init container receives the password through a <code>secretKeyRef</code> environment variable (<code>IDENTITY_SECRET</code>, key <code>identity_secret</code>) from the existing Kubernetes Secret, and the enrollment command uses <code>"$IDENTITY_SECRET"</code>. The plain-text password no longer appears in Helm values or in the rendered workload spec. It works both with manually created Secrets and with Secrets synced by the External Secrets Operator from HashiCorp Vault or AWS Secrets Manager.</p>
 <p>Example:</p>
 <pre><code>peers:
   - name: peer0
     org: org1
     identity_secret_existing_secret: peer0-identity-secret</code></pre>
-<p><strong>Backward compatibility:</strong> if <code>identity_secret_existing_secret</code> is not set, rendering is unchanged and the existing plaintext <code>identity_secret</code> value keeps working, so current users do not break. I kept the scope to the peer/orderer enrollment path to keep the change small and reviewable; the <code>fabric-ops</code> jobs can follow in a separate pull request.</p>
+<p><strong>Backward compatibility:</strong> If <code>identity_secret_existing_secret</code> is not set, the rendered output is unchanged and the existing plain-text <code>identity_secret</code> value keeps working, so existing setups continue to work. I kept the scope to the peer/orderer enrollment path to keep the change small and reviewable; the <code>fabric-ops</code> jobs can follow in a separate pull request.</p>
 
 <h3>Testing</h3>
 <ul>
 <li><code>helm lint</code> passes for both charts with the example values (Helm v3.16.3).</li>
-<li><code>helm template</code> with example values renders the previous plaintext enroll command unchanged.</li>
-<li><code>helm template</code> with <code>identity_secret_existing_secret</code> set renders the <code>secretKeyRef</code> environment variable and <code>enroll.sh ... "$IDENTITY_SECRET"</code>, with no plaintext password — verified for both peer and orderer.</li>
+<li>Running <code>helm template</code> with the example values renders the previous plain-text enrollment command unchanged.</li>
+<li>Running <code>helm template</code> with <code>identity_secret_existing_secret</code> set renders the <code>secretKeyRef</code> environment variable and <code>enroll.sh ... "$IDENTITY_SECRET"</code>, with no plain-text password. This was verified for both the peer and the orderer.</li>
 </ul>
 
 <h3>Files changed</h3>
@@ -92,13 +92,13 @@ header.site{position:sticky;top:0;z-index:1000}
 <p><a href="https://github.com/npci/falcon/pull/46">View the pull request on GitHub →</a></p>
 </article>
 
-<div class="callout"><h2>More contributions coming</h2><p>I am actively working on further contributions in Helm charts, Kubernetes security defaults and observability tooling. Each one will be documented here with the problem, the fix and the testing, in the same Basics → Find the Bottleneck → Solution format.</p></div>
+<div class="callout"><h2>More contributions are coming</h2><p>I am actively working on further contributions to Helm charts, Kubernetes security defaults and observability tooling. Each one will be documented here with the problem, the fix and the test results, in the same Basics → Find the Bottleneck → Solution format.</p></div>
 </div></section>
 </main>
 <footer><div class="wrap">
 <p><strong>Production Down Hai by Sumedh</strong> — DevOps, Kubernetes and SRE lessons in simple Hinglish and clear English.</p>
 <div class="links">
-<a href="../blog/index.html">Blog</a><a href="../open-source/index.html">Contribution to Open Source</a><a href="../about/index.html">About</a><a href="../contact/index.html">Contact</a>
+<a href="../blog/index.html">Blog</a><a href="../open-source/index.html">Open Source Contributions</a><a href="../about/index.html">About</a><a href="../contact/index.html">Contact</a>
 <a href="../privacy-policy/index.html">Privacy Policy</a><a href="../terms/index.html">Terms</a><a href="../disclaimer/index.html">Disclaimer</a>
 <a href="https://youtube.com/@sumedhlokhande">YouTube</a><a href="https://github.com/rusu30">GitHub</a><a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a>
 </div><p>© <span data-year>2026</span> Sumedh Keshavrao Lokhande. Ghabrao mat. Pehle logs dekho.</p>

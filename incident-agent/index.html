@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Production Down Hai — Incident Agent | Sumedh Lokhande</title>
-<meta name="description" content="I built a small Kubernetes incident agent that debugs a CrashLoopBackOff pod. Sentry Agent Tracing showed the token bottleneck; filtering logs at the tool cut tokens by 64.3%. Basics, Find the Bottleneck, Solution — by Sumedh Lokhande.">
+<meta name="description" content="I built a small Kubernetes incident agent that debugs a CrashLoopBackOff pod. Sentry Agent Tracing showed the token bottleneck; filtering the logs at the tool reduced token usage by 64.3%. Basics → Find the Bottleneck → Solution — by Sumedh Lokhande.">
 <link rel="canonical" href="https://sumedhlokhande.in/incident-agent/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Production Down Hai — Incident Agent | Sumedh Lokhande">
-<meta property="og:description" content="My Kubernetes incident agent read thousands of log lines to find one error. Sentry Agent Tracing showed me the token bill, and filtering at the tool fixed it.">
+<meta property="og:description" content="My Kubernetes incident agent read thousands of log lines to find one error. Sentry Agent Tracing showed me the token cost, and filtering the logs at the tool reduced it.">
 <meta property="og:url" content="https://sumedhlokhande.in/incident-agent/">
 <meta property="og:site_name" content="Sumedh Lokhande">
 <meta name="twitter:card" content="summary">
@@ -26,7 +26,7 @@
 <a href="../index.html">Home</a>
 <a href="../blog/index.html">Blog</a>
 <a href="../insights/index.html">Insights</a>
-<a href="../open-source/index.html">Contribution to Open Source</a>
+<a href="../open-source/index.html">Open Source Contributions</a>
 <a href="../about/index.html">About</a>
 <a href="../contact/index.html">Contact</a>
 <a class="btn primary" href="https://sumedhlokhande.in/">View My Portfolio</a>
@@ -35,10 +35,10 @@
 <section class="hero"><div class="wrap">
 <p class="eyebrow">Project • Kubernetes • Sentry Agent Tracing</p>
 <h1>Production Down Hai — Incident Agent</h1>
-<p class="lead">I am <strong>Sumedh Keshavrao Lokhande</strong>, an SRE / Cloud / Platform Engineer from Hyderabad. I built a small agent that debugs a Kubernetes CrashLoopBackOff pod the way I debug production: <span class="accent"><strong>Basics → Find the Bottleneck → Solution</strong></span>. The agent worked — but Sentry Agent Tracing showed me it was reading thousands of log lines to find one error. Filtering the evidence at the tool cut the token bill by <strong>64.3%</strong>.</p>
+<p class="lead">I am <strong>Sumedh Keshavrao Lokhande</strong>, an SRE / Cloud / Platform Engineer based in Hyderabad, India. I built a small agent that debugs a Kubernetes CrashLoopBackOff pod the way I debug production: <span class="accent"><strong>Basics → Find the Bottleneck → Solution</strong></span>. The agent worked — but Sentry Agent Tracing showed me it was reading thousands of log lines to find one error. Filtering the evidence at the tool reduced token usage by <strong>64.3%</strong>.</p>
 <div class="buttons">
 <a class="btn primary" href="https://github.com/rusu30">My GitHub profile</a>
-<a class="btn" href="../open-source/index.html">My open source contributions</a>
+<a class="btn" href="../open-source/index.html">My Open Source Contributions</a>
 </div>
 </div></section>
 
@@ -46,7 +46,7 @@
 <article class="card">
 <p class="tag">Incident Agent • CrashLoopBackOff • OOMKilled • Observability</p>
 <h2>My agent read thousands of log lines to find one error</h2>
-<p class="meta">19 Dec 2026 • Real run verified in Sentry • Model: openai/gpt-oss-20b (Groq free tier)</p>
+<p class="meta">19 Dec 2026 • Real run, verified in Sentry • Model: openai/gpt-oss-20b (Groq free tier)</p>
 <p><a href="https://github.com/rusu30/production-down-hai-incident-agent">Code on GitHub</a> • <a href="https://github.com/rusu30">github.com/rusu30</a></p>
 
 <h3>Basics</h3>
@@ -56,48 +56,48 @@
 <li><code>get_pod_logs</code> — what the application printed before it died</li>
 <li><code>search_runbook</code> — what my own runbook says about the symptom</li>
 </ul>
-<p>The sample incident: a <code>payments-api</code> pod stuck in CrashLoopBackOff, restart count 6, last termination OOMKilled with exit code 137, memory limit 256Mi. The one error line that matters is buried inside a ~5,000-line log. All data is synthetic sample data — no real cluster, client, or employer information anywhere.</p>
-<p>Every run sends an agent trace to Sentry: <code>gen_ai.invoke_agent</code> → <code>gen_ai.chat</code> → <code>gen_ai.execute_tool</code>, with token usage on the chat spans and tool name and result size on the tool spans. I used <strong>Explore → Traces</strong> for the waterfall and <strong>Explore → Agents</strong> for agent runs, LLM calls, tool calls and the Conversations view.</p>
+<p>The sample incident is a <code>payments-api</code> pod stuck in CrashLoopBackOff, with a restart count of 6, a last termination state of OOMKilled with exit code 137 and a memory limit of 256Mi. The one error line that matters is buried inside a log of about 5,000 lines. All the data is synthetic — there is no real cluster, client or employer information anywhere.</p>
+<p>Every run sends an agent trace to Sentry: <code>gen_ai.invoke_agent</code> → <code>gen_ai.chat</code> → <code>gen_ai.execute_tool</code>, with token usage recorded on the chat spans and the tool name and result size recorded on the tool spans. I used <strong>Explore → Traces</strong> to view the waterfall and <strong>Explore → Agents</strong> to view agent runs, LLM calls, tool calls and the Conversations view.</p>
 
 <h3>Find the Bottleneck</h3>
-<p>In v1, <code>get_pod_logs</code> returned the <strong>entire log file on every call</strong>, just to find one buried error line. It is the agent version of running <code>kubectl logs</code> without <code>grep</code>. The diagnosis was still correct — but from that turn onward, every model call paid to re-read thousands of lines of noise, because context accumulates.</p>
-<p>In the Sentry waterfall this was impossible to miss: the chat spans after the log tool call ballooned, and the v1 agent run took <strong>1.03 minutes</strong> end to end. One honest note: part of that wall-clock time is Groq free-tier rate-limit waiting, triggered precisely because the run burned so many tokens so fast. The token explosion is what pushed it into the rate limit.</p>
+<p>In v1, <code>get_pod_logs</code> returned the <strong>entire log file on every call</strong>, just to find one buried error line. It is the agent version of running <code>kubectl logs</code> without <code>grep</code>. The diagnosis was still correct — but from that turn onward, every later model call had to re-read thousands of lines of noise, because the context accumulates.</p>
+<p>In the Sentry waterfall this was impossible to miss: the chat spans after the log tool call grew sharply, and the v1 agent run took <strong>1.03 minutes</strong> from end to end. One honest note: part of that wall-clock time was spent waiting for the Groq free-tier rate limit, which was triggered because the run consumed so many tokens so quickly. The high token usage is what pushed the run into the rate limit.</p>
 
 <h3>Solution</h3>
-<p>Filter at the tool, like an SRE does:</p>
+<p>The fix was to filter the evidence at the tool, as an SRE would:</p>
 <ul>
-<li>v2 <code>get_pod_logs</code> returns only error/warning lines plus the last 50 lines.</li>
+<li>v2 <code>get_pod_logs</code> returns only error and warning lines, plus the last 50 lines.</li>
 <li>Repeat calls in the same run are served from a per-run cache instead of re-reading the file.</li>
 </ul>
-<p>Same incident, same model, same correct OOMKilled diagnosis — real numbers from my run on 19 Dec 2026. The real-model run uses the same incident scaled to 180 log lines, because Groq's free tier allows about 8,000 tokens/minute and the full 5,000-line sample is ~135k tokens:</p>
+<p>It was the same incident, the same model and the same correct OOMKilled diagnosis, with real numbers from my run on 19 Dec 2026. The real-model run uses the same incident scaled down to 180 log lines, because the Groq free tier allows about 8,000 tokens per minute, while the full 5,000-line sample is about 135,000 tokens:</p>
 <table>
 <thead><tr><th>Metric</th><th>v1 (full log)</th><th>v2 (filtered + cache)</th></tr></thead>
 <tbody>
 <tr><td>Total tokens</td><td>16,506</td><td>5,894</td></tr>
-<tr><td>Tokens saved</td><td>—</td><td><strong>10,612 (64.3% fewer)</strong></td></tr>
+<tr><td>Tokens saved</td><td>—</td><td><strong>10,612 (64.3% fewer tokens)</strong></td></tr>
 <tr><td>Wall-clock latency</td><td>61.805s</td><td>1.739s</td></tr>
 <tr><td>Sentry agent run</td><td>1.03 min</td><td>1.74s</td></tr>
 </tbody>
 </table>
-<p>Across both runs Sentry recorded 2 agent runs, 8 LLM calls, 6 tool calls and 38 spans, with an estimated total model cost of $0.00187. The fix did not make the agent smarter. It made the evidence smaller — and the trace proves the diagnosis did not suffer.</p>
-<p>Offline, with a deterministic mock model and the full 5,000-line sample, the same comparison is 676,990 tokens vs 9,794 tokens (98.6% fewer). Token counts there are estimates from real context size; the table above is the real provider-reported usage.</p>
+<p>Across both runs Sentry recorded 2 agent runs, 8 LLM calls, 6 tool calls and 38 spans, with an estimated total model cost of $0.00187. The fix did not make the agent smarter. It made the evidence smaller — and the trace shows that the diagnosis remained correct.</p>
+<p>Offline, with a deterministic mock model and the full 5,000-line sample, the same comparison is 676,990 tokens vs. 9,794 tokens (98.6% fewer tokens). The token counts in that offline comparison are estimates based on the actual context size; the table above shows the real, provider-reported usage.</p>
 
 <h3>Run it yourself</h3>
-<p>No API key needed for the default offline run:</p>
+<p>No API key is needed for the default offline run:</p>
 <pre><code>python3 agent.py --mode compare   # v1 vs v2, before/after numbers
 python3 agent.py --mode v1        # only the bottleneck version
 python3 agent.py --mode v2        # only the fixed version</code></pre>
-<p>For the real model and Sentry tracing, keys go in a local <code>.env</code> file next to <code>agent.py</code> — loaded automatically, gitignored, never committed:</p>
+<p>For the real model and Sentry tracing, put the keys in a local <code>.env</code> file next to <code>agent.py</code>. The file is loaded automatically, is listed in .gitignore and must never be committed:</p>
 <pre><code>pip install -r requirements.txt
 python3 setup_env.py              # paste your Groq key and Sentry DSN (hidden)
 python3 agent.py --mode compare --model groq</code></pre>
 
 <h3>What I learned</h3>
 <ul>
-<li>Tool results are the token bill. Whatever a tool returns, the model pays to read — on every later turn too.</li>
-<li>Filter evidence at the tool boundary, the same way I grep logs in production.</li>
-<li>Cache repeat tool calls inside a run; re-reading the same file is pure waste.</li>
-<li>Traces beat guesses: the Sentry waterfall showed the fat span immediately, no log archaeology needed.</li>
+<li>Tool results drive token usage. The model has to read whatever a tool returns, on that turn and on every later turn.</li>
+<li>Filter the evidence at the tool boundary, just as I grep logs in production.</li>
+<li>Cache repeat tool calls inside a run; re-reading the same file is simply wasted work.</li>
+<li>Traces beat guesses: the Sentry waterfall showed the oversized span immediately, with no need to dig through the logs.</li>
 </ul>
 </article>
 
@@ -107,7 +107,7 @@ python3 agent.py --mode compare --model groq</code></pre>
 <footer><div class="wrap">
 <p><strong>Production Down Hai by Sumedh</strong> — DevOps, Kubernetes and SRE lessons in simple Hinglish and clear English.</p>
 <div class="links">
-<a href="../blog/index.html">Blog</a><a href="../open-source/index.html">Contribution to Open Source</a><a href="../about/index.html">About</a><a href="../contact/index.html">Contact</a>
+<a href="../blog/index.html">Blog</a><a href="../open-source/index.html">Open Source Contributions</a><a href="../about/index.html">About</a><a href="../contact/index.html">Contact</a>
 <a href="../privacy-policy/index.html">Privacy Policy</a><a href="../terms/index.html">Terms</a><a href="../disclaimer/index.html">Disclaimer</a>
 <a href="https://youtube.com/@sumedhlokhande">YouTube</a><a href="https://github.com/rusu30">GitHub</a><a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a>
 </div><p>© <span data-year>2026</span> Sumedh Keshavrao Lokhande. Ghabrao mat. Pehle logs dekho.</p>
