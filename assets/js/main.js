@@ -149,3 +149,29 @@
   st.textContent='.goog-te-banner-frame{display:none!important}body{top:0!important}.goog-tooltip{display:none!important}';
   document.head.appendChild(st);
 })();
+
+/* Back button on every page (Sumedh, 23 Dec 2026): professional, top-left,
+   history back with parent/home fallback. Hidden on homepage. */
+(function(){
+  var path=location.pathname.replace(/index\.html$/,'');
+  if(path==='/'||path==='') return;
+  if(document.querySelector('.site-back-btn')) return;
+  var bar=document.createElement('div');
+  bar.className='notranslate site-back-bar';
+  bar.style.cssText='display:flex;align-items:center;padding:10px 16px;max-width:1200px;margin:0 auto;font:600 14px system-ui,sans-serif';
+  var b=document.createElement('button');
+  b.type='button';b.className='site-back-btn';b.textContent='← Back';
+  b.setAttribute('aria-label','Go back to previous page');
+  b.style.cssText='cursor:pointer;font:inherit;padding:8px 18px;border-radius:999px;border:1px solid #2b4470;background:rgba(13,32,63,.92);color:#f2f6ff;box-shadow:0 2px 10px rgba(0,0,0,.25)';
+  b.addEventListener('mouseenter',function(){b.style.background='#34ff8c';b.style.color='#052414';});
+  b.addEventListener('mouseleave',function(){b.style.background='rgba(13,32,63,.92)';b.style.color='#f2f6ff';});
+  b.addEventListener('click',function(){
+    var ref=document.referrer;
+    if(window.history.length>1&&ref&&new URL(ref).origin===location.origin){history.back();return;}
+    var parts=path.replace(/\/$/,'').split('/').filter(Boolean);
+    parts.pop();
+    location.href=parts.length?'/'+parts.join('/')+'/':'/';
+  });
+  bar.appendChild(b);
+  document.body.insertBefore(bar,document.body.firstChild);
+})();
