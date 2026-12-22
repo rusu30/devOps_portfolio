@@ -42,7 +42,7 @@ Do not upload passwords, tokens, OTPs, private keys or ID documents to GitHub.
 5. If GitHub asks about replacing `index.html`, confirm replace.
 6. Commit with a message like: `Add portfolio blog and SEO pages`.
 7. Wait a few minutes, then open https://sumedhlokhande.in and check Home, Blog, both articles, About, Contact, Privacy, Terms and Disclaimer.
-8. Also check the résumé button opens `Sumedh_Lokhande_Resume_Updated.pdf`.
+8. Also check the resume button opens `Sumedh_Lokhande_Resume_Updated.pdf`.
 
 ## GitHub Pages settings check
 
