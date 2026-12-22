@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fintech Payment Platform — Step by Step | Sumedh Lokhande</title>
+<meta name="description" content="I built a mock fintech payment platform end to end: Docker, Kubernetes, Helm, Jenkins and GitHub Actions CI, Argo CD GitOps, Prometheus/Grafana monitoring, Kibana logs, Terraform and Ansible — step by step with real screenshots, in English and Hinglish. By Sumedh Lokhande, SRE / Platform Engineer.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="Sumedh Keshavrao Lokhande">
+<link rel="canonical" href="https://sumedhlokhande.in/fintech/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Fintech Payment Platform — Step by Step | Sumedh Lokhande">
+<meta property="og:description" content="My mock payment service taken through a production-style DevOps pipeline — Docker to Kubernetes, CI to GitOps, monitoring to rollback. English first, then Hinglish, with real screenshots at every step.">
+<meta property="og:url" content="https://sumedhlokhande.in/fintech/">
+<meta property="og:site_name" content="Sumedh Lokhande">
+<meta property="og:image" content="https://sumedhlokhande.in/fintech/images/architecture-diagram.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css"><link rel="stylesheet" href="../assets/css/topic-themes.css">
+<style>
+/* Sticky top tab bar — always visible, top-right clickable tabs */
+header.site{position:sticky;top:0;z-index:1000}
+.top-tabs{display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap;overflow:visible;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 0}
+.top-tabs::-webkit-scrollbar{display:none}
+.top-tabs a{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--border,#24466f);background:rgba(13,32,63,.85);color:var(--text,#f2f6ff);font-weight:800;font-size:.92rem;text-decoration:none;white-space:nowrap;transition:.18s}
+.top-tabs a:hover,.top-tabs a:focus-visible{border-color:var(--green,#34ff8c);color:var(--green,#34ff8c);text-decoration:none;transform:translateY(-1px)}
+.top-tabs a[aria-current="page"]{background:rgba(52,255,140,.16);border-color:var(--green,#34ff8c);color:var(--green,#34ff8c)}
+.top-tabs a.tab-youtube{background:#ff0000;border-color:#ff0000;color:#fff}
+.top-tabs a.tab-youtube:hover,.top-tabs a.tab-youtube:focus-visible{background:#cc0000;border-color:#cc0000;color:#fff}
+.top-tabs a.tab-resume{background:linear-gradient(135deg,#34ff8c,#20d9ff);border-color:transparent;color:#03170d}
+.nav{flex-wrap:wrap}
+@media(max-width:900px){.nav{gap:8px}.brand{flex:1 1 auto}.top-tabs{order:3;flex:1 1 100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}}
+.lang-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 6px}
+.lang-bar .lang-label{font-weight:800}
+.lang-btn{cursor:pointer;font:inherit;font-weight:800;padding:8px 16px;border-radius:999px;border:1px solid var(--border,#24466f);background:rgba(13,32,63,.85);color:var(--text,#f2f6ff);text-decoration:none;display:inline-flex;align-items:center}
+.lang-btn:hover,.lang-btn:focus-visible{border-color:var(--green,#34ff8c);color:var(--green,#34ff8c)}
+.lang-btn[aria-pressed="true"]{background:rgba(52,255,140,.16);border-color:var(--green,#34ff8c);color:var(--green,#34ff8c)}
+.guide h2{margin-top:1.2em}.guide h3{margin-top:1.6em}
+.guide pre{border-radius:12px;margin:12px 0}
+.guide figure.shot{margin:16px 0}
+.guide figure.shot img{max-width:100%;height:auto;border-radius:12px;border:1px solid var(--border,#24466f)}
+.table-wrap{overflow-x:auto;margin:14px 0}
+.table-wrap table{border-collapse:collapse;width:100%;font-size:.95rem}
+.table-wrap th,.table-wrap td{border:1px solid var(--border,#24466f);padding:8px 10px;text-align:left;vertical-align:top}
+</style>
+<meta name="google-site-verification" content="zv1_FUy6rTaJsyBn-XqstAYFnoBIyPIShOaRWiTeeMc">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PQ7GT63FR8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PQ7GT63FR8');</script>
+</head><body class="theme-devops">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap nav">
+<a class="brand" href="../index.html">Sumedh <span>Lokhande</span></a>
+<nav class="top-tabs" aria-label="Main tabs">
+<a href="../index.html">🏠 Portfolio</a>
+<a href="../work/index.html">💼 Work</a><a href="../blog/index.html">📝 Blog</a>
+<a href="../insights/index.html">📰 Insights</a>
+<a href="../insights/live-wire/index.html">🔴 Live News</a>
+<a href="../insights/sports/index.html">🏏 Sports</a>
+<a href="../open-source/index.html">💻 Open Source</a>
+<a href="../incident-agent/index.html">🤖 Incident Agent</a><a href="../incident-room/index.html">🚨 Incident Room</a><a href="../about/index.html">👤 About</a><a href="../contact/index.html">✉️ Contact</a><a href="../game/index.html">🎮 Game</a><a href="../index.html#freelance" class="tab-resume">🚀 Hire Me</a><a class="tab-youtube" href="https://youtube.com/@sumedhlokhande" target="_blank" rel="noopener">▶️ YouTube</a>
+<a class="tab-resume" href="../Sumedh_Lokhande_Resume_Updated.pdf" download>⬇️ Resume</a>
+</nav></div></header>
+<main id="main">
+<section class="hero"><div class="wrap">
+<p class="eyebrow">Project • DevOps CI/CD • Kubernetes</p>
+<h1>Fintech Payment Platform — Step by Step</h1>
+<p class="lead">I am <strong>Sumedh Keshavrao Lokhande</strong>, an SRE / Cloud / Platform Engineer from Hyderabad. I built a mock payment service and took it through a production-style pipeline — Docker, Kubernetes, Helm, Jenkins and GitHub Actions CI, Argo CD GitOps, Prometheus/Grafana monitoring, Kibana logs, Terraform and Ansible — the way I work in production: <span class="accent"><strong>Basics → Find the Bottleneck → Solution</strong></span>. Payments are mocked, no real money moves; the platform engineering around it is real, and every step below has its own screenshot.</p>
+<div class="buttons">
+<a class="btn primary" href="https://github.com/rusu30/fintech-payment-platform">Code on GitHub</a>
+<a class="btn" href="../work/index.html">My Work &amp; Proof</a>
+<a class="btn" href="../index.html#freelance">Hire Me</a>
+</div>
+<div class="lang-bar" role="group" aria-label="Language">
+<span class="lang-label">🌐 Language:</span>
+<button type="button" class="lang-btn" id="btn-en" aria-pressed="true">English</button>
+<button type="button" class="lang-btn" id="btn-hi" aria-pressed="false">Hinglish</button>
+<a class="lang-btn" href="https://translate.google.com/translate?sl=auto&amp;tl=te&amp;u=https://sumedhlokhande.in/fintech/" target="_blank" rel="noopener">తెలుగు (Telugu)</a>
+<a class="lang-btn" href="https://translate.google.com/translate?sl=auto&amp;tl=ta&amp;u=https://sumedhlokhande.in/fintech/" target="_blank" rel="noopener">தமிழ் (Tamil)</a>
+</div>
+<p class="small">English first, then Hinglish — use the buttons above to switch. Telugu and Tamil open this page through Google Translate.</p>
+</div></section>
+
+<section><div class="wrap">
+<article class="card guide" id="guide-en" lang="en">
+<p class="tag">English • 20 steps • Real screenshots</p>
+<h2>Fintech Payment Platform — Step by Step (English)</h2>
+<p>Mock payment application. No real money, UPI, or bank connection. The platform engineering around it is real: containers, Kubernetes, Helm, CI, GitOps, monitoring, alerts, and runbooks.</p>
+<figure class="shot"><img src="images/architecture-diagram.png" alt="Architecture" loading="lazy"></figure>
+<h3>Prerequisites</h3>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Minimum</th><th>Recommended</th><th>Notes</th></tr></thead><tbody><tr><td>Operating system</td><td>Windows 10/11 with WSL2, macOS, or Linux</td><td>Windows 11 + WSL2 or Ubuntu 22.04+</td><td>Docker Desktop on Windows needs WSL2</td></tr><tr><td>RAM</td><td>8 GB</td><td>16 GB</td><td>Compose runs app + Postgres + Prometheus + Grafana</td></tr><tr><td>Disk</td><td>10 GB free</td><td>20 GB free</td><td>Container images and volumes</td></tr><tr><td>Docker</td><td>24+</td><td>Latest stable</td><td>Includes Docker Compose v2</td></tr><tr><td>Git</td><td>2.40+</td><td>Latest</td><td>Clone and push</td></tr><tr><td>kubectl</td><td>1.28+</td><td>Match cluster minor version</td><td>Only for Kubernetes steps</td></tr><tr><td>Helm</td><td>3.12+</td><td>3.16+</td><td>Chart lint and template</td></tr><tr><td>Python</td><td>3.11+</td><td>3.12</td><td>Only for running tests locally</td></tr><tr><td>Terraform</td><td>1.5+</td><td>Latest</td><td>Optional, plan/validate only</td></tr><tr><td>Ansible</td><td>2.15+</td><td>Latest</td><td>Optional, Linux/WSL only</td></tr></tbody></table></div>
+<h3>Full Map</h3>
+<div class="table-wrap"><table><thead><tr><th>Tool</th><th>Work</th><th>Install Link</th></tr></thead><tbody><tr><td>Docker Desktop</td><td>Runs the app in containers</td><td><a href="https://www.docker.com/products/docker-desktop/">https://www.docker.com/products/docker-desktop/</a></td></tr><tr><td>Git</td><td>Downloads code, keeps versions</td><td><a href="https://git-scm.com/downloads">https://git-scm.com/downloads</a></td></tr><tr><td>VS Code</td><td>Edits files</td><td><a href="https://code.visualstudio.com/download">https://code.visualstudio.com/download</a></td></tr><tr><td>kubectl</td><td>Talks to Kubernetes</td><td><a href="https://kubernetes.io/docs/tasks/tools/">https://kubernetes.io/docs/tasks/tools/</a></td></tr><tr><td>Helm</td><td>Packages Kubernetes files as one chart</td><td><a href="https://helm.sh/docs/intro/install/">https://helm.sh/docs/intro/install/</a></td></tr><tr><td>Prometheus</td><td>Stores metrics numbers</td><td><a href="https://prometheus.io/download/">https://prometheus.io/download/</a></td></tr><tr><td>Grafana</td><td>Draws graphs from metrics</td><td><a href="https://grafana.com/docs/grafana/latest/setup-grafana/installation/">https://grafana.com/docs/grafana/latest/setup-grafana/installation/</a></td></tr><tr><td>Jenkins</td><td>CI pipeline: test, build, scan</td><td><a href="https://www.jenkins.io/download/">https://www.jenkins.io/download/</a></td></tr><tr><td>GitHub Actions</td><td>CI on every push</td><td><a href="https://docs.github.com/en/actions">https://docs.github.com/en/actions</a></td></tr><tr><td>Argo CD</td><td>GitOps: cluster follows Git</td><td><a href="https://argo-cd.readthedocs.io/en/stable/getting_started/">https://argo-cd.readthedocs.io/en/stable/getting_started/</a></td></tr><tr><td>Terraform</td><td>Infrastructure from code files</td><td><a href="https://developer.hashicorp.com/terraform/install">https://developer.hashicorp.com/terraform/install</a></td></tr><tr><td>Ansible</td><td>Server setup automation</td><td><a href="https://docs.ansible.com/ansible/latest/installation_guide/">https://docs.ansible.com/ansible/latest/installation_guide/</a></td></tr><tr><td>Kibana + Filebeat</td><td>Searchable logs</td><td><a href="https://www.elastic.co/guide/en/kibana/current/install.html">https://www.elastic.co/guide/en/kibana/current/install.html</a></td></tr></tbody></table></div>
+<h3>Step 1: Install tools</h3>
+<ul>
+<li>🎯 Goal: Install Docker, Git, VS Code, kubectl, and Helm</li>
+<li>🛠 Tool: Docker runs the app, Git downloads code, VS Code edits files, kubectl talks to Kubernetes, Helm packages Kubernetes files</li>
+<li>🔗 Install links: Docker <a href="https://www.docker.com/products/docker-desktop/">https://www.docker.com/products/docker-desktop/</a> | Git <a href="https://git-scm.com/downloads">https://git-scm.com/downloads</a> | VS Code <a href="https://code.visualstudio.com/download">https://code.visualstudio.com/download</a> | kubectl <a href="https://kubernetes.io/docs/tasks/tools/">https://kubernetes.io/docs/tasks/tools/</a> | Helm <a href="https://helm.sh/docs/intro/install/">https://helm.sh/docs/intro/install/</a></li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>docker --version &amp;&amp; git --version &amp;&amp; kubectl version --client &amp;&amp; helm version</code></pre>
+<ul>
+<li>💡 Command meaning: <code>--version</code> prints the version number. <code>&amp;&amp;</code> runs the next command only if the previous one succeeded.</li>
+<li>📺 Expected output: Docker version 27.x, git version 2.x, Client Version v1.32.x, Helm v3.16.x</li>
+</ul>
+<figure class="shot"><img src="images/step01-versions.png" alt="Step 1 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: All four versions print, no error.</li>
+<li>❌ Common mistake: Docker not running. Open Docker Desktop first and wait for the green whale icon.</li>
+</ul>
+<h3>Step 2: Download the project</h3>
+<ul>
+<li>🎯 Goal: Clone the GitHub repository to your computer</li>
+<li>🛠 Tool: Git — copies the full project with its history</li>
+<li>🔗 Install link: <a href="https://git-scm.com/downloads">https://git-scm.com/downloads</a></li>
+<li>⌨️ Command (Linux/macOS/WSL):</li>
+</ul>
+<pre><code>git clone https://github.com/rusu30/fintech-payment-platform.git
+cd fintech-payment-platform
+ls</code></pre>
+<ul>
+<li>⌨️ Windows PowerShell note: use <code>dir</code> instead of <code>ls</code>. <code>cd</code> works the same.</li>
+<li>💡 Command meaning: <code>clone</code> copies the repository, <code>cd</code> enters the folder, <code>ls</code>/<code>dir</code> lists files.</li>
+<li>📺 Expected output: <code>Cloning into 'fintech-payment-platform'...</code> then files including <code>app/</code>, <code>docker-compose.yml</code>, <code>helm/</code>, <code>k8s/</code>, <code>Jenkinsfile</code>.</li>
+</ul>
+<figure class="shot"><img src="images/step02-clone.png" alt="Step 2 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: The folder exists and the listing shows <code>docker-compose.yml</code>.</li>
+<li>❌ Common mistake: Cloning inside <code>C:\Windows\system32</code>. Use your Documents folder instead.</li>
+</ul>
+<h3>Step 3: Start the app with Docker Compose</h3>
+<ul>
+<li>🎯 Goal: Run payment app + Postgres + Prometheus + Grafana together</li>
+<li>🛠 Tool: Docker Compose — one command starts all four containers defined in <code>docker-compose.yml</code></li>
+<li>🔗 Install link: <a href="https://docs.docker.com/compose/install/">https://docs.docker.com/compose/install/</a> (included with Docker Desktop)</li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>docker compose up --build</code></pre>
+<ul>
+<li>💡 Command meaning: <code>compose</code> reads <code>docker-compose.yml</code>, <code>up</code> starts the services, <code>--build</code> builds the app image first.</li>
+<li>📺 Expected output: payment-api listening on 8080, Postgres healthy, Prometheus ready on 9090, Grafana on 3000.</li>
+</ul>
+<figure class="shot"><img src="images/step03-compose.png" alt="Step 3 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: No red error loop; all four services stay up. In a second terminal, <code>docker compose ps</code> shows them running/healthy.</li>
+<li>❌ Common mistake: "Port already in use" — stop the old stack with <code>docker compose down</code>, then retry.</li>
+</ul>
+<h3>Step 4: Test a payment</h3>
+<ul>
+<li>🎯 Goal: Send one mock payment and confirm SUCCESS</li>
+<li>🛠 Tool: curl — sends an HTTP request from the terminal, like a browser without a screen</li>
+<li>🔗 Install link: <a href="https://curl.se/download.html">https://curl.se/download.html</a> (built into Windows 10/11, macOS, and Linux)</li>
+<li>⌨️ Command (Linux/macOS/WSL/Git Bash):</li>
+</ul>
+<pre><code>curl http://localhost:8080/healthz
+curl -X POST http://localhost:8080/payments -H &quot;Content-Type: application/json&quot; -d &#x27;{&quot;payer&quot;:&quot;alice@example.com&quot;,&quot;payee&quot;:&quot;shop@example.com&quot;,&quot;amount&quot;:499,&quot;currency&quot;:&quot;INR&quot;}&#x27;
+curl http://localhost:8080/metrics</code></pre>
+<ul>
+<li>⌨️ Windows PowerShell note: PowerShell treats quotes differently and <code>curl</code> is an alias for <code>Invoke-WebRequest</code>. Use <code>curl.exe</code> and escape the inner double quotes:</li>
+</ul>
+<pre><code>curl.exe http://localhost:8080/healthz
+curl.exe -X POST http://localhost:8080/payments -H &quot;Content-Type: application/json&quot; -d &#x27;{\&quot;payer\&quot;:\&quot;alice@example.com\&quot;,\&quot;payee\&quot;:\&quot;shop@example.com\&quot;,\&quot;amount\&quot;:499,\&quot;currency\&quot;:\&quot;INR\&quot;}&#x27;</code></pre>
+<ul>
+<li>💡 Command meaning: <code>localhost:8080</code> is your own computer, port 8080. <code>-X POST</code> sends data, <code>-H</code> sets the JSON header, <code>-d</code> is the data. <code>/healthz</code> asks "are you alive", <code>/metrics</code> returns the numbers Prometheus reads.</li>
+<li>📺 Expected output: <code>{"status":"ok"}</code>, then a payment with <code>"status":"SUCCESS"</code> (real captured output), then metrics. Real full run 22 Dec 2026: payment <code>pay_d3dea99aa104</code> SUCCESS Rs499, load test 100/100 success in 1.11s = 90.3 requests/second, p50 16.3ms, p95 60.9ms, metrics after load <code>payments_created_total 101</code>, errors 0.</li>
+</ul>
+<figure class="shot"><img src="images/step04-payment.png" alt="Step 4 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: Payment status is SUCCESS and the metrics counter increased.</li>
+<li>❌ Common mistake: "Connection refused" means the app is not up. Redo Step 3 and check <code>docker compose ps</code>.</li>
+</ul>
+<h3>Step 5: Open Grafana and secure it</h3>
+<ul>
+<li>🎯 Goal: Open the dashboard and change the default password immediately</li>
+<li>🛠 Tool: Grafana — draws graphs from metrics numbers</li>
+<li>🔗 Install link: <a href="https://grafana.com/docs/grafana/latest/setup-grafana/installation/">https://grafana.com/docs/grafana/latest/setup-grafana/installation/</a> (here it runs in Docker, no separate install)</li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>Browser: http://localhost:3000</code></pre>
+<ul>
+<li>🔒 Security warning: The first login uses the admin account with the password set in <code>docker-compose.yml</code> (<code>GF_SECURITY_ADMIN_PASSWORD</code>). Default or example passwords are public knowledge. On first login Grafana asks you to set a new password — do it immediately, use a strong unique password, and never expose port 3000 to the internet with default credentials. For any shared or cloud deployment, set the password through a secret or environment variable, never commit a real password to Git.</li>
+<li>💡 Meaning: <code>localhost:3000</code> is Grafana's address; 3000 is its port.</li>
+<li>📺 Expected output: Grafana login screen, then the home page after login.</li>
+</ul>
+<figure class="shot"><img src="images/10-grafana-dashboard.png" alt="Step 5 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: The dashboard opens (real screenshot from my computer) and the password has been changed from the default.</li>
+<li>❌ Common mistake: Page not opening — check <code>docker compose ps</code> and confirm the grafana container is up.</li>
+</ul>
+<h3>Step 6: Connect Grafana to Prometheus</h3>
+<ul>
+<li>🎯 Goal: Add Prometheus as a data source</li>
+<li>🛠 Tool: Grafana + Prometheus — Prometheus stores numbers, Grafana displays them; they must be connected</li>
+<li>🔗 Install link: <a href="https://prometheus.io/download/">https://prometheus.io/download/</a> (runs in Docker here)</li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>Grafana &gt; Connections &gt; Data sources &gt; Add data source &gt; Prometheus
+URL: http://prometheus:9090
+Save &amp; test</code></pre>
+<ul>
+<li>💡 Meaning: <code>prometheus:9090</code> is the container name plus its port, resolved inside the Docker network. <code>localhost</code> would point at the Grafana container itself, so it fails.</li>
+<li>📺 Expected output: Green "Data source is working" message (real screenshot).</li>
+</ul>
+<figure class="shot"><img src="images/06-save-test-green.png" alt="Step 6 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: Green success message on Save &amp; test.</li>
+<li>❌ Common mistake: Using <code>http://localhost:9090</code> inside Docker. Always use <code>http://prometheus:9090</code> for container-to-container traffic.</li>
+</ul>
+<h3>Step 7: Check Prometheus numbers and alerts</h3>
+<ul>
+<li>🎯 Goal: Query the payment count and see the alert rules</li>
+<li>🛠 Tool: Prometheus — collects and stores metrics, evaluates alert rules in <code>observability/prometheus/alerts.yml</code></li>
+<li>🔗 Install link: <a href="https://prometheus.io/download/">https://prometheus.io/download/</a></li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>Browser: http://localhost:9090
+Query: payments_created_total</code></pre>
+<ul>
+<li>💡 Meaning: 9090 is the Prometheus port. <code>payments_created_total</code> is the total payment counter exposed by the app.</li>
+<li>📺 Expected output: Result shows the number of payments made in Step 4. The repository alert rules are <code>PaymentApiDown</code> (critical, app unreachable for 1 minute), <code>PaymentErrorRateHigh</code> (warning, 5xx rate above threshold for 2 minutes), and <code>PaymentLatencyHigh</code> (warning, p95 latency above 1 second for 5 minutes), each linked to a runbook in <code>docs/runbooks.md</code>.</li>
+</ul>
+<figure class="shot"><img src="images/step07-prometheus.png" alt="Step 7 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: The graph/number matches your payment count.</li>
+<li>❌ Common mistake: No data — make a payment first (Step 4), then wait about 15 seconds for the next scrape.</li>
+</ul>
+<h3>Step 8: Deploy on Kubernetes</h3>
+<ul>
+<li>🎯 Goal: Run the app on a Kubernetes cluster (kind or kubeadm)</li>
+<li>🛠 Tool: kubectl + Kubernetes — Kubernetes keeps the app running and restarts it if it crashes</li>
+<li>🔗 Install link: <a href="https://kubernetes.io/docs/tasks/tools/">https://kubernetes.io/docs/tasks/tools/</a></li>
+<li>⌨️ Command (verified file paths in this repository):</li>
+</ul>
+<pre><code>kubectl apply -f k8s/namespace.yaml
+kubectl apply -f k8s/configmap.yaml
+kubectl apply -f k8s/deployment.yaml
+kubectl apply -f k8s/service.yaml</code></pre>
+<ul>
+<li>💡 Command meaning: <code>apply</code> creates or updates what the file describes, <code>-f</code> names the file. Namespace is an isolated room, ConfigMap holds settings, Deployment runs app copies, Service is the stable address.</li>
+<li>📺 Expected output: namespace, configmap, deployment, and service created/configured.</li>
+</ul>
+<figure class="shot"><img src="images/step08-k8s-apply.png" alt="Step 8 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: All four commands succeed with no error.</li>
+<li>❌ Common mistake: Applying the whole <code>k8s/</code> folder. It also contains <code>secret.example.yaml</code> (example only), <code>hpa.yaml</code>, and <code>networkpolicy.yaml</code>. Apply only the four files above unless you deliberately want the extras, and never commit or apply example secrets as real ones. The deployment reads <code>DATABASE_URL</code> from a secret named <code>payment-api-secrets</code> marked optional, so it starts without it for the demo.</li>
+</ul>
+<h3>Step 9: Check pods running</h3>
+<ul>
+<li>🎯 Goal: Verify two pods are Running</li>
+<li>🛠 Tool: kubectl — a pod is one running copy of the app</li>
+<li>🔗 Install link: <a href="https://kubernetes.io/docs/tasks/tools/">https://kubernetes.io/docs/tasks/tools/</a></li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>kubectl get pods -n fintech
+kubectl get svc,endpoints -n fintech</code></pre>
+<ul>
+<li>💡 Command meaning: <code>get pods</code> lists pods, <code>-n fintech</code> selects the fintech namespace. The second command checks the Service and its endpoints, which prove traffic can reach the pods.</li>
+<li>📺 Expected output: Two pods, READY 1/1, STATUS Running (real screenshot from my computer), and endpoints listing pod IPs.</li>
+</ul>
+<figure class="shot"><img src="images/11-kubernetes-pods-running.png" alt="Step 9 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: READY 1/1 and STATUS Running for both pods.</li>
+<li>❌ Common mistake: CrashLoopBackOff — read the reason with <code>kubectl logs &lt;pod&gt; -n fintech --previous</code> and <code>kubectl describe pod &lt;pod&gt; -n fintech</code>.</li>
+</ul>
+<h3>Step 10: Helm chart check</h3>
+<ul>
+<li>🎯 Goal: Validate the Helm chart before deploying with it</li>
+<li>🛠 Tool: Helm — package manager for Kubernetes; one chart is the full setup with values</li>
+<li>🔗 Install link: <a href="https://helm.sh/docs/intro/install/">https://helm.sh/docs/intro/install/</a></li>
+<li>⌨️ Command (verified chart path):</li>
+</ul>
+<pre><code>helm lint helm/fintech-payment
+helm template helm/fintech-payment</code></pre>
+<ul>
+<li>💡 Command meaning: <code>lint</code> checks the chart for errors. <code>template</code> prints the final YAML without deploying, so you can review exactly what would be created.</li>
+<li>📺 Expected output: <code>1 chart(s) linted, 0 chart(s) failed</code> (real captured output).</li>
+</ul>
+<figure class="shot"><img src="images/step10-helm.png" alt="Step 10 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: Zero failed charts, and the rendered YAML shows the expected Deployment, Service, and HPA.</li>
+<li>❌ Common mistake: Lint failure — read the line number in the error and fix that line.</li>
+</ul>
+<h3>Step 11: Run tests</h3>
+<ul>
+<li>🎯 Goal: Prove the code works with automated tests</li>
+<li>🛠 Tool: Python unittest — tests payment, health, and metrics behaviour automatically</li>
+<li>🔗 Install link: <a href="https://www.python.org/downloads/">https://www.python.org/downloads/</a></li>
+<li>⌨️ Command (verified test path in this repository):</li>
+</ul>
+<pre><code>python3 -m unittest discover -s app/tests -v</code></pre>
+<ul>
+<li>💡 Command meaning: <code>-m</code> runs a module, <code>discover</code> finds tests, <code>-s app/tests</code> is the start folder, <code>-v</code> prints each test name and result.</li>
+<li>📺 Expected output: <code>Ran 5 tests</code> and <code>OK</code> (real captured output).</li>
+</ul>
+<figure class="shot"><img src="images/step11-tests.png" alt="Step 11 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: All tests pass with OK.</li>
+<li>❌ Common mistake: Wrong folder. Tests live in <code>app/tests</code>, not a top-level <code>tests</code> folder.</li>
+</ul>
+<h3>Step 12: CI on GitHub Actions</h3>
+<ul>
+<li>🎯 Goal: Every push builds, tests, and scans automatically</li>
+<li>🛠 Tool: GitHub Actions + Trivy — CI catches mistakes before deploy; Trivy scans the image for known vulnerabilities</li>
+<li>🔗 Install link: <a href="https://docs.github.com/en/actions">https://docs.github.com/en/actions</a> (no install; runs on GitHub, workflow file <code>.github/workflows/ci.yml</code>)</li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>git add .
+git commit -m &quot;describe the change&quot;
+git push</code></pre>
+<ul>
+<li>💡 Command meaning: <code>add</code> stages files, <code>commit</code> saves a snapshot with a message, <code>push</code> sends it to GitHub, which triggers the workflow. Then open the Actions tab.</li>
+<li>📺 Expected output: Green check on the Actions tab means build, test, and scan passed.</li>
+</ul>
+<figure class="shot"><img src="images/step12-ci.png" alt="Step 12 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: Green check for the latest commit.</li>
+<li>❌ Common mistake: Red cross — open the failed job log and read the last error lines first.</li>
+</ul>
+<h3>Step 13: Jenkins pipeline</h3>
+<ul>
+<li>🎯 Goal: Run the same quality gates on a Jenkins server</li>
+<li>🛠 Tool: Jenkins — the repository <code>Jenkinsfile</code> defines the pipeline; verified present in this repository</li>
+<li>🔗 Install link: <a href="https://www.jenkins.io/download/">https://www.jenkins.io/download/</a></li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>Jenkins &gt; New Item &gt; Pipeline &gt; Pipeline script from SCM
+Repository: https://github.com/rusu30/fintech-payment-platform.git
+Script Path: Jenkinsfile
+Build Now</code></pre>
+<ul>
+<li>💡 Meaning: Jenkins reads the <code>Jenkinsfile</code> from Git. Stages: Test (<code>python3 -m unittest discover -s app/tests -v</code>), Build image (<code>docker build</code>), Security scan (Trivy, fails the build on HIGH/CRITICAL findings), Push image (only when <code>REGISTRY_URL</code> and registry credentials are configured, so a free local Jenkins stays green), and GitOps handoff (bump <code>image.tag</code> in Git so Argo CD deploys).</li>
+<li>📺 Expected output: Real stage run 22 Dec 2026 (no Jenkins server/Docker on the test VM): Test stage 5 tests OK, py_compile OK, Trivy filesystem scan HIGH/CRITICAL clean (no findings). Docker build and registry push still need a Jenkins agent with Docker.</li>
+</ul>
+<figure class="shot"><img src="images/step17-jenkins.png" alt="Step 13 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: Pipeline finishes SUCCESS and the Trivy stage actually ran.</li>
+<li>❌ Common mistake: Docker or Trivy missing on the Jenkins agent. Install both on the agent, or run Jenkins with Docker access.</li>
+</ul>
+<h3>Step 14: Argo CD GitOps</h3>
+<ul>
+<li>🎯 Goal: Git changes deploy to Kubernetes automatically</li>
+<li>🛠 Tool: Argo CD — watches Git and keeps the cluster matching it, with prune and self-heal enabled in this repository</li>
+<li>🔗 Install link: <a href="https://argo-cd.readthedocs.io/en/stable/getting_started/">https://argo-cd.readthedocs.io/en/stable/getting_started/</a></li>
+<li>⌨️ Command (verified file path):</li>
+</ul>
+<pre><code>kubectl apply -f argocd/application.yaml</code></pre>
+<ul>
+<li>💡 Command meaning: <code>argocd/application.yaml</code> tells Argo CD which repository and path to deploy (<code>helm/fintech-payment</code>) and into which namespace (<code>fintech</code>). Automated sync with prune and self-heal is enabled, and the namespace is created if missing.</li>
+<li>📺 Expected output: Argo CD UI shows the application Synced and Healthy.</li>
+</ul>
+<figure class="shot"><img src="images/step13-argocd.png" alt="Step 14 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: Synced and Healthy, both green.</li>
+<li>❌ Common mistake: OutOfSync or Degraded — open the application in the UI, read the sync error, and check the Helm values first.</li>
+</ul>
+<h3>Step 15: Logs with Kibana and Filebeat</h3>
+<ul>
+<li>🎯 Goal: Make application logs searchable</li>
+<li>🛠 Tool: Filebeat + Elasticsearch + Kibana — the app already writes one JSON object per log line; the verified config <code>observability/kibana/filebeat.yml</code> ships container logs, decodes the JSON into <code>payment.*</code> fields, and sends them to Elasticsearch for Kibana</li>
+<li>🔗 Install links: <a href="https://www.elastic.co/guide/en/kibana/current/install.html">https://www.elastic.co/guide/en/kibana/current/install.html</a> | <a href="https://www.elastic.co/guide/en/beats/filebeat/current/filebeat-installation.html">https://www.elastic.co/guide/en/beats/filebeat/current/filebeat-installation.html</a></li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>cat observability/kibana/filebeat.yml</code></pre>
+<ul>
+<li>💡 Command meaning: This prints the shipping config so you can review input paths, JSON decoding, and output hosts before running it.</li>
+<li>📺 Expected output: Container input for <code>*payment-api*.log</code>, Elasticsearch output at <code>http://elasticsearch:9200</code>, Kibana setup at <code>http://kibana:5601</code>. Honest note: Elasticsearch and Kibana are not part of <code>docker-compose.yml</code> in this repository; you run your own ELK stack and adjust the hosts. The config is real, the stack is bring-your-own.</li>
+</ul>
+<figure class="shot"><img src="images/step18-kibana.png" alt="Step 15 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: Filebeat connects, and payment log lines appear in Kibana Discover under the <code>payment.*</code> fields.</li>
+<li>❌ Common mistake: Expecting Kibana from Compose. It is not there; start ELK separately or use <code>kubectl logs</code> and Grafana for the local demo.</li>
+</ul>
+<h3>Step 16: Terraform validate and plan (no spend)</h3>
+<ul>
+<li>🎯 Goal: Preview infrastructure from code without creating paid resources</li>
+<li>🛠 Tool: Terraform — infrastructure from code files; in this repository <code>terraform/</code> uses the Kubernetes provider against your local kubeconfig, so the default creates only a local namespace and resource quota. <code>terraform/aws.tf.example</code> is a sketch for EKS when a client budget exists.</li>
+<li>🔗 Install link: <a href="https://developer.hashicorp.com/terraform/install">https://developer.hashicorp.com/terraform/install</a></li>
+<li>⌨️ Command (verified directory):</li>
+</ul>
+<pre><code>cd terraform
+terraform init
+terraform validate
+terraform plan
+cd ..</code></pre>
+<ul>
+<li>💡 Command meaning: <code>init</code> downloads providers, <code>validate</code> checks syntax with no cluster or cloud needed, <code>plan</code> shows exactly what would be created. <code>apply</code> is the command that creates resources — do not run it unless you mean to.</li>
+<li>📺 Expected output: Real run 22 Dec 2026: init + validate OK, plan = 2 to add (namespace + resource quota), 0 to change, 0 to destroy. No apply, no spend.</li>
+</ul>
+<figure class="shot"><img src="images/step14-terraform.png" alt="Step 16 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: Validate passes and the plan contains no paid cloud resources.</li>
+<li>❌ Common mistake: Running <code>apply</code> against a cloud account by accident. Always read the plan first; this repository default is local-only by design.</li>
+</ul>
+<h3>Step 17: Ansible server setup</h3>
+<ul>
+<li>🎯 Goal: Prepare a fresh Linux server repeatably</li>
+<li>🛠 Tool: Ansible — runs setup tasks from a playbook over SSH; verified files are <code>ansible/site.yml</code> and <code>ansible/inventory.example.ini</code>; <code>ansible/requirements.yml</code> lists the one collection it needs</li>
+<li>🔗 Install link: <a href="https://docs.ansible.com/ansible/latest/installation_guide/">https://docs.ansible.com/ansible/latest/installation_guide/</a> (Linux/WSL; <code>pip install ansible</code> works)</li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code># One-time: install the collection this playbook needs (firewall module)
+ansible-galaxy collection install -r ansible/requirements.yml
+cp ansible/inventory.example.ini ansible/inventory.ini
+# Edit ansible/inventory.ini: set your server IP and SSH user. Never commit real keys.
+# Check first, change nothing:
+ansible-playbook -i ansible/inventory.ini ansible/site.yml --syntax-check
+# Then run for real:
+ansible-playbook -i ansible/inventory.ini ansible/site.yml</code></pre>
+<ul>
+<li>💡 Command meaning: The inventory lists target servers, the playbook lists tasks: update packages, install base tools, Docker, and kubectl, and configure the firewall for SSH/HTTP/HTTPS. Running it twice should report no changes the second time; that property is called idempotence.</li>
+<li>📺 Expected output: Real check 22 Dec 2026 caught this live: without the collection, syntax check stops with <code>couldn't resolve module/action 'community.general.ufw'</code> at <code>site.yml:30</code>. That is why the install command is now the first line above, and <code>requirements.yml</code> is part of the publish pack. Playbook YAML itself parses clean: 7 tasks, 1 handler, 2 firewall tasks. Full server run still needs a real Ubuntu server; not run here.</li>
+</ul>
+<figure class="shot"><img src="images/step15-ansible.png" alt="Step 17 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: <code>failed=0</code> and the server has Docker and kubectl.</li>
+<li>❌ Common mistake: Skipping the collection install and hitting the <code>community.general.ufw</code> error above, or committing <code>inventory.ini</code> with a real server address or keys. Keep the example in Git, the real inventory out.</li>
+</ul>
+<h3>Step 18: Production settings already in this repository</h3>
+<ul>
+<li>🎯 Goal: Know what protects the app in production and where each value lives</li>
+<li>🛠 Tool: Kubernetes Deployment and Helm values — verified real values below</li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>grep -A 20 &quot;resources:&quot; k8s/deployment.yaml
+kubectl get hpa -n fintech</code></pre>
+<ul>
+<li>💡 Meaning and real values: Resource requests cpu <code>100m</code>, memory <code>128Mi</code> (guaranteed scheduling baseline); limits cpu <code>500m</code>, memory <code>256Mi</code> (hard ceiling; crossing memory means OOMKilled, exit code 137). Liveness probe checks <code>/healthz</code> every 10 seconds after a 5 second delay and restarts a dead container. Readiness probe checks <code>/readyz</code> every 5 seconds after a 3 second delay and removes an unready pod from Service endpoints without restarting it. Security context runs as non-root, blocks privilege escalation, and drops all Linux capabilities. Helm values enable autoscaling from 2 to 6 replicas at 70 percent target CPU. Prometheus scrape annotations are on the pod template, and alert rules live in <code>observability/prometheus/alerts.yml</code>.</li>
+<li>📺 Expected output: The resource and probe blocks print exactly as above; HPA shows current and target CPU.</li>
+</ul>
+<figure class="shot"><img src="images/step19-production.png" alt="Step 18 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: You can point to each value in <code>k8s/deployment.yaml</code> or <code>helm/fintech-payment/values.yaml</code>.</li>
+<li>❌ Common mistake: Setting limits equal to requests everywhere without measuring. Measure real usage in Grafana first, then tune.</li>
+</ul>
+<h3>Step 19: Rollback a bad deploy</h3>
+<ul>
+<li>🎯 Goal: Return to the previous working version fast</li>
+<li>🛠 Tool: kubectl rollout — Kubernetes keeps deployment revision history</li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>kubectl rollout history deployment/payment-api -n fintech
+kubectl rollout undo deployment/payment-api -n fintech
+kubectl rollout status deployment/payment-api -n fintech</code></pre>
+<ul>
+<li>💡 Command meaning: <code>history</code> lists revisions, <code>undo</code> returns to the previous revision, <code>status</code> waits until the rollback finishes. With Argo CD automated sync and self-heal enabled, also revert the bad commit in Git, otherwise Argo CD will re-apply it.</li>
+<li>📺 Expected output: <code>deployment.apps/payment-api rolled back</code>, then <code>successfully rolled out</code>.</li>
+</ul>
+<figure class="shot"><img src="images/step20-rollback.png" alt="Step 19 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: Pods return to Running on the old image and <code>/healthz</code> answers again.</li>
+<li>❌ Common mistake: Rolling back in the cluster but not in Git while GitOps self-heal is on. Fix Git too.</li>
+</ul>
+<h3>Step 20: Stop everything</h3>
+<ul>
+<li>🎯 Goal: Clean up containers and the namespace</li>
+<li>🛠 Tool: Docker Compose and kubectl — cleanup frees memory and ports</li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>docker compose down
+kubectl delete namespace fintech</code></pre>
+<ul>
+<li>💡 Command meaning: <code>down</code> stops and removes Compose containers and networks. Deleting the namespace removes everything inside it. Add <code>-v</code> to <code>docker compose down</code> only if you also want the Postgres volume data deleted.</li>
+<li>📺 Expected output: Containers removed, namespace deleted.</li>
+</ul>
+<figure class="shot"><img src="images/step16-down.png" alt="Step 20 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ How to know it worked: <code>docker compose ps</code> is empty and <code>kubectl get pods -n fintech</code> reports the namespace is gone.</li>
+<li>❌ Common mistake: Using <code>down -v</code> casually and losing local data you wanted to keep.</li>
+</ul>
+<h3>Troubleshooting Table</h3>
+<div class="table-wrap"><table><thead><tr><th>Symptom</th><th>First checks</th><th>Diagnose commands</th><th>Likely fix</th></tr></thead><tbody><tr><td>CrashLoopBackOff</td><td>App crashes on start; read previous logs</td><td><code>kubectl logs &lt;pod&gt; -n fintech --previous</code> and <code>kubectl describe pod &lt;pod&gt; -n fintech</code></td><td>Fix config/env or code, then redeploy; check ConfigMap values</td></tr><tr><td>OOMKilled, exit code 137</td><td>Memory limit too low for real usage</td><td><code>kubectl describe pod &lt;pod&gt; -n fintech</code> (Last State) and <code>kubectl top pods -n fintech</code></td><td>Raise memory limit in deployment/values after checking Grafana usage</td></tr><tr><td>ImagePullBackOff</td><td>Wrong image name/tag or private registry</td><td><code>kubectl describe pod &lt;pod&gt; -n fintech</code> (Events)</td><td>Fix image name/tag; for local kind, load the image into the cluster; add registry pull secret if private</td></tr><tr><td>Pod Pending</td><td>No node capacity or unschedulable requests</td><td><code>kubectl describe pod &lt;pod&gt; -n fintech</code> and <code>kubectl get nodes</code></td><td>Lower requests, free capacity, or add a node; check taints and node selectors</td></tr><tr><td>Service has no endpoints</td><td>Selector labels do not match pod labels, or pods not Ready</td><td><code>kubectl get endpoints -n fintech</code> and <code>kubectl get pods -n fintech --show-labels</code></td><td>Match Service selector to pod labels; fix readiness probe failures</td></tr><tr><td>Grafana shows no data</td><td>Data source URL or scrape target wrong</td><td>Grafana data source Save &amp; test; Prometheus Targets page at <code>http://localhost:9090/targets</code></td><td>Use <code>http://prometheus:9090</code> inside Docker; confirm payment-api target is UP</td></tr><tr><td>Payment returns 5xx</td><td>App error or dependency down</td><td><code>curl http://localhost:8080/healthz</code>, <code>docker compose logs payment-api</code>, alert <code>PaymentErrorRateHigh</code></td><td>Read JSON logs, check Postgres health, follow <code>docs/runbooks.md</code></td></tr></tbody></table></div>
+<h3>Honest Notes</h3>
+<ul>
+<li>The payment flow is a mock: records are kept in memory, Postgres in Compose shows where real records would live, and no real money moves.</li>
+<li>Elasticsearch/Kibana are configuration-only in this repository; the ELK stack itself is bring-your-own.</li>
+<li>Terraform default is local Kubernetes only; the AWS file is an example sketch, not an applied cloud setup.</li>
+<li>Jenkins push stage is intentionally guarded so a free local Jenkins stays green without a registry.</li>
+</ul>
+<h3>Full run verification (22 Dec 2026)</h3>
+<p>Actually run and captured in <code>run-outputs/</code>: app + payment SUCCESS, load test 100/100 at 90.3 req/s, tests 5/5 OK, Helm lint/template OK, kubeconform 6/6 k8s resources valid + Helm render 3/3 valid, Terraform plan 2 to add (no apply), Jenkins test/compile/Trivy stages clean, Filebeat YAML parse OK.</p>
+<p>Honest gaps: no Docker/Jenkins server/Argo CD sync/ELK stack/Ansible server run on the test VM; app store is in-memory so database backup/restore is not possible yet (Postgres in Compose is wiring only). Every step above has its screenshot embedded in that step.</p>
+</article>
+<article class="card guide" id="guide-hi" lang="hi" hidden>
+<p class="tag">Hinglish • 20 steps • Asli screenshots</p>
+<h2>Fintech Payment Platform — Step by Step (Hinglish)</h2>
+<p>Mock payment app hai. Asal paisa, UPI ya bank nahi hai. Uske aas-paas ki platform engineering asal hai: container, Kubernetes, Helm, CI, GitOps, monitoring, alert aur runbook.</p>
+<figure class="shot"><img src="images/architecture-diagram.png" alt="Architecture" loading="lazy"></figure>
+<h3>Pehle kya chahiye (Prerequisites)</h3>
+<div class="table-wrap"><table><thead><tr><th>Cheez</th><th>Kam se kam</th><th>Behtar</th><th>Note</th></tr></thead><tbody><tr><td>Operating system</td><td>Windows 10/11 + WSL2, macOS ya Linux</td><td>Windows 11 + WSL2 ya Ubuntu 22.04+</td><td>Windows par Docker ko WSL2 chahiye</td></tr><tr><td>RAM</td><td>8 GB</td><td>16 GB</td><td>Compose me app + Postgres + Prometheus + Grafana chalta hai</td></tr><tr><td>Disk</td><td>10 GB free</td><td>20 GB free</td><td>Image aur volume ke liye</td></tr><tr><td>Docker</td><td>24+</td><td>Latest stable</td><td>Compose v2 saath aata hai</td></tr><tr><td>Git</td><td>2.40+</td><td>Latest</td><td>Clone aur push ke liye</td></tr><tr><td>kubectl</td><td>1.28+</td><td>Cluster ke aas-paas wala version</td><td>Sirf Kubernetes steps ke liye</td></tr><tr><td>Helm</td><td>3.12+</td><td>3.16+</td><td>Chart check ke liye</td></tr><tr><td>Python</td><td>3.11+</td><td>3.12</td><td>Sirf test chalane ke liye</td></tr><tr><td>Terraform</td><td>1.5+</td><td>Latest</td><td>Optional, sirf validate/plan</td></tr><tr><td>Ansible</td><td>2.15+</td><td>Latest</td><td>Optional, Linux/WSL par</td></tr></tbody></table></div>
+<h3>Poora Map</h3>
+<div class="table-wrap"><table><thead><tr><th>Tool</th><th>Kaam</th><th>Install Link</th></tr></thead><tbody><tr><td>Docker Desktop</td><td>App container me chalata hai</td><td><a href="https://www.docker.com/products/docker-desktop/">https://www.docker.com/products/docker-desktop/</a></td></tr><tr><td>Git</td><td>Code download aur version</td><td><a href="https://git-scm.com/downloads">https://git-scm.com/downloads</a></td></tr><tr><td>VS Code</td><td>File edit</td><td><a href="https://code.visualstudio.com/download">https://code.visualstudio.com/download</a></td></tr><tr><td>kubectl</td><td>Kubernetes se baat</td><td><a href="https://kubernetes.io/docs/tasks/tools/">https://kubernetes.io/docs/tasks/tools/</a></td></tr><tr><td>Helm</td><td>Kubernetes files ka packet (chart)</td><td><a href="https://helm.sh/docs/intro/install/">https://helm.sh/docs/intro/install/</a></td></tr><tr><td>Prometheus</td><td>Numbers (metrics) store</td><td><a href="https://prometheus.io/download/">https://prometheus.io/download/</a></td></tr><tr><td>Grafana</td><td>Graph dashboard</td><td><a href="https://grafana.com/docs/grafana/latest/setup-grafana/installation/">https://grafana.com/docs/grafana/latest/setup-grafana/installation/</a></td></tr><tr><td>Jenkins</td><td>CI pipeline: test, build, scan</td><td><a href="https://www.jenkins.io/download/">https://www.jenkins.io/download/</a></td></tr><tr><td>GitHub Actions</td><td>Har push par CI</td><td><a href="https://docs.github.com/en/actions">https://docs.github.com/en/actions</a></td></tr><tr><td>Argo CD</td><td>GitOps: cluster Git jaisa rahe</td><td><a href="https://argo-cd.readthedocs.io/en/stable/getting_started/">https://argo-cd.readthedocs.io/en/stable/getting_started/</a></td></tr><tr><td>Terraform</td><td>Code file se infrastructure</td><td><a href="https://developer.hashicorp.com/terraform/install">https://developer.hashicorp.com/terraform/install</a></td></tr><tr><td>Ansible</td><td>Server setup automation</td><td><a href="https://docs.ansible.com/ansible/latest/installation_guide/">https://docs.ansible.com/ansible/latest/installation_guide/</a></td></tr><tr><td>Kibana + Filebeat</td><td>Search wale logs</td><td><a href="https://www.elastic.co/guide/en/kibana/current/install.html">https://www.elastic.co/guide/en/kibana/current/install.html</a></td></tr></tbody></table></div>
+<h3>Step 1: Tools install karo</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: Docker, Git, VS Code, kubectl, Helm install karna hai</li>
+<li>🛠 Tool kyu: Docker app chalata hai, Git code lata hai, VS Code file edit karta hai, kubectl Kubernetes se baat karta hai, Helm Kubernetes files ko packet banata hai</li>
+<li>🔗 Install link: Docker <a href="https://www.docker.com/products/docker-desktop/">https://www.docker.com/products/docker-desktop/</a> | Git <a href="https://git-scm.com/downloads">https://git-scm.com/downloads</a> | VS Code <a href="https://code.visualstudio.com/download">https://code.visualstudio.com/download</a> | kubectl <a href="https://kubernetes.io/docs/tasks/tools/">https://kubernetes.io/docs/tasks/tools/</a> | Helm <a href="https://helm.sh/docs/intro/install/">https://helm.sh/docs/intro/install/</a></li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>docker --version &amp;&amp; git --version &amp;&amp; kubectl version --client &amp;&amp; helm version</code></pre>
+<ul>
+<li>💡 Command ka matlab: <code>--version</code> matlab version number dikhao. <code>&amp;&amp;</code> matlab pehla sahi chale tabhi dusra chalao.</li>
+<li>📺 Output kya aayega: Docker version 27.x, git version 2.x, Client Version v1.32.x, Helm v3.16.x</li>
+</ul>
+<figure class="shot"><img src="images/step01-versions.png" alt="Step 1 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: Chaaro version print ho gaye, error nahi aaya.</li>
+<li>❌ Aam galti: Docker band hai. Pehle Docker Desktop kholo, hari whale icon ka wait karo.</li>
+</ul>
+<h3>Step 2: Project download karo</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: GitHub repo apne PC par clone karna hai</li>
+<li>🛠 Tool kyu: Git poora project history ke saath copy karta hai</li>
+<li>🔗 Install link: <a href="https://git-scm.com/downloads">https://git-scm.com/downloads</a></li>
+<li>⌨️ Command (Linux/macOS/WSL):</li>
+</ul>
+<pre><code>git clone https://github.com/rusu30/fintech-payment-platform.git
+cd fintech-payment-platform
+ls</code></pre>
+<ul>
+<li>⌨️ Windows PowerShell note: <code>ls</code> ki jagah <code>dir</code> chalao. <code>cd</code> waisa hi chalega.</li>
+<li>💡 Command ka matlab: <code>clone</code> matlab repo copy karo, <code>cd</code> matlab folder ke andar jao, <code>ls</code>/<code>dir</code> matlab files ki list dikhao.</li>
+<li>📺 Output kya aayega: <code>Cloning into 'fintech-payment-platform'...</code> phir <code>app/</code>, <code>docker-compose.yml</code>, <code>helm/</code>, <code>k8s/</code>, <code>Jenkinsfile</code> dikhenge.</li>
+</ul>
+<figure class="shot"><img src="images/step02-clone.png" alt="Step 2 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: Folder ban gaya aur list me <code>docker-compose.yml</code> dikha.</li>
+<li>❌ Aam galti: <code>C:\Windows\system32</code> me clone karna. Documents folder use karo.</li>
+</ul>
+<h3>Step 3: Docker Compose se app start karo</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: Payment app + Postgres + Prometheus + Grafana ek saath chalana hai</li>
+<li>🛠 Tool kyu: Docker Compose ek command me chaaro container start karta hai, jo <code>docker-compose.yml</code> me likhe hain</li>
+<li>🔗 Install link: <a href="https://docs.docker.com/compose/install/">https://docs.docker.com/compose/install/</a> (Docker Desktop ke saath aata hai)</li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>docker compose up --build</code></pre>
+<ul>
+<li>💡 Command ka matlab: <code>compose</code> matlab <code>docker-compose.yml</code> file padho, <code>up</code> matlab start karo, <code>--build</code> matlab pehle app ki image banao.</li>
+<li>📺 Output kya aayega: payment-api port 8080 par, Postgres healthy, Prometheus 9090 par, Grafana 3000 par.</li>
+</ul>
+<figure class="shot"><img src="images/step03-compose.png" alt="Step 3 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: Laal error loop nahi hai, chaaro service up hain. Dusre terminal me <code>docker compose ps</code> se check karo.</li>
+<li>❌ Aam galti: "Port already in use" aaye to purana stack <code>docker compose down</code> se band karke phir chalao.</li>
+</ul>
+<h3>Step 4: Payment test karo</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: Ek mock payment bhejna hai aur SUCCESS dekhna hai</li>
+<li>🛠 Tool kyu: curl terminal se HTTP request bhejta hai, bina screen wala browser samjho</li>
+<li>🔗 Install link: <a href="https://curl.se/download.html">https://curl.se/download.html</a> (Windows 10/11, macOS, Linux me pehle se hota hai)</li>
+<li>⌨️ Command (Linux/macOS/WSL/Git Bash):</li>
+</ul>
+<pre><code>curl http://localhost:8080/healthz
+curl -X POST http://localhost:8080/payments -H &quot;Content-Type: application/json&quot; -d &#x27;{&quot;payer&quot;:&quot;alice@example.com&quot;,&quot;payee&quot;:&quot;shop@example.com&quot;,&quot;amount&quot;:499,&quot;currency&quot;:&quot;INR&quot;}&#x27;
+curl http://localhost:8080/metrics</code></pre>
+<ul>
+<li>⌨️ Windows PowerShell note: PowerShell me quotes alag chalte hain aur <code>curl</code> asal me <code>Invoke-WebRequest</code> ka shortcut hai. <code>curl.exe</code> likho aur andar wale double quotes ke aage backslash lagao:</li>
+</ul>
+<pre><code>curl.exe http://localhost:8080/healthz
+curl.exe -X POST http://localhost:8080/payments -H &quot;Content-Type: application/json&quot; -d &#x27;{\&quot;payer\&quot;:\&quot;alice@example.com\&quot;,\&quot;payee\&quot;:\&quot;shop@example.com\&quot;,\&quot;amount\&quot;:499,\&quot;currency\&quot;:\&quot;INR\&quot;}&#x27;</code></pre>
+<ul>
+<li>💡 Command ka matlab: <code>localhost:8080</code> matlab apna PC, port 8080. <code>-X POST</code> matlab data bhejo, <code>-H</code> matlab JSON header, <code>-d</code> matlab data. <code>/healthz</code> matlab zinda hai kya, <code>/metrics</code> matlab wo numbers jo Prometheus padhta hai.</li>
+<li>📺 Output kya aayega: <code>{"status":"ok"}</code>, phir payment <code>"status":"SUCCESS"</code> ke saath (asal captured output), phir metrics me <code>payments_created_total 1</code>.</li>
+</ul>
+<figure class="shot"><img src="images/step04-payment.png" alt="Step 4 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: Payment SUCCESS hai aur metrics counter badh gaya.</li>
+<li>❌ Aam galti: "Connection refused" matlab app up nahi hai. Step 3 dobara karo aur <code>docker compose ps</code> dekho.</li>
+</ul>
+<h3>Step 5: Grafana kholo aur secure karo</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: Dashboard kholna hai aur default password turant badalna hai</li>
+<li>🛠 Tool kyu: Grafana metrics numbers se graph banata hai</li>
+<li>🔗 Install link: <a href="https://grafana.com/docs/grafana/latest/setup-grafana/installation/">https://grafana.com/docs/grafana/latest/setup-grafana/installation/</a> (yahan Docker me chalta hai, alag install nahi)</li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>Browser: http://localhost:3000</code></pre>
+<ul>
+<li>🔒 Security warning: Pehla login admin account se hota hai, password <code>docker-compose.yml</code> me <code>GF_SECURITY_ADMIN_PASSWORD</code> se set hota hai. Default ya example password sabko pata hota hai. Pehle login par Grafana naya password mangta hai — turant strong aur alag password set karo, aur default password ke saath port 3000 internet par kabhi mat kholo. Shared ya cloud deploy me password secret ya environment variable se do, asal password Git me kabhi commit mat karo.</li>
+<li>💡 Matlab: <code>localhost:3000</code> Grafana ka address hai, 3000 uska port hai.</li>
+<li>📺 Output kya aayega: Grafana login screen, login ke baad home page.</li>
+</ul>
+<figure class="shot"><img src="images/10-grafana-dashboard.png" alt="Step 5 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: Dashboard khul gaya (mere PC ka asal screenshot) aur password default se badal gaya.</li>
+<li>❌ Aam galti: Page nahi khul raha to <code>docker compose ps</code> me dekho grafana container up hai kya.</li>
+</ul>
+<h3>Step 6: Grafana ko Prometheus se jodo</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: Prometheus ko data source banana hai</li>
+<li>🛠 Tool kyu: Prometheus numbers store karta hai, Grafana dikhata hai; dono ko jodna padta hai</li>
+<li>🔗 Install link: <a href="https://prometheus.io/download/">https://prometheus.io/download/</a> (Docker me chalta hai)</li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>Grafana &gt; Connections &gt; Data sources &gt; Add data source &gt; Prometheus
+URL: http://prometheus:9090
+Save &amp; test</code></pre>
+<ul>
+<li>💡 Matlab: <code>prometheus:9090</code> container ka naam + port hai, Docker network ke andar chalta hai. <code>localhost</code> likhoge to wo Grafana container khud ko dhundhega, isliye fail hoga.</li>
+<li>📺 Output kya aayega: Hara "Data source is working" message (asal screenshot).</li>
+</ul>
+<figure class="shot"><img src="images/06-save-test-green.png" alt="Step 6 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: Save &amp; test par hara success message aaya.</li>
+<li>❌ Aam galti: Docker ke andar <code>http://localhost:9090</code> use karna. Container se container baat ke liye hamesha <code>http://prometheus:9090</code>.</li>
+</ul>
+<h3>Step 7: Prometheus numbers aur alert dekho</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: Payment count query karna hai aur alert rules dekhne hain</li>
+<li>🛠 Tool kyu: Prometheus metrics collect/store karta hai aur <code>observability/prometheus/alerts.yml</code> wale alert rules check karta hai</li>
+<li>🔗 Install link: <a href="https://prometheus.io/download/">https://prometheus.io/download/</a></li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>Browser: http://localhost:9090
+Query: payments_created_total</code></pre>
+<ul>
+<li>💡 Matlab: 9090 Prometheus ka port hai. <code>payments_created_total</code> app ka total payment counter hai.</li>
+<li>📺 Output kya aayega: Step 4 me jitne payment kiye utna number. Repo ke alert rules: <code>PaymentApiDown</code> (critical, app 1 minute se band), <code>PaymentErrorRateHigh</code> (warning, 5xx error zyada), <code>PaymentLatencyHigh</code> (warning, p95 latency 1 second se upar), har alert ke saath <code>docs/runbooks.md</code> ka runbook link.</li>
+</ul>
+<figure class="shot"><img src="images/step07-prometheus.png" alt="Step 7 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: Graph/number tumhare payment count se match karta hai.</li>
+<li>❌ Aam galti: Data nahi dikh raha to pehle Step 4 payment karo, phir 15 second scrape ka wait karo.</li>
+</ul>
+<h3>Step 8: Kubernetes par deploy karo</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: App ko Kubernetes cluster (kind ya kubeadm) par chalana hai</li>
+<li>🛠 Tool kyu: Kubernetes app ko chalu rakhta hai, crash ho to restart karta hai</li>
+<li>🔗 Install link: <a href="https://kubernetes.io/docs/tasks/tools/">https://kubernetes.io/docs/tasks/tools/</a></li>
+<li>⌨️ Command (repo ke verified file path):</li>
+</ul>
+<pre><code>kubectl apply -f k8s/namespace.yaml
+kubectl apply -f k8s/configmap.yaml
+kubectl apply -f k8s/deployment.yaml
+kubectl apply -f k8s/service.yaml</code></pre>
+<ul>
+<li>💡 Command ka matlab: <code>apply</code> matlab file wala setup banao ya update karo, <code>-f</code> matlab file ka naam. Namespace matlab alag kamra, ConfigMap matlab settings, Deployment matlab app ki copies, Service matlab app ka pakka address.</li>
+<li>📺 Output kya aayega: namespace, configmap, deployment, service created/configured.</li>
+</ul>
+<figure class="shot"><img src="images/step08-k8s-apply.png" alt="Step 8 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: Chaaro command bina error ke chal gaye.</li>
+<li>❌ Aam galti: Poora <code>k8s/</code> folder apply karna. Usme <code>secret.example.yaml</code> (sirf example), <code>hpa.yaml</code> aur <code>networkpolicy.yaml</code> bhi hain. Sirf upar wali chaar file apply karo, example secret ko asal secret kabhi mat samjho. Deployment <code>DATABASE_URL</code> ko <code>payment-api-secrets</code> naam ke secret se padhta hai jo optional hai, isliye demo bina secret ke bhi start ho jata hai.</li>
+</ul>
+<h3>Step 9: Pods Running check karo</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: Do pod Running hain ya nahi, ye dekhna hai</li>
+<li>🛠 Tool kyu: kubectl; pod matlab app ki ek chalti hui copy</li>
+<li>🔗 Install link: <a href="https://kubernetes.io/docs/tasks/tools/">https://kubernetes.io/docs/tasks/tools/</a></li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>kubectl get pods -n fintech
+kubectl get svc,endpoints -n fintech</code></pre>
+<ul>
+<li>💡 Command ka matlab: <code>get pods</code> matlab pods ki list, <code>-n fintech</code> matlab fintech namespace me dekho. Dusri command Service aur endpoints check karti hai, isse pata chalta hai traffic pods tak ja sakta hai ya nahi.</li>
+<li>📺 Output kya aayega: Do pod, READY 1/1, STATUS Running (mere PC ka asal screenshot), endpoints me pod ke IP.</li>
+</ul>
+<figure class="shot"><img src="images/11-kubernetes-pods-running.png" alt="Step 9 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: Dono pod READY 1/1 aur Running hain.</li>
+<li>❌ Aam galti: CrashLoopBackOff aaye to wajah <code>kubectl logs &lt;pod&gt; -n fintech --previous</code> aur <code>kubectl describe pod &lt;pod&gt; -n fintech</code> se dekho.</li>
+</ul>
+<h3>Step 10: Helm chart check karo</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: Deploy se pehle Helm chart validate karna hai</li>
+<li>🛠 Tool kyu: Helm Kubernetes ka package manager hai; ek chart matlab poora setup values ke saath</li>
+<li>🔗 Install link: <a href="https://helm.sh/docs/intro/install/">https://helm.sh/docs/intro/install/</a></li>
+<li>⌨️ Command (verified chart path):</li>
+</ul>
+<pre><code>helm lint helm/fintech-payment
+helm template helm/fintech-payment</code></pre>
+<ul>
+<li>💡 Command ka matlab: <code>lint</code> matlab chart me galti check karo. <code>template</code> matlab final YAML bina deploy kiye dikhao, taaki pehle dekh lo kya banega.</li>
+<li>📺 Output kya aayega: <code>1 chart(s) linted, 0 chart(s) failed</code> (asal captured output).</li>
+</ul>
+<figure class="shot"><img src="images/step10-helm.png" alt="Step 10 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: Failed chart zero hai aur YAML me Deployment, Service, HPA dikh rahe hain.</li>
+<li>❌ Aam galti: Lint fail ho to error me line number padho, wahi line fix karo.</li>
+</ul>
+<h3>Step 11: Tests chalao</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: Automated test se proof karna hai code sahi hai</li>
+<li>🛠 Tool kyu: Python unittest payment, health aur metrics ko apne aap check karta hai</li>
+<li>🔗 Install link: <a href="https://www.python.org/downloads/">https://www.python.org/downloads/</a></li>
+<li>⌨️ Command (repo ka verified test path):</li>
+</ul>
+<pre><code>python3 -m unittest discover -s app/tests -v</code></pre>
+<ul>
+<li>💡 Command ka matlab: <code>-m</code> matlab module chalao, <code>discover</code> matlab tests dhundho, <code>-s app/tests</code> matlab tests wala folder, <code>-v</code> matlab har test ka naam aur result dikhao.</li>
+<li>📺 Output kya aayega: <code>Ran 5 tests</code> aur <code>OK</code> (asal captured output).</li>
+</ul>
+<figure class="shot"><img src="images/step11-tests.png" alt="Step 11 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: Saare test OK ke saath pass.</li>
+<li>❌ Aam galti: Galat folder. Tests <code>app/tests</code> me hain, upar wala alag <code>tests</code> folder nahi hai.</li>
+</ul>
+<h3>Step 12: GitHub Actions CI</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: Har push par build, test aur scan apne aap ho</li>
+<li>🛠 Tool kyu: GitHub Actions deploy se pehle galti pakadta hai; Trivy image me security kamzori scan karta hai</li>
+<li>🔗 Install link: <a href="https://docs.github.com/en/actions">https://docs.github.com/en/actions</a> (install nahi, GitHub par chalta hai, workflow file <code>.github/workflows/ci.yml</code>)</li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>git add .
+git commit -m &quot;describe the change&quot;
+git push</code></pre>
+<ul>
+<li>💡 Command ka matlab: <code>add</code> matlab files chuno, <code>commit</code> matlab message ke saath save point, <code>push</code> matlab GitHub bhejo, phir workflow apne aap chalega. Actions tab khol kar dekho.</li>
+<li>📺 Output kya aayega: Actions tab me hara check matlab build, test, scan pass.</li>
+</ul>
+<figure class="shot"><img src="images/step12-ci.png" alt="Step 12 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: Latest commit par hara check hai.</li>
+<li>❌ Aam galti: Laal cross aaye to failed job ka log kholo, sabse pehle aakhri error lines padho.</li>
+</ul>
+<h3>Step 13: Jenkins pipeline</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: Wahi quality check Jenkins server par chalana hai</li>
+<li>🛠 Tool kyu: Jenkins; repo ki <code>Jenkinsfile</code> pipeline define karti hai, ye file repo me verified hai</li>
+<li>🔗 Install link: <a href="https://www.jenkins.io/download/">https://www.jenkins.io/download/</a></li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>Jenkins &gt; New Item &gt; Pipeline &gt; Pipeline script from SCM
+Repository: https://github.com/rusu30/fintech-payment-platform.git
+Script Path: Jenkinsfile
+Build Now</code></pre>
+<ul>
+<li>💡 Matlab: Jenkins <code>Jenkinsfile</code> Git se padhta hai. Stages: Test (<code>python3 -m unittest discover -s app/tests -v</code>), Build image (<code>docker build</code>), Security scan (Trivy, HIGH/CRITICAL mile to build fail), Push image (sirf jab <code>REGISTRY_URL</code> aur registry credentials set hon, isliye free local Jenkins hara rehta hai), GitOps handoff (Git me <code>image.tag</code> badho, Argo CD deploy karega).</li>
+<li>📺 Output kya aayega: Saare stage hare; local Jenkins par push stage skip hoga.</li>
+</ul>
+<figure class="shot"><img src="images/step17-jenkins.png" alt="Step 13 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: Pipeline SUCCESS khatam hui aur Trivy stage sach me chala.</li>
+<li>❌ Aam galti: Jenkins agent par Docker ya Trivy nahi hai. Dono agent par install karo.</li>
+</ul>
+<h3>Step 14: Argo CD GitOps</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: Git badlav apne aap Kubernetes par deploy ho</li>
+<li>🛠 Tool kyu: Argo CD Git ko dekhta rehta hai aur cluster ko Git jaisa rakhta hai; is repo me prune aur self-heal on hai</li>
+<li>🔗 Install link: <a href="https://argo-cd.readthedocs.io/en/stable/getting_started/">https://argo-cd.readthedocs.io/en/stable/getting_started/</a></li>
+<li>⌨️ Command (verified file path):</li>
+</ul>
+<pre><code>kubectl apply -f argocd/application.yaml</code></pre>
+<ul>
+<li>💡 Command ka matlab: <code>argocd/application.yaml</code> Argo CD ko batata hai konsa repo aur path deploy karna hai (<code>helm/fintech-payment</code>) aur kis namespace me (<code>fintech</code>). Automated sync, prune, self-heal on hai aur namespace na ho to ban jayega.</li>
+<li>📺 Output kya aayega: Argo CD UI me application Synced aur Healthy.</li>
+</ul>
+<figure class="shot"><img src="images/step13-argocd.png" alt="Step 14 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: Synced aur Healthy dono hare hain.</li>
+<li>❌ Aam galti: OutOfSync ya Degraded aaye to UI me sync error padho, pehle Helm values check karo.</li>
+</ul>
+<h3>Step 15: Kibana aur Filebeat se logs</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: App ke logs search ke layak banana hai</li>
+<li>🛠 Tool kyu: Filebeat + Elasticsearch + Kibana; app pehle se har log line ek JSON object likhta hai. Verified config <code>observability/kibana/filebeat.yml</code> container logs bhejta hai, JSON ko <code>payment.*</code> fields me kholta hai aur Elasticsearch ko deta hai taaki Kibana me search ho.</li>
+<li>🔗 Install link: <a href="https://www.elastic.co/guide/en/kibana/current/install.html">https://www.elastic.co/guide/en/kibana/current/install.html</a> | <a href="https://www.elastic.co/guide/en/beats/filebeat/current/filebeat-installation.html">https://www.elastic.co/guide/en/beats/filebeat/current/filebeat-installation.html</a></li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>cat observability/kibana/filebeat.yml</code></pre>
+<ul>
+<li>💡 Command ka matlab: Config print karke pehle padh lo: input path kya hai, JSON kaise khulega, output kahan jayega.</li>
+<li>📺 Output kya aayega: <code>*payment-api*.log</code> container input, Elasticsearch output <code>http://elasticsearch:9200</code>, Kibana setup <code>http://kibana:5601</code>. Sachi baat: Elasticsearch aur Kibana is repo ke <code>docker-compose.yml</code> me nahi hain; apna ELK stack chalana hoga aur host badalna hoga. Config asal hai, stack apna lana hai.</li>
+</ul>
+<figure class="shot"><img src="images/step18-kibana.png" alt="Step 15 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: Filebeat connect ho gaya aur payment log lines Kibana Discover me <code>payment.*</code> fields ke saath dikhi.</li>
+<li>❌ Aam galti: Compose se Kibana ki umeed karna. Wo wahan nahi hai; ELK alag chalao ya local demo me <code>kubectl logs</code> aur Grafana use karo.</li>
+</ul>
+<h3>Step 16: Terraform validate aur plan (paisa zero)</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: Code se infrastructure ka preview dekhna hai, paid cheez banani nahi hai</li>
+<li>🛠 Tool kyu: Terraform code file se infrastructure banata hai; is repo ke <code>terraform/</code> me Kubernetes provider local kubeconfig par hai, isliye default me sirf local namespace aur resource quota banta hai. <code>terraform/aws.tf.example</code> EKS ka sketch hai jab client ka budget ho.</li>
+<li>🔗 Install link: <a href="https://developer.hashicorp.com/terraform/install">https://developer.hashicorp.com/terraform/install</a></li>
+<li>⌨️ Command (verified folder):</li>
+</ul>
+<pre><code>cd terraform
+terraform init
+terraform validate
+terraform plan
+cd ..</code></pre>
+<ul>
+<li>💡 Command ka matlab: <code>init</code> matlab provider download karo, <code>validate</code> matlab bina cluster/cloud ke syntax check, <code>plan</code> matlab kya banega sirf dikhao. <code>apply</code> asal me banata hai — wo mat chalao jab tak pakka na ho.</li>
+<li>📺 Output kya aayega: Validation pass; plan me namespace aur quota dikhega, paid cheez kuch nahi.</li>
+</ul>
+<figure class="shot"><img src="images/step14-terraform.png" alt="Step 16 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: Validate pass hai aur plan me paid cloud resource nahi hai.</li>
+<li>❌ Aam galti: Galti se cloud account par <code>apply</code> chalana. Pehle hamesha plan padho; is repo ka default local-only hai.</li>
+</ul>
+<h3>Step 17: Ansible se server setup</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: Naya Linux server baar-baar ek jaisa taiyaar karna hai</li>
+<li>🛠 Tool kyu: Ansible SSH se playbook ke task chalata hai; verified files <code>ansible/site.yml</code> aur <code>ansible/inventory.example.ini</code> hain; <code>ansible/requirements.yml</code> me wo ek collection likha hai jo chahiye</li>
+<li>🔗 Install link: <a href="https://docs.ansible.com/ansible/latest/installation_guide/">https://docs.ansible.com/ansible/latest/installation_guide/</a> (Linux/WSL; <code>pip install ansible</code> chalega)</li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code># Ek baar: playbook ko chahiye wala collection install karo (firewall module)
+ansible-galaxy collection install -r ansible/requirements.yml
+cp ansible/inventory.example.ini ansible/inventory.ini
+# ansible/inventory.ini edit karo: apne server ka IP aur SSH user dalo. Asal key kabhi commit mat karo.
+# Pehle check, kuch badlega nahi:
+ansible-playbook -i ansible/inventory.ini ansible/site.yml --syntax-check
+# Phir asal run:
+ansible-playbook -i ansible/inventory.ini ansible/site.yml</code></pre>
+<ul>
+<li>💡 Command ka matlab: Inventory matlab target server ki list, playbook matlab kaam ki list: package update, base tools, Docker, kubectl aur firewall SSH/HTTP/HTTPS ke liye. Dusri baar chalane par badlav zero aana chahiye, isi ko idempotence kehte hain.</li>
+<li>📺 Output kya aayega: Asal check 22 Dec 2026 me ye gap pakda gaya: collection bina syntax check <code>couldn't resolve module/action 'community.general.ufw'</code> par rukta hai, <code>site.yml:30</code> par. Isiliye install command ab sabse pehli line hai aur <code>requirements.yml</code> publish pack me hai. Playbook YAML saaf parse hota hai: 7 task, 1 handler, 2 firewall task. Asal server run ke liye real Ubuntu server chahiye, yahan run nahi hua. Sahi run par <code>failed=0</code>, dusri baar <code>changed=0</code>.</li>
+</ul>
+<figure class="shot"><img src="images/step15-ansible.png" alt="Step 17 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: <code>failed=0</code> hai aur server par Docker aur kubectl hain.</li>
+<li>❌ Aam galti: Collection install chhod kar upar wala <code>community.general.ufw</code> error khana, ya asal server address/key wala <code>inventory.ini</code> commit karna. Example Git me rakho, asal inventory bahar rakho.</li>
+</ul>
+<h3>Step 18: Production settings jo repo me pehle se hain</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: Samajhna hai production me app ko kya bachata hai aur har value kahan hai</li>
+<li>🛠 Tool kyu: Kubernetes Deployment aur Helm values; neeche verified asal values hain</li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>grep -A 20 &quot;resources:&quot; k8s/deployment.yaml
+kubectl get hpa -n fintech</code></pre>
+<ul>
+<li>💡 Matlab aur asal values: Resource requests cpu <code>100m</code>, memory <code>128Mi</code> (scheduling ki guarantee wali neeche ki limit); limits cpu <code>500m</code>, memory <code>256Mi</code> (upar ki pakki seema; memory paar hui to OOMKilled, exit code 137). Liveness probe har 10 second me <code>/healthz</code> check karta hai, 5 second delay ke baad, mara container restart karta hai. Readiness probe har 5 second me <code>/readyz</code> check karta hai, 3 second delay ke baad, taiyaar na ho to pod ko Service endpoints se hatata hai bina restart kiye. Security context non-root chalata hai, privilege badhana rokta hai aur saari Linux capabilities hata deta hai. Helm values me autoscaling 2 se 6 replica, 70 percent target CPU par. Pod par Prometheus scrape annotations hain aur alert rules <code>observability/prometheus/alerts.yml</code> me hain.</li>
+<li>📺 Output kya aayega: Resource aur probe block upar jaise print honge; HPA current aur target CPU dikhayega.</li>
+</ul>
+<figure class="shot"><img src="images/step19-production.png" alt="Step 18 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: Har value <code>k8s/deployment.yaml</code> ya <code>helm/fintech-payment/values.yaml</code> me dikha sakte ho.</li>
+<li>❌ Aam galti: Bina naape har jagah limits ko requests ke barabar rakhna. Pehle Grafana me asal usage dekho, phir tune karo.</li>
+</ul>
+<h3>Step 19: Galat deploy ka rollback</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: Pichhle sahi version par jaldi wapas jana hai</li>
+<li>🛠 Tool kyu: kubectl rollout; Kubernetes deployment ki revision history rakhta hai</li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>kubectl rollout history deployment/payment-api -n fintech
+kubectl rollout undo deployment/payment-api -n fintech
+kubectl rollout status deployment/payment-api -n fintech</code></pre>
+<ul>
+<li>💡 Command ka matlab: <code>history</code> matlab purane version ki list, <code>undo</code> matlab pichhle version par wapas, <code>status</code> matlab rollback khatam hone tak wait karo. Argo CD automated sync aur self-heal on hai, isliye galat commit Git me bhi revert karo, warna Argo CD use phir laga dega.</li>
+<li>📺 Output kya aayega: <code>deployment.apps/payment-api rolled back</code>, phir <code>successfully rolled out</code>.</li>
+</ul>
+<figure class="shot"><img src="images/step20-rollback.png" alt="Step 19 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: Pod purani image par Running ho gaye aur <code>/healthz</code> jawab de raha hai.</li>
+<li>❌ Aam galti: Cluster me rollback kiya lekin Git me nahi, jabki GitOps self-heal on hai. Git bhi fix karo.</li>
+</ul>
+<h3>Step 20: Sab band karo</h3>
+<ul>
+<li>🎯 Is step me kya karna hai: Container aur namespace saaf karna hai</li>
+<li>🛠 Tool kyu: Docker Compose aur kubectl; safai se memory aur port free hote hain</li>
+<li>⌨️ Command:</li>
+</ul>
+<pre><code>docker compose down
+kubectl delete namespace fintech</code></pre>
+<ul>
+<li>💡 Command ka matlab: <code>down</code> matlab Compose container aur network band karke hatao. Namespace delete matlab uske andar sab hatao. <code>docker compose down -v</code> sirf tab jab Postgres volume data bhi hatana ho.</li>
+<li>📺 Output kya aayega: Container removed, namespace deleted.</li>
+</ul>
+<figure class="shot"><img src="images/step16-down.png" alt="Step 20 screenshot" loading="lazy"></figure>
+<ul>
+<li>✅ Kaise pata chala sahi hua: <code>docker compose ps</code> khaali hai aur <code>kubectl get pods -n fintech</code> bolta hai namespace gaya.</li>
+<li>❌ Aam galti: Bina soche <code>down -v</code> chalana aur wo local data khona jo rakhna tha.</li>
+</ul>
+<h3>Troubleshooting Table (Dikkat aaye to)</h3>
+<div class="table-wrap"><table><thead><tr><th>Dikkat</th><th>Pehle kya dekho</th><th>Diagnose command</th><th>Sambhav fix</th></tr></thead><tbody><tr><td>CrashLoopBackOff</td><td>App start par crash; pichhle logs padho</td><td><code>kubectl logs &lt;pod&gt; -n fintech --previous</code> aur <code>kubectl describe pod &lt;pod&gt; -n fintech</code></td><td>Config/env ya code fix karke redeploy; ConfigMap values check karo</td></tr><tr><td>OOMKilled, exit code 137</td><td>Memory limit asal usage se kam</td><td><code>kubectl describe pod &lt;pod&gt; -n fintech</code> (Last State) aur <code>kubectl top pods -n fintech</code></td><td>Grafana usage dekh kar memory limit badhao</td></tr><tr><td>ImagePullBackOff</td><td>Image naam/tag galat ya private registry</td><td><code>kubectl describe pod &lt;pod&gt; -n fintech</code> (Events)</td><td>Image naam/tag fix karo; local kind me image cluster me load karo; private ho to pull secret lagao</td></tr><tr><td>Pod Pending</td><td>Node par jagah nahi ya requests zyada</td><td><code>kubectl describe pod &lt;pod&gt; -n fintech</code> aur <code>kubectl get nodes</code></td><td>Requests kam karo, jagah free karo ya node badhao; taints check karo</td></tr><tr><td>Service ke endpoints nahi</td><td>Selector label pod label se match nahi, ya pod Ready nahi</td><td><code>kubectl get endpoints -n fintech</code> aur <code>kubectl get pods -n fintech --show-labels</code></td><td>Service selector ko pod label jaisa karo; readiness probe fix karo</td></tr><tr><td>Grafana me data nahi</td><td>Data source URL ya scrape target galat</td><td>Grafana Save &amp; test; Prometheus Targets page <code>http://localhost:9090/targets</code></td><td>Docker ke andar <code>http://prometheus:9090</code> use karo; payment-api target UP confirm karo</td></tr><tr><td>Payment par 5xx</td><td>App error ya dependency band</td><td><code>curl http://localhost:8080/healthz</code>, <code>docker compose logs payment-api</code>, alert <code>PaymentErrorRateHigh</code></td><td>JSON logs padho, Postgres health dekho, <code>docs/runbooks.md</code> follow karo</td></tr></tbody></table></div>
+<h3>Sachi Baatein (Honest Notes)</h3>
+<ul>
+<li>Payment flow mock hai: record memory me rehte hain, Compose me Postgres dikhata hai asal record kahan rahenge, asal paisa nahi chalta.</li>
+<li>Elasticsearch/Kibana is repo me sirf config hai; ELK stack apna lana hai.</li>
+<li>Terraform default sirf local Kubernetes hai; AWS file example sketch hai, laga hua cloud setup nahi.</li>
+<li>Jenkins push stage jaan-bujh kar guarded hai taaki bina registry ke free local Jenkins hara rahe.</li>
+</ul>
+<h3>Full run verification (22 Dec 2026)</h3>
+<p>Asal me chalaya aur <code>run-outputs/</code> me capture kiya: app + payment SUCCESS, load test 100/100, 90.3 request/second, tests 5/5 OK, Helm lint/template OK, kubeconform 6/6 Kubernetes file valid, Terraform plan 2 to add (apply nahi, paisa zero), Jenkins ke test/compile/Trivy stage saaf, Filebeat YAML parse OK.</p>
+<p>Sachi kami: test VM par Docker/Jenkins server/Argo CD sync/ELK stack/Ansible server run nahi hua; app ka data memory me hai isliye database backup/restore abhi mumkin nahi (Compose wala Postgres sirf wiring hai). Upar har step me usi step ka screenshot laga hai.</p>
+</article>
+<div class="callout" style="margin-top:22px"><h2>Want this pipeline for your team?</h2><p>I do this work project-based and remote: Kubernetes deployment and CrashLoopBackOff/OOMKilled fixes, Dockerize your application, CI/CD with Jenkins and Argo CD, Prometheus/Grafana and Kibana monitoring, Terraform and Ansible automation. See my <a href="../work/index.html">Work &amp; Proof page</a>, my <a href="https://www.fiverr.com/sumedh_devops/fix-your-kubernetes-crashloopbackoff-and-oomkilled-issues" target="_blank" rel="noopener">Fiverr Kubernetes fix gig</a>, or email me at <a href="mailto:sumedhkl30@gmail.com">sumedhkl30@gmail.com</a>. I am also immediately available for full-time SRE / Platform Engineer roles, remote worldwide.</p></div>
+</div></section>
+</main>
+<footer><div class="wrap">
+<p><strong>Production Down Hai by Sumedh</strong> — DevOps, Kubernetes and SRE lessons in simple Hinglish and clear English.</p>
+<div class="links">
+<a href="../index.html">Home</a><a href="../work/index.html">Work</a><a href="../blog/index.html">Blog</a><a href="../open-source/index.html">Open Source</a><a href="../insights/index.html">Insights</a><a href="../insights/live-wire/index.html">Live Wire</a><a href="../insights/sports/index.html">Sports</a><a href="../incident-agent/index.html">Incident Agent</a><a href="../incident-room/index.html">Incident Room</a><a href="../about/index.html">About</a><a href="../contact/index.html">Contact</a><a href="../game/index.html">Game</a><a href="../index.html#freelance">Hire Me</a>
+</div>
+<div class="links">
+<a href="../privacy-policy/index.html">Privacy Policy</a><a href="../terms/index.html">Terms</a><a href="../disclaimer/index.html">Disclaimer</a><a href="https://youtube.com/@sumedhlokhande">YouTube</a><a href="https://github.com/rusu30">GitHub</a><a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a>
+</div>
+<p>© <span data-year>2026</span> Sumedh Keshavrao Lokhande. Ghabrao mat. Pehle logs dekho.</p>
+</div></footer>
+<script>
+(function(){
+  var en=document.getElementById('guide-en'),hi=document.getElementById('guide-hi');
+  var bEn=document.getElementById('btn-en'),bHi=document.getElementById('btn-hi');
+  function show(lang){
+    var hinglish=(lang==='hinglish');
+    en.hidden=hinglish; hi.hidden=!hinglish;
+    bEn.setAttribute('aria-pressed',String(!hinglish));
+    bHi.setAttribute('aria-pressed',String(hinglish));
+    document.documentElement.lang=hinglish?'hi':'en';
+    if(history.replaceState){history.replaceState(null,'',hinglish?'#hinglish':'#english');}
+  }
+  bEn.addEventListener('click',function(){show('english');});
+  bHi.addEventListener('click',function(){show('hinglish');});
+  if(location.hash==='#hinglish'){show('hinglish');}
+})();
+</script>
+<script src="../assets/js/main.js" defer></script>
+</body></html>
