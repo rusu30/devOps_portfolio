@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Commerce DevOps Project: Full Practical Beginner to Advanced | Sumedh Lokhande</title>
+<meta name="description" content="My e-commerce DevOps project explained practically: Flask app, Docker, Docker Compose with Postgres, Kubernetes CrashLoopBackOff and OOMKilled fixes, Helm, HPA, GitHub Actions, Argo CD, Prometheus, Grafana, Terraform and Ansible.">
+<link rel="canonical" href="https://sumedhlokhande.in/blog/ecommerce-devops-project/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="E-Commerce DevOps Project: Full Practical Beginner to Advanced | Sumedh Lokhande">
+<meta property="og:description" content="Zero se production style: Docker, Kubernetes, Helm, HPA, GitHub Actions, Argo CD, Grafana, Terraform and Ansible — real commands, real fixes, real verification.">
+<meta property="og:url" content="https://sumedhlokhande.in/blog/ecommerce-devops-project/">
+<meta property="og:site_name" content="Sumedh Lokhande">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "E-Commerce DevOps Project: Full Practical Beginner to Advanced", "description": "E-commerce DevOps project with Docker, Kubernetes, Helm, HPA, GitHub Actions, Argo CD, Prometheus, Grafana, Terraform and Ansible.", "datePublished": "2026-12-23", "dateModified": "2026-12-23", "author": {"@type": "Person", "name": "Sumedh Keshavrao Lokhande", "url": "https://sumedhlokhande.in/about/"}, "publisher": {"@type": "Person", "name": "Sumedh Lokhande"}, "mainEntityOfPage": "https://sumedhlokhande.in/blog/ecommerce-devops-project/"}</script>
+<meta name="google-site-verification" content="zv1_FUy6rTaJsyBn-XqstAYFnoBIyPIShOaRWiTeeMc">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PQ7GT63FR8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PQ7GT63FR8');</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap nav">
+<a class="brand" href="../../index.html">Sumedh <span>Lokhande</span></a>
+<button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+<nav class="menu" id="menu" aria-label="Main navigation">
+<a href="../../index.html">Home</a>
+<a href="../../blog/index.html" aria-current="page">Blog</a>
+<a href="../../insights/index.html">Insights</a>
+<a href="../../open-source/index.html">Contribution to Open Source</a>
+<a href="../../about/index.html">About</a>
+<a href="../../contact/index.html">Contact</a>
+<a class="btn primary" href="https://sumedhlokhande.in/">View My Portfolio</a>
+</nav></div></header><main id="main"><article class="article">
+<p class="tag">DevOps project • Practical</p>
+<h1>E-Commerce DevOps Project: Full Practical Beginner to Advanced</h1>
+<p class="meta">By Sumedh Lokhande • 23 Dec 2026 • Basics → Find the Bottleneck → Solution</p>
+<p><strong>Short answer:</strong> I built a small e-commerce application and took it through the full DevOps path myself: local Flask app, Docker image, Docker Compose with Postgres, Kubernetes deployment, real CrashLoopBackOff and OOMKilled failures, Helm, HPA autoscaling, GitHub Actions CI, Argo CD GitOps, Prometheus and Grafana monitoring, Terraform planning and Ansible automation. Every step is practical: command type karo, Enter dabao, output dekho, phir verify karo.</p>
+<p><strong>Watch the full practical video:</strong> <a href="https://youtu.be/gw4vOY0fobE">E-Commerce DevOps Project Full Practical Beginner to Advanced — Production Down Hai by Sumedh</a></p>
+<p><strong>Project code:</strong> <a href="https://github.com/rusu30/ecommerce-platform">github.com/rusu30/ecommerce-platform</a></p>
+<h2>Part 1: Basics — app pehle, tools baad mein</h2>
+<p>DevOps tools ka matlab tab samajh aata hai jab pehle ek real app ho. My app is a small Flask shop with product, cart and health routes. The <code>/healthz</code> route matters most for operations: Kubernetes and monitoring use it to ask one simple question — “app zinda hai ya nahi?” Pehle app ko bina Docker ke chalao, <code>curl</code> se test karo, phir container ki taraf badho. Agar app hi nahi chal raha, to Kubernetes bhi use theek nahi karega.</p>
+<pre><code>pwd
+ls
+cat app.py
+curl http://localhost:5000/healthz</code></pre>
+<p><code>pwd</code> batata hai tum kis folder mein ho. <code>ls</code> folder ki files dikhata hai. <code>cat app.py</code> file ka content terminal mein dikhata hai. Ye teen commands har production investigation ki shuruaat hain: pehle path confirm karo, phir file dekho, phir aage badho.</p>
+<h2>Part 2: Docker — app ko ek dabbe mein band karo</h2>
+<p>A Dockerfile is a recipe. <code>FROM</code> base image batata hai, <code>COPY</code> tumhara code image ke andar le jaata hai, aur the final command app start karta hai. <code>docker build</code> ke end mein jo dot hai, uska matlab hai “current folder ko build context banao” — wahi folder jahan Dockerfile hai.</p>
+<pre><code>docker build -t ecommerce-app .
+docker run -d --name shop -p 5000:5000 ecommerce-app
+docker ps
+curl http://localhost:5000/healthz</code></pre>
+<p><code>-d</code> container ko background mein chalata hai. <code>--name shop</code> use ek naam deta hai taaki baad mein pehchan sako. <code>-p 5000:5000</code> tumhare computer ke port 5000 ko container ke port 5000 se jodta hai. <code>docker ps</code> mein status <code>Up</code> dikhna chahiye — yahi pehli verification hai.</p>
+<p>Real shop ko database bhi chahiye. Docker Compose app aur Postgres ko ek saath chalata hai, aur cart data volume mein rehta hai, isliye container restart ke baad bhi data saved rehta hai. Yahi farak hai “container chal raha hai” aur “system kaam kar raha hai” mein.</p>
+<h2>Part 3: Find the Bottleneck — Kubernetes mein issue create karke fix karo</h2>
+<p>Production seekhne ka sahi tareeka hai: pehle issue banao, phir use dhoondho. Jab maine galat configuration ke saath deploy kiya, pod <strong>CrashLoopBackOff</strong> mein gaya — start, crash, restart, repeat. Blind restart se kuch nahi hota. Pehle logs dekho:</p>
+<pre><code>kubectl get pods
+kubectl logs POD_NAME
+kubectl describe pod POD_NAME</code></pre>
+<p><code>kubectl get pods</code> status aur restart count dikhata hai. <code>kubectl logs</code> app ki apni galti batata hai. <code>kubectl describe pod</code> ke Events section mein Kubernetes ki taraf se wajah likhi hoti hai. Root cause milne ke baad YAML fix karo, file save karo, dobara apply karo aur rollout verify karo:</p>
+<pre><code>kubectl apply -f deployment.yaml
+kubectl rollout status deployment/shop
+kubectl get pods
+kubectl get endpoints shop</code></pre>
+<p>Final verification teen cheezon se hoti hai: pod <code>READY 1/1</code>, <code>RESTARTS 0</code>, aur endpoints mein pod ka IP. Teeno sahi hain to traffic app tak pahunchega.</p>
+<p>Doosra real failure tha <strong>OOMKilled</strong> — container ko memory limit se zyada memory chahiye thi, isliye kernel ne use maar diya, exit code 137. <code>kubectl describe pod</code> mein <code>OOMKilled</code> saaf dikhta hai. Fix sirf limit badhana nahi hai: pehle actual usage dekho, phir sahi limit set karo, warna har pod zyada memory book karega aur cluster mehenga padega.</p>
+<h2>Part 4: Solution ko production-ready banao</h2>
+<p><strong>Helm</strong> Kubernetes YAML ko ek package bana deta hai, taaki ek hi command se install, upgrade aur rollback ho. <strong>HPA</strong> load badhne par pods badhata hai — mere project mein 1 se 5 pods tak, maximum limit ke saath, taaki autoscaling cost control se bahar na jaaye.</p>
+<p><strong>GitHub Actions</strong> har push par code test karta hai; galat code wahi ruk jaata hai, production tak pahunchta hi nahi. <strong>Argo CD</strong> Git ko sach ka source maanta hai: repo mein jo hai, cluster mein wahi hona chahiye — status <code>Synced</code> aur <code>Healthy</code> matlab dono barabar hain.</p>
+<p><strong>Prometheus</strong> metrics collect karta hai aur <strong>Grafana</strong> unhe graph aur dashboard mein dikhata hai. Browser mein <code>localhost:3000</code> kholo, login karo, dashboard dekho. Alert zero hai to system shaant hai. <strong>Terraform</strong> mein maine sirf <code>terraform plan</code> chalaya — plan batata hai kya banega, bina paisa kharch kiye. <strong>Ansible</strong> playbook idempotent hai: dobara chalao to bhi result wahi, koi tod-phod nahi.</p>
+<h2>Production checklist</h2>
+<ul>
+<li>App pehle local mein chalao aur <code>/healthz</code> se verify karo.</li>
+<li>Docker image build karo, container <code>Up</code> confirm karo, port mapping samjho.</li>
+<li>Database data volume mein rakho; restart ke baad data check karo.</li>
+<li>CrashLoopBackOff mein pehle <code>kubectl logs</code> aur Events, blind restart kabhi nahi.</li>
+<li>OOMKilled mein usage dekh kar memory limit set karo.</li>
+<li>Fix ke baad rollout, READY status, restart count aur endpoints — chaaro verify karo.</li>
+<li>HPA par maximum pods ki limit rakho taaki cost control mein rahe.</li>
+<li>CI mein galat code roko, GitOps se cluster ko Git ke barabar rakho.</li>
+<li>Dashboard aur alert dekhe bina “sab theek hai” mat bolo.</li>
+</ul>
+<h2>Interview answer</h2>
+<p>“I built an e-commerce application and deployed it end to end: Docker and Compose locally, Kubernetes with Helm and HPA in the cluster, GitHub Actions for CI, Argo CD for GitOps, and Prometheus with Grafana for monitoring. I deliberately created CrashLoopBackOff and OOMKilled failures, found the root cause from logs and events, fixed the YAML and verified with rollout status, ready replicas and endpoints. Terraform was planned without applying, and Ansible handled repeatable configuration.”</p>
+<h2>Watch and connect</h2>
+<p>Full video: <a href="https://youtu.be/gw4vOY0fobE">https://youtu.be/gw4vOY0fobE</a><br>
+Project code: <a href="https://github.com/rusu30/ecommerce-platform">https://github.com/rusu30/ecommerce-platform</a><br>
+Website: <a href="https://sumedhlokhande.in/">https://sumedhlokhande.in/</a> • YouTube: <a href="https://youtube.com/@sumedhlokhande">https://youtube.com/@sumedhlokhande</a> • Instagram: <a href="https://instagram.com/monklife_teachings">https://instagram.com/monklife_teachings</a> • Facebook: <a href="https://facebook.com/sumedh.lokhande.56">https://facebook.com/sumedh.lokhande.56</a> • X: <a href="https://x.com/Freak35868338">https://x.com/Freak35868338</a> • GitHub: <a href="https://github.com/rusu30">https://github.com/rusu30</a> • LinkedIn: <a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">https://www.linkedin.com/in/sumedh-l-8ab91527b</a></p>
+<p>Ghabrao mat. Pehle logs dekho.</p>
+</article></main>
+<footer><div class="wrap">
+<p><strong>Production Down Hai by Sumedh</strong> — DevOps, Kubernetes and SRE lessons in simple Hinglish and clear English.</p>
+<div class="links">
+<a href="../../blog/index.html">Blog</a><a href="../../about/index.html">About</a><a href="../../contact/index.html">Contact</a>
+<a href="../../privacy-policy/index.html">Privacy Policy</a><a href="../../terms/index.html">Terms</a><a href="../../disclaimer/index.html">Disclaimer</a>
+<a href="https://youtube.com/@sumedhlokhande">YouTube</a><a href="https://github.com/rusu30">GitHub</a><a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a>
+</div><p>© <span data-year>2026</span> Sumedh Keshavrao Lokhande. Ghabrao mat. Pehle logs dekho.</p>
+</div></footer>
+<script src="../../assets/js/main.js?v=20261223b" defer></script>
+</body></html>
