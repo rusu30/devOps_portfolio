@@ -222,6 +222,26 @@ section{padding:64px 0}
 .billing-points b{display:block;font-size:1.02rem;margin-bottom:4px}
 .billing-points p{color:var(--ink2);font-size:.94rem}
 
+
+/* ---------- Business Manager ---------- */
+.manager{background:linear-gradient(180deg,#fdf6e7,#fff)}
+.manager-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:34px}
+.manager .pack{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow)}
+.manager .pack.featured{background:var(--navy);color:#fff}
+.manager .pack ul li::before{color:#9a5b1e}
+.manager .pack.featured ul li::before{color:var(--gold)}
+.manager-points{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.manager-points li{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.manager-points b{display:block;font-size:1.02rem;margin-bottom:4px}
+.manager-points p{color:var(--ink2);font-size:.94rem}
+.terms-box{margin-top:26px;background:#fff;border:2px solid var(--gold);border-radius:var(--radius);padding:26px}
+.terms-box h3{font-size:1.25rem;margin-bottom:12px}
+.terms-box ul{list-style:none;display:grid;gap:10px;color:var(--ink2);font-size:.96rem}
+.terms-box li{display:flex;gap:10px}
+.terms-box li::before{content:"✓";color:#9a5b1e;font-weight:800}
+@media (max-width:960px){.manager-grid{grid-template-columns:1fr}.manager-points{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.manager-points{grid-template-columns:1fr}}
+
 /* ---------- Steps / FAQ ---------- */
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .step{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px}
@@ -306,6 +326,7 @@ footer a{color:#f2cd8a;text-decoration:none;font-weight:700}
       <a href="#samples">Samples</a>
       <a href="#packages">Packages</a>
       <a href="#billing-sample">Billing Sample</a>
+      <a href="#business-manager">Business Manager</a>
       <a href="#how">How It Works</a>
       <a class="gold" href="#contact">Start Your Website</a>
     </nav>
@@ -315,7 +336,7 @@ footer a{color:#f2cd8a;text-decoration:none;font-weight:700}
 <div id="home-view">
 <div class="hero">
   <div class="wrap">
-    <span class="kicker">Website + Billing Software</span>
+    <span class="kicker">Website + Billing + Business Manager Software</span>
     <h1>See your business online, <em>before you build it.</em></h1>
     <p class="lead">These are sample websites made for seven kinds of businesses — a café, a hotel, a shop, a mall, a hospital, a hostel, and a travel company. Open any sample, look at every section, and imagine your own name, your own photos, and your own prices in its place.</p>
     <div class="hero-actions">
@@ -443,6 +464,66 @@ footer a{color:#f2cd8a;text-decoration:none;font-weight:700}
     </div>
   </section>
 
+
+  <section class="manager" id="business-manager">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">Business Manager Software</span>
+        <h2>Poora business, ek hi software me.</h2>
+        <p>Billing se aage ka kaam bhi sambhaliye — stock, order, employees, investment, kharcha aur profit. Sab ka lekha-jokha ek jagah, bina register aur bina andaze ke.</p>
+      </div>
+      <div class="manager-grid">
+        <article class="pack">
+          <h3>Business Manager Software</h3>
+          <div class="amount">₹24,999 <small>one-time</small></div>
+          <ul>
+            <li>Stock, order, employee aur profit ka poora hisaab</li>
+            <li>Udhaar khata with WhatsApp reminder</li>
+            <li>GST bill aur daily sales report</li>
+            <li>A private owner login, only for you</li>
+            <li>Support ₹1,499 per month, first month free</li>
+          </ul>
+          <a class="btn btn-ghost" href="#contact">Choose Business Manager</a>
+        </article>
+        <article class="pack featured">
+          <span class="pop">Best for Big Businesses</span>
+          <h3>Website + Business Manager</h3>
+          <div class="amount">₹29,999 <small>one-time</small></div>
+          <ul>
+            <li>Everything in the Website Only package</li>
+            <li>Everything in the Business Manager Software package</li>
+            <li>Customers see your website; you manage the business inside</li>
+            <li>Booking and enquiry forms sent to your WhatsApp</li>
+            <li>Support ₹1,499 per month, first month free</li>
+          </ul>
+          <a class="btn btn-gold" href="#contact">Choose Website + Manager</a>
+        </article>
+      </div>
+      <ul class="manager-points">
+        <li><b>Stock ka poora hisaab</b><p>Kitna stock aaya, kitna bika aur kitna bacha — sab saaf dikhega. Stock kam hone par pehle hi warning milegi.</p></li>
+        <li><b>Order tracking</b><p>Naya order kab gaya, kaun sa order pending hai aur maal kab aaya — har order ka record milega.</p></li>
+        <li><b>Employees ka record</b><p>Har employee ki attendance, salary aur advance ka hisaab ek jagah rahega.</p></li>
+        <li><b>Investment aur kharcha</b><p>Business me kitna paisa laga aur roz ka kharcha kitna hua, sab likha milega.</p></li>
+        <li><b>Profit report</b><p>Roz, mahine aur saal ka profit ek screen par, bina manual hisaab ke.</p></li>
+        <li><b>Udhaar khata</b><p>Kis customer ka kitna paisa baki hai, ye hamesha saaf rahega. WhatsApp par reminder bhi bhej sakte hain.</p></li>
+        <li><b>GST aur daily report</b><p>GST ke saath bill banege aur har din ki sales report apne aap taiyaar hogi.</p></li>
+        <li><b>Owner login</b><p>Software sirf aapke private login se khulega. Aapka hisaab sirf aapke paas rahega.</p></li>
+        <li><b>Hindi / English option</b><p>Software aasan bhasha me chalega, taaki aap aur aapki team dono bina dikkat use kar saken.</p></li>
+      </ul>
+      <div class="terms-box">
+        <h3>Saaf shartein — koi chhupa kharcha nahi</h3>
+        <ul>
+          <li>Domain, hosting aur server aap apne naam aur apne account par khud lenge, taaki aapka business hamesha aapke haath me rahe. Ye kharcha aap seedha company ko denge.</li>
+          <li>Kaam shuru karne par 50% advance, aur baaki 50% taiyaar kaam dekhne ke baad. Poora paisa pehle kabhi nahi manga jayega.</li>
+          <li>Printer aur doosra hardware aapka apna hoga.</li>
+          <li>GST filing aur CA ka kaam is package me shamil nahi hai. Software aapke bill aur report banayega.</li>
+          <li>Baad me koi bada naya feature chahiye, jaise online ordering ya online payment, to uska charge pehle bata kar aur aapki haan ke baad hi kaam hoga.</li>
+          <li>Support pehle mahine free hai. Uske baad Business Manager support ₹1,499 per month hai, jisme chhote changes, problem fixing, backups aur security updates shamil hain.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <section id="how">
     <div class="wrap">
       <div class="sec-head">
@@ -465,6 +546,7 @@ footer a{color:#f2cd8a;text-decoration:none;font-weight:700}
         <details><summary>How long will my website and software keep working?</summary><p>There is no expiry date from our side. As long as your domain and hosting are renewed each year, your website keeps running. Both stay in your own name, so your business always stays in your hands.</p></details>
         <details><summary>Who will maintain it after delivery?</summary><p>We will. The first month of support is free. After that, support is ₹999 per month and covers small menu, price, and photo changes, problem fixing, data backups, and security updates. A brand-new feature, such as online ordering or online payment, is charged separately after we agree on the scope in writing.</p></details>
         <details><summary>How do I pay?</summary><p>50% advance when the work starts, and the remaining 50% after you have seen your finished website or software. We never ask for the full amount in advance.</p></details>
+        <details><summary>What is the difference between Billing Software and Business Manager Software?</summary><p>Billing Software makes bills, records credit (udhaar), and gives a daily sales report. Business Manager Software does all of that and also tracks stock, orders, employees, investment, expenses, and profit. Billing support is ₹999 per month after the first free month; Business Manager support is ₹1,499 per month after the first free month.</p></details>
         <details><summary>Will the reviews on my website be real?</summary><p>Yes, always. We use only your real customer reviews. Fake reviews are never added to any website we make.</p></details>
         <details><summary>What if my business is not in the samples?</summary><p>No problem. Clinics, coaching classes, salons, gyms, and many other businesses can be designed in the same style. Share your business type, and we will prepare a sample direction for you.</p></details>
       </div>
@@ -490,7 +572,7 @@ footer a{color:#f2cd8a;text-decoration:none;font-weight:700}
     <div class="cols">
       <div>
         <b>Business Samples</b><br>
-        Website and billing software for small businesses,<br>
+        Website, billing and Business Manager software<br>for small and growing businesses,<br>
         made by Sumedh Lokhande.
       </div>
       <div>
@@ -502,7 +584,9 @@ footer a{color:#f2cd8a;text-decoration:none;font-weight:700}
         <b>Packages</b><br>
         Website — ₹7,999<br>
         Website + Billing — ₹19,999<br>
-        Billing Software — ₹12,999
+        Billing Software — ₹12,999<br>
+        Business Manager — ₹24,999<br>
+        Website + Manager — ₹29,999
       </div>
       <div>
         <b>Website</b><br>
