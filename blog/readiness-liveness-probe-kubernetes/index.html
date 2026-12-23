@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Readiness vs Liveness Probe in Kubernetes: Beginner to Advanced Fix | Sumedh Lokhande</title>
+<meta name="description" content="Kubernetes readiness vs liveness probe explained practically: /healthz vs /readyz, YAML values, kubectl checks, restart loop root cause, fix and verification. Basics to Find the Bottleneck to Solution.">
+<link rel="canonical" href="https://sumedhlokhande.in/blog/readiness-liveness-probe-kubernetes/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Readiness vs Liveness Probe in Kubernetes: Beginner to Advanced Fix | Sumedh Lokhande">
+<meta property="og:description" content="Pod restart ho raha hai ya traffic nahi ja raha? Readiness traffic control karta hai, liveness restart. Zero se practical YAML aur kubectl ke saath pura fix.">
+<meta property="og:url" content="https://sumedhlokhande.in/blog/readiness-liveness-probe-kubernetes/">
+<meta property="og:site_name" content="Sumedh Lokhande">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Readiness vs Liveness Probe in Kubernetes: Beginner to Advanced Fix", "description": "Kubernetes readiness vs liveness probe: /healthz vs /readyz, YAML, kubectl checks, restart loop fix and verification.", "datePublished": "2026-12-23", "dateModified": "2026-12-23", "author": {"@type": "Person", "name": "Sumedh Keshavrao Lokhande", "url": "https://sumedhlokhande.in/about/"}, "publisher": {"@type": "Person", "name": "Sumedh Lokhande"}, "mainEntityOfPage": "https://sumedhlokhande.in/blog/readiness-liveness-probe-kubernetes/"}</script>
+<meta name="google-site-verification" content="zv1_FUy6rTaJsyBn-XqstAYFnoBIyPIShOaRWiTeeMc">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PQ7GT63FR8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PQ7GT63FR8');</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap nav">
+<a class="brand" href="../../index.html">Sumedh <span>Lokhande</span></a>
+<button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+<nav class="menu" id="menu" aria-label="Main navigation">
+<a href="../../index.html">Home</a>
+<a href="../../blog/index.html" aria-current="page">Blog</a>
+<a href="../../insights/index.html">Insights</a>
+<a href="../../open-source/index.html">Contribution to Open Source</a>
+<a href="../../about/index.html">About</a>
+<a href="../../contact/index.html">Contact</a>
+<a class="btn primary" href="https://sumedhlokhande.in/">View My Portfolio</a>
+</nav></div></header><main id="main"><article class="article">
+<p class="tag">Kubernetes • Troubleshooting</p>
+<h1>Readiness vs Liveness Probe in Kubernetes: Beginner to Advanced Fix</h1>
+<p class="meta">By Sumedh Lokhande • 23 Dec 2026 • Basics → Find the Bottleneck → Solution</p>
+<p><strong>Short answer:</strong> Readiness probe traffic control karta hai — pod ready hai to hi Service use traffic bhejti hai. Liveness probe restart control karta hai — app zinda nahi hai to Kubernetes container restart karta hai. Dono ko ulta laga diya, to ya pod baar-baar restart hoga, ya traffic band ho jayega. Is article mein zero se practical: VS Code mein YAML kholna, values daalna, command type karke Enter dabana, galti create karna, phir fix karke verify karna.</p>
+<p><strong>Watch the full practical video:</strong> <a href="https://youtu.be/zXj9cMnwRjc">Kubernetes Readiness vs Liveness Probe Beginner to Advanced Zero se Practical — Production Down Hai by Sumedh</a></p>
+<p><strong>Short version:</strong> <a href="https://youtube.com/shorts/ecfJkcBc63o">Readiness vs Liveness Probe Fix Kubernetes #shorts</a></p>
+<h2>Part 1: Basics — do probe, do alag kaam</h2>
+<p>Teen probe hote hain. <strong>Readiness</strong> poochta hai: “kya ye pod abhi traffic le sakta hai?” Fail ho to pod Service ke endpoints se hat jata hai, lekin restart nahi hota. <strong>Liveness</strong> poochta hai: “kya app zinda hai?” Fail ho to container restart hota hai. <strong>Startup</strong> slow-starting app ko boot hone ka time deta hai, taaki liveness use jaldi maar na de.</p>
+<p>Path ka matlab bhi simple hai. <code>/healthz</code> app ka apna health check hai: “main zinda hu.” <code>/readyz</code> readiness check hai: “main traffic ke liye taiyaar hu, meri dependencies bhi theek hain.” Isi liye database jaisi dependency readiness mein rakho, liveness mein kabhi nahi — database down ho to traffic rukna chahiye, pod restart loop mein nahi jaana chahiye.</p>
+<p>Practical shuruaat terminal se hoti hai. Pehle folder banao, path confirm karo, phir YAML file banao:</p>
+<pre><code>pwd
+ls
+touch deployment.yaml</code></pre>
+<p><code>pwd</code> batata hai tum kis folder mein ho. <code>ls</code> folder ki files dikhata hai. <code>touch deployment.yaml</code> ek khaali YAML file banata hai, jise VS Code mein khol kar values daalte hain. Har command type karke Enter dabana hai, phir output padhna hai — bina output dekhe aage mat badho.</p>
+<h2>Part 2: Find the Bottleneck — restart ho raha hai ya traffic band hai?</h2>
+<p>Galat setup ka classic case ye hai: liveness probe mein <code>/readyz</code> laga diya. Ab dependency thodi der ke liye down hui, liveness fail, container restart, phir wahi galti, phir restart — restart loop ban gaya. Bottleneck yahi hai: restart ka kaaran app ki maut nahi, galat probe hai.</p>
+<p>Pehle evidence lo, guess mat karo:</p>
+<pre><code>kubectl get pods
+kubectl describe pod POD_NAME
+kubectl get endpoints SERVICE_NAME</code></pre>
+<p><code>kubectl get pods</code> mein <code>READY</code> column aur restart count dekho. Restart badh raha hai to liveness par shak karo. <code>READY 0/1</code> hai aur restart zero hai to readiness fail ho rahi hai. <code>kubectl describe pod POD_NAME</code> ke Events section mein probe failure ki asli wajah likhi hoti hai — path galat, port galat, ya timeout. <code>kubectl get endpoints SERVICE_NAME</code> batata hai pod traffic mein hai ya nahi: endpoints khaali hain to koi pod ready nahi hai.</p>
+<p>YAML mein kya laga hai, ye bhi terminal se confirm karo:</p>
+<pre><code>kubectl get pod POD_NAME -o yaml</code></pre>
+<p>Is output mein probe ka path, port, <code>initialDelaySeconds</code>, <code>periodSeconds</code> aur <code>failureThreshold</code> check karo. Timing bhi bottleneck ban sakti hai: app ko start hone mein 30 second lagte hain aur liveness 5 second mein check karne lagti hai, to healthy app bhi restart hogi.</p>
+<h2>Part 3: Solution — sahi probe, sahi jagah, sahi timing</h2>
+<p>Fix ka rule ek line mein hai: liveness sirf <code>/healthz</code>, readiness <code>/readyz</code> with dependencies, slow app ke liye startup probe. YAML mein values is prakar rakho:</p>
+<pre><code>livenessProbe:
+  httpGet:
+    path: /healthz
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 10
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  failureThreshold: 3</code></pre>
+<p><code>initialDelaySeconds</code> matlab pehla check kitni der baad ho. <code>periodSeconds</code> matlab check kitni-kitni der mein repeat ho. <code>failureThreshold</code> matlab kitni baar lagatar fail hone par action lo — ise 1 mat rakho, ek chhota network hiccup bhi restart kara dega. Timing hamesha real startup time dekh kar set karo.</p>
+<p>VS Code mein YAML fix karke Ctrl+S se save karo, phir terminal mein apply karo:</p>
+<pre><code>kubectl apply -f deployment.yaml
+kubectl rollout status deployment/DEPLOYMENT_NAME
+kubectl get pods
+kubectl get endpoints SERVICE_NAME</code></pre>
+<p>Verification teen cheezon se hoti hai: pod <code>READY 1/1</code>, <code>RESTARTS 0</code>, aur endpoints mein pod ka IP. Teeno sahi hain to traffic app tak pahunchega aur restart loop band hai.</p>
+<h2>Production checklist</h2>
+<ul>
+<li>Liveness mein sirf <code>/healthz</code> rakho; database check kabhi nahi.</li>
+<li>Readiness <code>/readyz</code> mein dependencies cover karo.</li>
+<li>Path aur port app ke real route se match karo.</li>
+<li>Slow start ke liye startup probe use karo.</li>
+<li><code>failureThreshold</code> 1 mat rakho; timing real startup time se set karo.</li>
+<li>Restart badhe to pehle Events padho, blind restart kabhi nahi.</li>
+<li>Fix ke baad READY, restart count aur endpoints — teeno verify karo.</li>
+<li>Staging mein probe failure test karo, production mein surprise mat lo.</li>
+</ul>
+<h2>Interview answer</h2>
+<p>“Readiness controls traffic and liveness controls restart. If the database goes down, readiness should fail so the pod leaves the Service endpoints, but liveness must keep passing so Kubernetes does not restart a healthy container. I keep liveness on a simple health path, readiness on a dependency-aware path, use a startup probe for slow applications, and verify with ready replicas, restart count and endpoints.”</p>
+<h2>Watch and connect</h2>
+<p>Full video: <a href="https://youtu.be/zXj9cMnwRjc">https://youtu.be/zXj9cMnwRjc</a><br>
+Short: <a href="https://youtube.com/shorts/ecfJkcBc63o">https://youtube.com/shorts/ecfJkcBc63o</a><br>
+Website: <a href="https://sumedhlokhande.in/">https://sumedhlokhande.in/</a> • YouTube: <a href="https://youtube.com/@sumedhlokhande">https://youtube.com/@sumedhlokhande</a> • Instagram: <a href="https://instagram.com/monklife_teachings">https://instagram.com/monklife_teachings</a> • Facebook: <a href="https://facebook.com/sumedh.lokhande.56">https://facebook.com/sumedh.lokhande.56</a> • X: <a href="https://x.com/Freak35868338">https://x.com/Freak35868338</a> • GitHub: <a href="https://github.com/rusu30">https://github.com/rusu30</a> • LinkedIn: <a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">https://www.linkedin.com/in/sumedh-l-8ab91527b</a></p>
+<p>Ghabrao mat. Pehle logs dekho.</p>
+</article></main>
+<footer><div class="wrap">
+<p><strong>Production Down Hai by Sumedh</strong> — DevOps, Kubernetes and SRE lessons in simple Hinglish and clear English.</p>
+<div class="links">
+<a href="../../blog/index.html">Blog</a><a href="../../about/index.html">About</a><a href="../../contact/index.html">Contact</a>
+<a href="../../privacy-policy/index.html">Privacy Policy</a><a href="../../terms/index.html">Terms</a><a href="../../disclaimer/index.html">Disclaimer</a>
+<a href="https://youtube.com/@sumedhlokhande">YouTube</a><a href="https://github.com/rusu30">GitHub</a><a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a>
+</div><p>© <span data-year>2026</span> Sumedh Keshavrao Lokhande. Ghabrao mat. Pehle logs dekho.</p>
+</div></footer>
+<script src="../../assets/js/main.js?v=20261223b" defer></script>
+</body></html>
