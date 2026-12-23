@@ -11,13 +11,13 @@
   if(year){year.textContent=new Date().getFullYear();}
 })();
 
-/* Redesign 22 Dec 2026: top nav is exactly 6 tabs on every page.
-   Portfolio | Work | Blog | Daily Signal | Hire Me | Resume.
+/* Top nav is exactly 7 tabs on every page (Business Samples added 23 Dec 2026).
+   Portfolio | Work | Blog | Daily Signal | Business Samples | Hire Me | Resume.
    Everything else (Open Source, Incident Agent, Incident Room, Fintech,
    Live News, Sports, About, Contact, Game, YouTube) lives inside Work,
    Daily Signal or the footer — nothing is removed. */
 (function(){
-  var nav=[['🏠 Portfolio','/'],['💼 Work','/work/'],['📝 Blog','/blog/'],['📰 Daily Signal','/insights/'],['🚀 Hire Me','/#freelance'],['⬇️ Resume','/Sumedh_Lokhande_Resume_Updated.pdf']];
+  var nav=[['🏠 Portfolio','/'],['💼 Work','/work/'],['📝 Blog','/blog/'],['📰 Daily Signal','/insights/'],['🏢 Business Samples','/business-samples/'],['🚀 Hire Me','/#freelance'],['⬇️ Resume','/Sumedh_Lokhande_Resume_Updated.pdf']];
   var here=location.pathname.replace(/index\.html$/,'');
   document.querySelectorAll('.menu,.top-tabs').forEach(function(c){
     c.innerHTML='';
@@ -30,7 +30,7 @@
       c.appendChild(a);
     });
   });
-  var foot=[['About','/about/'],['Contact','/contact/'],['Game','/game/'],['YouTube','https://youtube.com/@sumedhlokhande'],['Open Source','/open-source/'],['Incident Agent','/incident-agent/'],['Incident Room','/incident-room/'],['Fintech Guide','/fintech/'],['Live News','/insights/live-wire/'],['Sports','/insights/sports/'],['Daily Signal','/insights/']];
+  var foot=[['About','/about/'],['Contact','/contact/'],['Game','/game/'],['YouTube','https://youtube.com/@sumedhlokhande'],['Open Source','/open-source/'],['Incident Agent','/incident-agent/'],['Incident Room','/incident-room/'],['Fintech Guide','/fintech/'],['Live News','/insights/live-wire/'],['Sports','/insights/sports/'],['Daily Signal','/insights/'],['Business Samples','/business-samples/']];
   var fl=document.querySelector('footer .links');
   if(fl){foot.forEach(function(x){
     var exists=Array.prototype.some.call(fl.querySelectorAll('a'),function(a){return a.textContent.trim()===x[0];});
