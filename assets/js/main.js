@@ -39,7 +39,7 @@
   var s=document.createElement('style');
   s.textContent='.menu,.top-tabs{flex-wrap:wrap;justify-content:flex-end}.menu a,.top-tabs a{white-space:nowrap}'
    +'.menu a.hire-me-link,.top-tabs a.hire-me-link{color:#03170d!important;background:linear-gradient(135deg,#34ff8c,#20d9ff);border-color:transparent!important;font-weight:800;border-radius:999px;padding:8px 14px}'
-   +'@media(max-width:900px){.top-tabs{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;-webkit-overflow-scrolling:touch}.menu{display:none}.menu.open{display:flex;flex-direction:column;align-items:stretch}}';
+   +'@media(max-width:900px){.top-tabs{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}.top-tabs::-webkit-scrollbar{display:none}.menu{display:none}.menu.open{display:flex;flex-direction:column;align-items:stretch}}';
   document.head.appendChild(s);
 })();
 
@@ -49,6 +49,55 @@
    Pages with their own language bar (Fintech guide) keep theirs — we only
    repair their old translate.google.com/translate links, which no longer work. */
 (function(){
+  /* Hide Google Translate's own white banner/tooltip always (professional look).
+     Injected first so it applies even on pages with their own language bar. */
+  var gst=document.createElement('style');
+  gst.textContent='.goog-te-banner-frame,iframe.goog-te-banner-frame,.skiptranslate iframe{display:none!important;visibility:hidden!important;height:0!important}'
+   +'body{top:0!important;position:static!important}'
+   +'.goog-tooltip,.goog-tooltip:hover,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}'
+   +'.goog-text-highlight{background:none!important;box-shadow:none!important}'
+   +'#google_translate_element{display:none!important}';
+  document.head.appendChild(gst);
+  /* Small professional language dropdown: one navy-gold pill, menu on click. */
+  function langDropdown(langs,current,onPick,ariaLabel){
+    var wrap=document.createElement('div');
+    wrap.className='notranslate site-lang-wrap';
+    wrap.style.cssText='position:relative;display:flex;justify-content:flex-end;padding:6px 14px;font:600 13px system-ui,-apple-system,sans-serif;z-index:60';
+    var cur=langs.filter(function(x){return x[0]===current;})[0]||langs[0];
+    var btn=document.createElement('button');
+    btn.type='button';btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');
+    btn.setAttribute('aria-label',ariaLabel||'Translate this page');
+    btn.textContent='🌐 '+cur[1]+' ▾';
+    btn.style.cssText='cursor:pointer;font:inherit;padding:6px 14px;border-radius:999px;border:1px solid #c9a227;background:#0a1f3d;color:#f5ecd2;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:nowrap';
+    var menu=document.createElement('div');
+    menu.setAttribute('role','listbox');
+    menu.style.cssText='display:none;position:absolute;top:calc(100% + 2px);right:14px;min-width:168px;background:#0a1f3d;border:1px solid #c9a227;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.35);overflow:hidden;padding:4px';
+    langs.forEach(function(x){
+      var item=document.createElement('button');
+      item.type='button';item.setAttribute('role','option');
+      item.setAttribute('aria-selected',x[0]===current?'true':'false');
+      item.textContent=(x[0]===current?'✓ ':'')+x[1];
+      item.style.cssText='display:block;width:100%;text-align:left;cursor:pointer;font:inherit;padding:9px 12px;border:0;border-radius:8px;background:'+(x[0]===current?'rgba(201,162,39,.18)':'transparent')+';color:'+(x[0]===current?'#e8c766':'#f2f6ff');
+      item.addEventListener('mouseenter',function(){item.style.background='rgba(201,162,39,.25)';});
+      item.addEventListener('mouseleave',function(){item.style.background=(x[0]===current?'rgba(201,162,39,.18)':'transparent');});
+      item.addEventListener('click',function(){menu.style.display='none';btn.setAttribute('aria-expanded','false');onPick(x[0]);});
+      menu.appendChild(item);
+    });
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var open=menu.style.display!=='block';
+      menu.style.display=open?'block':'none';
+      btn.setAttribute('aria-expanded',open?'true':'false');
+    });
+    document.addEventListener('click',function(e){
+      if(!wrap.contains(e.target)){menu.style.display='none';btn.setAttribute('aria-expanded','false');}
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){menu.style.display='none';btn.setAttribute('aria-expanded','false');}
+    });
+    wrap.appendChild(btn);wrap.appendChild(menu);
+    return wrap;
+  }
   /* News 3-language bar (23 Dec 2026, Sumedh): Morning Signal news is written
      in Hinglish, so Google Translate (pageLanguage en) cannot give proper
      English or Hindi Devanagari. News pages embed #news-i18n JSON with en/hi
@@ -66,36 +115,26 @@
       var els=Array.prototype.slice.call(document.querySelectorAll('main h1, main h2, main p'));
       var original=els.map(function(el){return el.innerHTML;});
       var langs=[['en','English'],['hi','हिंदी'],['hinglish','Hinglish']];
-      var bar=document.createElement('div');
-      bar.className='notranslate news-lang-bar';
-      bar.setAttribute('role','group');bar.setAttribute('aria-label','News language: English, Hindi, Hinglish');
-      bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;padding:8px 12px;font:600 13px system-ui,sans-serif';
-      var label=document.createElement('span');label.textContent='🌐 Translate:';bar.appendChild(label);
-      var buttons={};
+      var saved='hinglish';
+      try{saved=localStorage.getItem('news-lang')||'hinglish';}catch(e){}
+      if(['en','hi','hinglish'].indexOf(saved)<0)saved='hinglish';
       function apply(lang){
         els.forEach(function(el,i){
           var v=(lang==='hinglish')?original[i]:(dict[lang]&&dict[lang][i]);
           el.innerHTML=(v===null||v===undefined)?original[i]:v;
         });
         document.documentElement.lang=(lang==='en')?'en':'hi';
-        langs.forEach(function(x){
-          var on=x[0]===lang, b=buttons[x[0]];
-          b.setAttribute('aria-pressed',on?'true':'false');
-          b.style.background=on?'#34ff8c':'rgba(13,32,63,.85)';
-          b.style.color=on?'#052414':'#f2f6ff';
-        });
         try{localStorage.setItem('news-lang',lang);}catch(e){}
       }
-      langs.forEach(function(x){
-        var b=document.createElement('button');b.type='button';b.textContent=x[1];
-        b.style.cssText='cursor:pointer;font:inherit;padding:5px 12px;border-radius:999px;border:1px solid #2b4470;background:rgba(13,32,63,.85);color:#f2f6ff';
-        b.addEventListener('click',function(){apply(x[0]);});
-        buttons[x[0]]=b;bar.appendChild(b);
-      });
+      var bar;
+      function pickNews(lang){
+        apply(lang);
+        var fresh=langDropdown(langs,lang,pickNews,'News language: English, Hindi, Hinglish');
+        bar.replaceWith(fresh);bar=fresh;
+      }
+      bar=langDropdown(langs,saved,pickNews,'News language: English, Hindi, Hinglish');
       document.body.insertBefore(bar,document.body.firstChild);
-      var saved='hinglish';
-      try{saved=localStorage.getItem('news-lang')||'hinglish';}catch(e){}
-      apply(['en','hi','hinglish'].indexOf(saved)>=0?saved:'hinglish');
+      apply(saved);
       return; // news page: no Google Translate bar
     }
   }
@@ -132,22 +171,8 @@
   }
   if(document.querySelector('.lang-bar,#langbar')) return; // page has its own bar
   var langs=[['en','English'],['hi','हिंदी'],['te','తెలుగు'],['ta','தமிழ்'],['mr','मराठी']];
-  var bar=document.createElement('div');
-  bar.className='notranslate';
-  bar.setAttribute('role','group');bar.setAttribute('aria-label','Translate this page');
-  bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;padding:8px 12px;font:600 13px system-ui,sans-serif';
-  var label=document.createElement('span');label.textContent='🌐 Translate:';bar.appendChild(label);
-  langs.forEach(function(x){
-    var b=document.createElement('button');b.type='button';b.textContent=x[1];
-    b.setAttribute('aria-pressed',current===x[0]?'true':'false');
-    b.style.cssText='cursor:pointer;font:inherit;padding:5px 12px;border-radius:999px;border:1px solid #2b4470;background:'+(current===x[0]?'#34ff8c':'rgba(13,32,63,.85)')+';color:'+(current===x[0]?'#052414':'#f2f6ff');
-    b.addEventListener('click',function(){setLang(x[0]);});
-    bar.appendChild(b);
-  });
+  var bar=langDropdown(langs,current,function(lang){setLang(lang);},'Translate this page');
   document.body.insertBefore(bar,document.body.firstChild);
-  var st=document.createElement('style');
-  st.textContent='.goog-te-banner-frame{display:none!important}body{top:0!important}.goog-tooltip{display:none!important}';
-  document.head.appendChild(st);
 })();
 
 /* Back button on every page (Sumedh, 23 Dec 2026): professional, top-left,
