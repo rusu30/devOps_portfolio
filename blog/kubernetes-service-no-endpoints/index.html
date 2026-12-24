@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubernetes Service No Endpoints? Selector and Port Fix in Hindi | Sumedh Lokhande</title>
+<meta name="description" content="Kubernetes Service has a ClusterIP but no endpoints and traffic fails. Check selector labels, targetPort, readiness and namespace with kubectl, step by step.">
+<link rel="canonical" href="https://sumedhlokhande.in/blog/kubernetes-service-no-endpoints/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Kubernetes Service No Endpoints? Selector and Port Fix in Hindi | Sumedh Lokhande">
+<meta property="og:description" content="Pod Running hai, ClusterIP bhi hai, phir bhi site down hai? Selector label, targetPort, readiness aur namespace — teen check se asli wajah pakdo.">
+<meta property="og:url" content="https://sumedhlokhande.in/blog/kubernetes-service-no-endpoints/">
+<meta property="og:site_name" content="Sumedh Lokhande">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Kubernetes Service No Endpoints: Selector Mismatch Fix (Step by Step)", "description": "Kubernetes Service has a ClusterIP but no endpoints and traffic fails. Check selector labels, targetPort, readiness and namespace with kubectl, step by step.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "author": {"@type": "Person", "name": "Sumedh Keshavrao Lokhande", "url": "https://sumedhlokhande.in/about/"}, "publisher": {"@type": "Person", "name": "Sumedh Lokhande"}, "mainEntityOfPage": "https://sumedhlokhande.in/blog/kubernetes-service-no-endpoints/"}</script>
+<meta name="google-site-verification" content="zv1_FUy6rTaJsyBn-XqstAYFnoBIyPIShOaRWiTeeMc">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PQ7GT63FR8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PQ7GT63FR8');</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap nav">
+<a class="brand" href="../../index.html">Sumedh <span>Lokhande</span></a>
+<button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+<nav class="menu" id="menu" aria-label="Main navigation">
+<a href="../../index.html">Home</a>
+<a href="../../blog/index.html" aria-current="page">Blog</a>
+<a href="../../insights/index.html">Insights</a>
+<a href="../../open-source/index.html">Contribution to Open Source</a>
+<a href="../../about/index.html">About</a>
+<a href="../../contact/index.html">Contact</a>
+<a class="btn primary" href="https://sumedhlokhande.in/">View My Portfolio</a>
+</nav></div></header><main id="main"><article class="article">
+<p class="tag">Kubernetes • Troubleshooting</p>
+<h1>Kubernetes Service No Endpoints: Selector Mismatch Fix (Step by Step)</h1>
+<p class="meta">By Sumedh Lokhande • 24 Dec 2026 • Basics → Find the Bottleneck → Solution</p>
+<p>Pod Running hai, Service bhi bani hai, ClusterIP bhi dikh raha hai — phir bhi site down hai. Production me ye wala scene maine baar baar dekha hai. Galti aksar Pod me nahi hoti. Service Pod ko dhoondh hi nahi pa rahi hoti hai.</p>
+<p>Is article me hum zero se samjhenge: Service kaam kaise karti hai, endpoints khaali kyun hote hain, aur teen check se asli wajah kaise pakdi jaati hai.</p>
+<h2>Basics: Service, selector aur endpoints</h2>
+<p>Kubernetes Service ek stable address hai. Pod ka IP badal sakta hai, Service ka naam aur ClusterIP nahi badalta. Isliye dusri services Pod ko nahi, Service ko call karti hain.</p>
+<p>Service apne Pod kaise chunti hai? Selector se. Service ke YAML me jo label likha hai, wahi label Pod par hona chahiye. Ek akshar bhi alag hua to Service ko koi Pod nahi milega.</p>
+<p>Endpoints woh list hai jisme Service ke peeche khade ready Pod ke IP aur port hote hain. Ye list Kubernetes khud banata hai. Agar list khaali hai, traffic jaane ki jagah hi nahi hai. ClusterIP dikhna kaafi nahi hai; endpoints me Pod hona asli baat hai.</p>
+<p>Ek aur baat: jo Pod readiness probe fail karta hai, woh endpoints se bahar ho jaata hai. Pod Running dikhega, lekin traffic use nahi milega.</p>
+<h2>Find the Bottleneck: teen check</h2>
+<p>Pehle Service dekho:</p>
+<pre><code>kubectl get svc web</code></pre>
+<p>Matlab: web naam ki Service hai ya nahi, uska type aur ClusterIP kya hai. Ye sirf address batata hai, traffic chalega ya nahi, ye nahi batata.</p>
+<p>Ab sabse important command:</p>
+<pre><code>kubectl get endpoints web</code></pre>
+<p>Agar ENDPOINTS column me <code>&lt;none&gt;</code> aaya, samajh lo Service ke peeche ek bhi ready Pod nahi hai. Yahi bottleneck hai. Ab wajah dhoondho, Pod restart mat karo — restart se label mismatch theek nahi hoga.</p>
+<p><strong>Check 1 — selector aur Pod label match hai?</strong></p>
+<pre><code>kubectl describe svc web
+kubectl get pods --show-labels</code></pre>
+<p>Pehli command me Selector wali line padho, dusri me Pod ke labels dekho. Dono bilkul ek jaise hone chahiye. <code>app=web-frontend</code> aur <code>app=web</code> alag hain, chahe dekhne me paas lagein.</p>
+<p><strong>Check 2 — port sahi hai?</strong> Service ka targetPort wahi hona chahiye jis port par container sun raha hai, yani containerPort. Naam wala port use karna aur bhi safe hai, kyunki number badalne par naam nahi badalta.</p>
+<p><strong>Check 3 — Pod ready hai aur namespace sahi hai?</strong> <code>kubectl get pods</code> me READY 1/1 hona chahiye. Aur Service aur Pod ek hi namespace me hone chahiye; alag namespace ka Pod Service kabhi nahi chunti.</p>
+<h2>Solution: selector match karo, phir verify karo</h2>
+<p>Maan lo Service ka selector <code>app=web-frontend</code> hai aur Pod ka label <code>app=web</code> hai. service.yaml me selector ko <code>app: web</code> karke apply karo:</p>
+<pre><code>kubectl apply -f service.yaml
+kubectl get endpoints web</code></pre>
+<p>Ab endpoints me Pod ka IP aur port dikhna chahiye, jaise <code>10.244.1.15:80</code>. Yahi fix ka saboot hai. Phir cluster ke andar se ek test Pod se Service ko curl karke dekho ki jawab aa raha hai.</p>
+<p>Aage ke liye ek alert lagao: endpoints khaali ho to turant pata chale. Ye chhota sa alert aadhi raat ki badi tension bacha deta hai.</p>
+<h2>Checklist</h2>
+<ol>
+<li><code>kubectl get endpoints SERVICE_NAME</code> — khaali hai to pehle yahi fix karo.</li>
+<li>Selector aur Pod label akshar-akshar match karo.</li>
+<li>targetPort aur containerPort match karo, ho sake to named port use karo.</li>
+<li>Pod READY 1/1 hai ya nahi, readiness probe dekho.</li>
+<li>Service aur Pod ka namespace ek hai ya nahi.</li>
+<li>Fix ke baad endpoints me Pod IP aur curl test, dono verify karo.</li>
+</ol>
+<h2>Interview answer</h2>
+<p>Agar interview me poochha jaye, "Service hai phir bhi traffic nahi ja raha, kya karoge?" to jawab ye hai: pehle endpoints check karunga. Khaali hain to selector-label match, targetPort, readiness aur namespace — is order me check karunga. Pod restart sabse aakhri cheez hai, pehli nahi.</p>
+<p>Ghabrao mat, pehle endpoints dekho.</p>
+<p>— Sumedh Lokhande, Production Down Hai<br>
+Website: <a href="https://sumedhlokhande.in/">https://sumedhlokhande.in/</a> | YouTube: <a href="https://youtube.com/@sumedhlokhande">https://youtube.com/@sumedhlokhande</a></p>
+</article></main>
+<footer><div class="wrap">
+<p><strong>Production Down Hai by Sumedh</strong> — DevOps, Kubernetes and SRE lessons in simple Hinglish and clear English.</p>
+<div class="links">
+<a href="../../blog/index.html">Blog</a><a href="../../about/index.html">About</a><a href="../../contact/index.html">Contact</a>
+<a href="../../privacy-policy/index.html">Privacy Policy</a><a href="../../terms/index.html">Terms</a><a href="../../disclaimer/index.html">Disclaimer</a>
+<a href="https://youtube.com/@sumedhlokhande">YouTube</a><a href="https://github.com/rusu30">GitHub</a><a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a>
+</div><p>© <span data-year>2026</span> Sumedh Keshavrao Lokhande. Ghabrao mat. Pehle logs dekho.</p>
+</div></footer>
+<script src="../../assets/js/main.js?v=20261223b" defer></script>
+</body></html>
