@@ -1051,7 +1051,7 @@ function setVehicle(type,color){
 setVehicle('car');
 document.querySelectorAll('.vbtn').forEach(function(b){
   b.addEventListener('click',function(){
-    if(mode!=='drive'){toast('Walk to a vehicle and tap ENTER');return;}
+    if(mode!=='drive'){if(nearestVehicle()){toggleVehicle();}else toast('Walk to a vehicle and tap ENTER');return;}
     setVehicle(b.dataset.v);toast(SPECS[b.dataset.v].label+' ready!');
   });
 });
@@ -1566,7 +1566,7 @@ document.getElementById('garageClose').addEventListener('click',function(){
 
 // ---------- enter / snatch vehicle, shooting ----------
 function nearestVehicle(){
-  var best=null,bestD=6;
+  var best=null,bestD=9.5;
   parkedCars.forEach(function(e){
     var d=Math.hypot(e.x-player.x,e.z-player.z);
     if(d<bestD){bestD=d;best={entry:e,traffic:null};}
@@ -1756,7 +1756,12 @@ document.getElementById('qualityBtn').addEventListener('click',function(){
   scene.traverse(function(o){if(o.material)o.material.needsUpdate=true;});
   toast('Graphics '+names[qualityLevel]+(qualityLevel===2?' — rain/shadows off for speed':''));
 });
-document.getElementById('enterBtn').addEventListener('click',function(){toggleVehicle();});
+(function(){var eb=document.getElementById('enterBtn'),lastTap=0;
+function enterTap(e){e.preventDefault();var now=Date.now();if(now-lastTap<350)return;lastTap=now;
+  if(dialogueOpen){dialogueOpen=false;dialogueQueue=[];document.getElementById('dialogue').style.display='none';}
+  toggleVehicle();}
+eb.addEventListener('pointerdown',enterTap);
+eb.addEventListener('touchstart',enterTap,{passive:false});})();
 // analog joystick (walk / steer)
 (function(){
   var joy=document.getElementById('joy'),knob=document.getElementById('knob'),active=null;
@@ -1774,16 +1779,19 @@ document.getElementById('enterBtn').addEventListener('click',function(){toggleVe
   joy.addEventListener('pointerup',end); joy.addEventListener('pointercancel',end);
 })();
 // drag on the 3D view to look around
+var camPitch=0;
 (function(){
-  var el=renderer.domElement,dragId=null,lastX=0;
-  el.addEventListener('pointerdown',function(e){dragId=e.pointerId;lastX=e.clientX;});
-  el.addEventListener('pointermove',function(e){
+  var dragId=null,lastX=0,lastY=0;
+  function isControl(t){return t&&t.closest&&t.closest('#joy,#actions,#pedals,#vehicles,#dialogue,#overlay,#garageMenu,.site-topbar,button,.abtn,.btn,.vbtn,.cmdBtn');}
+  addEventListener('pointerdown',function(e){if(isControl(e.target))return;dragId=e.pointerId;lastX=e.clientX;lastY=e.clientY;});
+  addEventListener('pointermove',function(e){
     if(e.pointerId!==dragId)return;
-    camOrbit=Math.max(-1.5,Math.min(1.5,camOrbit-(e.clientX-lastX)*.006));
-    lastX=e.clientX;
+    camOrbit=Math.max(-2.8,Math.min(2.8,camOrbit-(e.clientX-lastX)*.009));
+    camPitch=Math.max(-1.6,Math.min(4.5,camPitch+(e.clientY-lastY)*.02));
+    lastX=e.clientX;lastY=e.clientY;
   });
   function end(e){if(e.pointerId===dragId)dragId=null;}
-  el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end);
+  addEventListener('pointerup',end); addEventListener('pointercancel',end);
 })();
 addEventListener('keydown',function(e){
   var k=e.key.toLowerCase();
@@ -2346,7 +2354,6 @@ function frame(nowMs){
     var steerTarget=-joyX+(keys.left?1:0)-(keys.right?1:0);
     steerTarget=Math.max(-1,Math.min(1,steerTarget));
     steerSmooth+=(steerTarget-steerSmooth)*Math.min(1,dt*7);
-    camOrbit+=(0-camOrbit)*Math.min(1,dt*.7);
     if(keys.shoot)shoot();
     if(health<maxHealth()&&elapsed-lastDamage>9)health=Math.min(maxHealth(),health+dt*3.2);
     if(mode==='foot'){
@@ -2718,7 +2725,13 @@ function frame(nowMs){
     var angTo=Math.atan2(mission.x-player.x,mission.z-player.z);
     var rel=((angTo-player.heading+Math.PI*3)%(Math.PI*2))-Math.PI;
     document.getElementById('arrow').style.transform='rotate('+(-rel*180/Math.PI)+'deg)';
-    mmTimer+=dt; if(mmTimer>.12){mmTimer=0;drawMinimap();}
+    mmTimer+=dt; if(mmTimer>.12){mmTimer=0;drawMinimap();
+      var eb=document.getElementById('enterBtn');
+      var near=mode==='drive'||!!nearestVehicle();
+      eb.style.background=near?'rgba(255,179,0,.92)':'rgba(5,8,12,.62)';
+      eb.style.color=near?'#1a1200':'#fff';
+      eb.innerHTML=mode==='drive'?'<span>🚪</span>EXIT':'<span>🚪</span>ENTER';
+    }
   }
 
   // hero follows player position on foot; idle sway when standing
@@ -2731,7 +2744,7 @@ function frame(nowMs){
     hero.visible=true; hero.scale.set(.92,.92,.92);
     var seatX=player.x+Math.cos(player.heading)*-.42-Math.sin(player.heading)*-.25;
     var seatZ=player.z-Math.sin(player.heading)*-.42-Math.cos(player.heading)*-.25;
-    hero.position.set(seatX,.52,seatZ);
+    hero.position.set(seatX,.18,seatZ);
     hero.rotation.y=player.heading;
     hero.userData.limbs.legL.rotation.x=-1.3;
     hero.userData.limbs.legR.rotation.x=-1.3;
@@ -2794,7 +2807,7 @@ function frame(nowMs){
   var fx=Math.sin(camHeading),fz=Math.cos(camHeading);
   if(cameraMode===0){
     var camDist=mode==='foot'?(keys.shoot?4.6:7.2):11.5+Math.abs(player.speed)*.09;
-    var camH=mode==='foot'?3.1:4.6+Math.abs(player.speed)*.045;
+    var camH=(mode==='foot'?3.1:4.6+Math.abs(player.speed)*.045)+camPitch;
     var desired=new THREE.Vector3(player.x-fx*camDist,camH,player.z-fz*camDist);
     // lift camera if it would clip inside a building
     for(var cci=0;cci<colliders.length;cci++){
