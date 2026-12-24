@@ -85,6 +85,16 @@
   .abtn span{font-size:22px}
   .abtn:active,.abtn.on{background:rgba(196,20,20,.85)}
   #steer{display:none}
+  .site-topbar{position:fixed!important;top:0;left:0;right:0}
+  #top{top:calc(54px + env(safe-area-inset-top))}
+  #vehicles{top:calc(54px + env(safe-area-inset-top))}
+  #compass{top:calc(54px + env(safe-area-inset-top))}
+  #envChip{top:calc(108px + env(safe-area-inset-top))}
+  #minimapWrap{top:calc(136px + env(safe-area-inset-top))}
+  #qualityBtn{top:calc(162px + env(safe-area-inset-top))}
+  #muteBtn{top:calc(204px + env(safe-area-inset-top))}
+  #weaponBtn{top:calc(162px + env(safe-area-inset-top))}
+  #gameError{display:none;background:rgba(140,20,20,.25);border:1px solid #ff8a7a;border-radius:12px;padding:12px;margin:12px 0;line-height:1.45}
   @media(max-width:640px){#mission{max-width:52vw}#minimap{width:92px;height:92px}#vehicles{top:auto;bottom:calc(112px + env(safe-area-inset-bottom))}#speed{bottom:calc(158px + env(safe-area-inset-bottom))}}
 </style>
 </head>
@@ -129,18 +139,35 @@
   <h1>DECCAN CITY <em>RISE</em></h1>
   <p><b>REALISM v1.0 — street-life detail.</b> Bright realistic daylight like your reference video: street vendor carts, shop awnings, tyre treads and brake discs, fabric clothing, contact shadows, sun glare, manholes, power lines, billboards, birds, compass HUD, vehicle damage, loot, push cars and auto-drive — plus story, robbery, snatching, weapons and 5-star police.</p>
   <p>📱 Left joystick: walk / steer &nbsp;•&nbsp; GAS / BRAKE pedals<br>🚪 ENTER = get in / snatch vehicle &nbsp;•&nbsp; 🔫 FIRE = shoot (hold to aim) &nbsp;•&nbsp; DRIFT = handbrake &nbsp;•&nbsp; JUMP on foot / HORN in vehicle<br>⌨️ WASD, E = enter, F = fire, Shift = drift, C = camera. Drag screen to look around.</p>
+  <div id="gameError" role="alert"></div>
   <button id="play">▶ PLAY FREE</button>
   <p class="small">Original game by Sumedh • Fictional crime game • Works on Android &amp; iPhone browser • No download</p>
 </div></div>
 
+<script>
+window.__gameReady=false;
+window.__showGameError=function(msg){
+  var box=document.getElementById('gameError');
+  var play=document.getElementById('play');
+  var overlay=document.getElementById('overlay');
+  if(overlay)overlay.style.display='flex';
+  if(box){box.style.display='block';box.innerHTML='<b>Game could not start.</b><br>'+msg+'<br>Tap RETRY. If it still fails, try Chrome/Safari latest version or a stronger phone/PC.';}
+  if(play){play.textContent='↻ RETRY';play.onclick=function(){location.reload();};}
+};
+window.addEventListener('error',function(e){
+  if(!window.__gameReady)window.__showGameError('A loading error stopped the game'+(e&&e.message?': '+String(e.message).slice(0,140):'.'));
+});
+window.addEventListener('unhandledrejection',function(){
+  if(!window.__gameReady)window.__showGameError('A loading error stopped the game.');
+});
+</script>
+<script src="../assets/js/main.js?v=20261223b" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
 "use strict";
 if(typeof THREE==='undefined'){
-  document.querySelector('#panel p').innerHTML='<b>Could not load the free 3D library.</b><br>Check your internet connection, then tap below to retry.';
-  var pb=document.getElementById('play'); pb.textContent='↻ RETRY';
-  pb.addEventListener('click',function(){location.reload();});
+  window.__showGameError('Could not load the free 3D library. Check your internet connection.');
   return;
 }
 var store={
@@ -152,11 +179,18 @@ var seed=11; function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;
 var scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0x2a3444,110,460);
 var camera=new THREE.PerspectiveCamera(57,innerWidth/innerHeight,.1,900);
-var renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-var pixelRatio=Math.min(devicePixelRatio||1,1.6);
+var isMobile=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||innerWidth<820;
+var renderer;
+try{
+  renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:isMobile?'default':'high-performance'});
+}catch(err){
+  window.__showGameError('WebGL is not available on this device/browser, so the 3D game cannot run here.');
+  return;
+}
+var pixelRatio=Math.min(devicePixelRatio||1,isMobile?1.25:1.6);
 renderer.setPixelRatio(pixelRatio);
 renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;
+renderer.shadowMap.enabled=!isMobile;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -198,7 +232,7 @@ scene.add(sky);
 var hemi=new THREE.HemisphereLight(0x8fb4d8,0x2e2a24,.52); scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xffab5e,1.3);
 sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
+sun.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048);
 sun.shadow.camera.left=-90; sun.shadow.camera.right=90;
 sun.shadow.camera.top=90; sun.shadow.camera.bottom=-90;
 sun.shadow.camera.near=10; sun.shadow.camera.far=340;
@@ -1707,7 +1741,8 @@ document.getElementById('jumpBtn').addEventListener('click',function(){
   if(mode==='foot'&&heroY<=0.01){heroVY=5.6;beep(520);}
   else if(mode==='drive'){hornSound();toast('📯 Horn!');}
 });
-var qualityLevel=0; // 0 high, 1 medium, 2 low
+var qualityLevel=isMobile?1:0; // 0 high, 1 medium, 2 low (mobile starts light)
+if(isMobile)document.getElementById('qualityBtn').textContent='🎬 GRAPHICS: MEDIUM';
 document.getElementById('qualityBtn').addEventListener('click',function(){
   qualityLevel=(qualityLevel+1)%3;
   var names=['HIGH','MEDIUM','LOW'];
@@ -1771,6 +1806,7 @@ addEventListener('keyup',function(e){
   if(k==='f')keys.shoot=false;
   if(k==='shift')keys.drift=false;
 });
+window.__gameReady=true;
 document.getElementById('play').addEventListener('click',function(){
   document.getElementById('overlay').style.display='none';
   playing=true; beep(660);
