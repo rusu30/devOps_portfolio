@@ -175,6 +175,7 @@ var store={
   set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 };
 var WORLD=500, BOUND=228, ROADS=[-210,-150,-90,-30,30,90,150,210];
+var matCache={}, geoCache={};
 var seed=11; function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
 var scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0x2a3444,110,460);
@@ -668,7 +669,6 @@ ROADS.forEach(function(r){
 manhole.count=mi; manhole.receiveShadow=true; scene.add(manhole);
 
 // ---------- realistic vehicles and human character ----------
-var matCache={}, geoCache={};
 function mat(color,rough,metal){
   var k=color+'_'+(rough===undefined?.62:rough)+'_'+(metal||0);
   if(!matCache[k])matCache[k]=new THREE.MeshStandardMaterial({
@@ -734,6 +734,8 @@ function extrudedProfile(points,width,material,bevel){
 }
 var carGlass=new THREE.MeshPhysicalMaterial({color:0x18384e,roughness:.05,metalness:.4,
   clearcoat:1,transparent:true,opacity:.86,envMap:envMap,envMapIntensity:1.5});
+var headlightMat=new THREE.MeshStandardMaterial({color:0xfff2c4,emissive:0xffdf8a,emissiveIntensity:.9,roughness:.25,metalness:.3});
+var tailMat=new THREE.MeshStandardMaterial({color:0xb01020,emissive:0x8a0a18,emissiveIntensity:.8,roughness:.3,metalness:.3});
 function buildCar(color,policeCar){
   var g=new THREE.Group(); g.userData.wheels=[];
   var body=extrudedProfile([
@@ -2739,11 +2741,13 @@ function frame(nowMs){
     hero.visible=false; // bike/auto already carry a rider/driver
   }
   player.mesh.visible=(mode==='drive');
-  if(police.visible&&police.userData.lightbar){
-    var flash=Math.sin(elapsed*14)>0;
-    police.userData.lightbar[0].material.emissiveIntensity=flash?2.4:.15;
-    police.userData.lightbar[1].material.emissiveIntensity=flash?.15:2.4;
-  }
+  var flash=Math.sin(elapsed*14)>0;
+  policeUnits.forEach(function(pu){
+    if(pu.mesh.visible&&pu.mesh.userData.lightbar){
+      pu.mesh.userData.lightbar[0].material.emissiveIntensity=flash?2.4:.15;
+      pu.mesh.userData.lightbar[1].material.emissiveIntensity=flash?.15:2.4;
+    }
+  });
   // sun + shadow camera follow the player for crisp real shadows
   sun.position.set(player.x+72,112,player.z+38);
   sun.target.position.set(player.x,0,player.z);
