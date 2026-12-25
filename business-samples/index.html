@@ -204,6 +204,17 @@ section{padding:64px 0}
 .pack .btn{margin-top:auto}
 .pack .bill-link{display:inline-block;margin-top:14px;font-weight:800;font-size:.92rem;color:#f2cd8a}
 .pack.featured .bill-link{color:#9a5b1e}
+.free-box{margin-top:34px;background:#fff;color:var(--ink);border:2px solid var(--gold);border-radius:var(--radius);padding:28px}
+.free-box h3{font-size:1.45rem;margin-bottom:6px}
+.free-box .free-sub{color:var(--ink2);margin-bottom:18px;max-width:78ch}
+.free-grid{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px 26px}
+.free-grid li{display:flex;gap:10px;color:var(--ink2);font-size:.96rem}
+.free-grid li::before{content:"✓";color:#9a5b1e;font-weight:800}
+.free-grid b{color:var(--ink)}
+.free-honest{margin-top:18px;border-top:1px solid var(--line);padding-top:16px;color:var(--ink2);font-size:.94rem}
+.free-honest b{color:var(--ink)}
+.card a.view-btn{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:700px){.free-grid{grid-template-columns:1fr}.free-box{padding:22px 18px}}
 .pack-note{margin-top:26px;color:#c4cfe6;font-size:.93rem;max-width:80ch}
 
 /* ---------- Billing sample ---------- */
@@ -338,13 +349,13 @@ footer a{color:#f2cd8a;text-decoration:none;font-weight:700}
   <div class="wrap">
     <span class="kicker">Website + Billing + Business Manager Software</span>
     <h1>See your business online, <em>before you build it.</em></h1>
-    <p class="lead">These are sample websites made for seven kinds of businesses — a café, a hotel, a shop, a mall, a hospital, a hostel, and a travel company. Open any sample, look at every section, and imagine your own name, your own photos, and your own prices in its place.</p>
+    <p class="lead">These are sample websites made for eight kinds of businesses — a café, a hotel, a shop, a mall, a hospital, a clinic, a hostel, and a travel company. Open any sample, look at every section, and imagine your own name, your own photos, and your own prices in its place.</p>
     <div class="hero-actions">
       <a class="btn btn-gold" href="#samples">View All Samples</a>
       <a class="btn btn-ghost" href="#packages">See Packages and Prices</a>
     </div>
     <div class="hero-stats">
-      <div><b>7</b><span>Business samples, ready to open</span></div>
+      <div><b>8</b><span>Business samples, ready to open</span></div>
       <div><b>2–3 days</b><span>For a website, once your details are ready</span></div>
       <div><b>1 tap</b><span>For a customer to call or message you</span></div>
       <div><b>₹9,999</b><span>Starting price for a full website</span></div>
@@ -358,7 +369,7 @@ footer a{color:#f2cd8a;text-decoration:none;font-weight:700}
       <div class="sec-head">
         <span class="kicker">Choose Your Business</span>
         <h2>One sample for every kind of business</h2>
-        <p>Every sample has its own colours, its own style, and its own special section — a photo gallery for the café and the hotel, doctor timings for the hospital, a food menu and house rules for the hostel, offers and events for the mall, and group tours for the travel company. Tap <strong>View Sample</strong> to open the full design, just as your customers would see it on their phones.</p>
+        <p>Every sample has its own colours, its own style, and its own special section — a photo gallery for the café and the hotel, doctor timings for the hospital, a three-language rate card for the clinic, a food menu and house rules for the hostel, offers and events for the mall, and group tours for the travel company. Tap <strong>View Sample</strong> to open the full design, just as your customers would see it on their phones.</p>
       </div>
 
       <div class="filters" role="group" aria-label="Filter samples by business type">
@@ -368,6 +379,7 @@ footer a{color:#f2cd8a;text-decoration:none;font-weight:700}
         <button type="button" data-filter="shop">Shop</button>
         <button type="button" data-filter="mall">Mall</button>
         <button type="button" data-filter="hospital">Hospital</button>
+        <button type="button" data-filter="clinic">Clinic</button>
         <button type="button" data-filter="hostel">Hostel</button>
         <button type="button" data-filter="travel">Travel</button>
       </div>
@@ -427,6 +439,21 @@ footer a{color:#f2cd8a;text-decoration:none;font-weight:700}
           <a class="btn btn-ghost" href="#contact">Choose Billing Only</a>
           <a class="bill-link" href="#billing-sample">See the billing sample below ↓</a>
         </article>
+      </div>
+      <div class="free-box">
+        <h3>Free mein kya-kya milega — har package ke saath</h3>
+        <p class="free-sub">Keemat ek baar ki hai. Uske saath ye sab bina alag charge ke shamil hai, taaki aapko baad mein koi surprise kharcha na aaye.</p>
+        <ul class="free-grid">
+          <li><span><b>Pehla mahina support free</b> — har package ke saath, bina koi charge.</span></li>
+          <li><span><b>Setup free</b> — domain aur hosting jodna, website live karna, sab hum karenge.</span></li>
+          <li><span><b>Sikhaana (training) free</b> — website aur software chalana step by step sikhaya jayega, aasan bhasha mein.</span></li>
+          <li><span><b>Rate, menu aur price update</b> — pehle free mahine mein aur support ke dauraan chhote badlav shamil hain. Aap bas WhatsApp par bata dijiye.</span></li>
+          <li><span><b>Sample pehle, paisa baad mein</b> — pehle sample dekho, pasand aaye aur samajh aaye tabhi kaam shuru hoga.</span></li>
+          <li><span><b>Koi hidden charge nahi</b> — jo kharcha hai, wo pehle din likh kar saaf bata diya jayega.</span></li>
+          <li><span><b>Data aapka, koi lock nahi</b> — domain aapke naam par, website aur data aapka. Support band karne par bhi website chalti rahegi.</span></li>
+          <li><span><b>50% pehle, 50% kaam dekhne ke baad</b> — poora paisa pehle kabhi nahi manga jayega.</span></li>
+        </ul>
+        <p class="free-honest"><b>Jo free nahi hai, wo bhi saaf likha hai:</b> domain lagbhag ₹800–1,200 per year aur server ka kharcha (billing software lagbhag ₹500–800 per month, Business Manager lagbhag ₹800–1,200 per month) aap seedha company ko dete hain, apne naam aur apne account par — ye paisa hamare paas nahi aata. Support dusre mahine se ₹1,499 per month hai (Business Manager ₹1,999). Koi bada naya feature chahiye to uska charge pehle bata kar, aapki haan ke baad hi kaam hoga.</p>
       </div>
       <p class="pack-note">Support after the first free month is ₹1,499 per month and covers small changes, problem fixing, backups, and security updates. Your domain and hosting stay in your own name and account, at roughly ₹1,000 to ₹2,000 per year, paid by you directly. GST filing and CA work are not included; the software makes your bills and reports only.</p>
     </div>
@@ -569,7 +596,7 @@ footer a{color:#f2cd8a;text-decoration:none;font-weight:700}
         <details><summary>Domain aur server ka kharcha kitna hoga, aur paisa kisko dunga?</summary><p>Domain lagbhag ₹800 to ₹1,200 per year hoga. Sirf website ki hosting free ya bahut sasti ho sakti hai. Billing software ka server lagbhag ₹500 to ₹800 per month aur Business Manager ka server lagbhag ₹800 to ₹1,200 per month hoga. Ye paisa aap seedha company ko denge, apne naam aur apne account par. Hum beech me iska koi paisa nahi lenge. Renew ka kharcha pehle din saaf bata diya jayega, aur company ke price par GST alag lag sakta hai.</p></details>
         <details><summary>Agar main support band kar du to kya website aur software ruk jayega?</summary><p>Nahi. Koi lock aur koi expiry nahi hai. Jab tak aap domain aur server renew karte rahenge, website aur software chalta rahega. Support sirf badlav, backup aur madad ke liye hai. Support band hone par naye badlav aur problem fixing hamari zimmedari nahi rahegi.</p></details>
         <details><summary>Will the reviews on my website be real?</summary><p>Yes, always. We use only your real customer reviews. Fake reviews are never added to any website we make.</p></details>
-        <details><summary>What if my business is not in the samples?</summary><p>No problem. Clinics, coaching classes, salons, gyms, and many other businesses can be designed in the same style. Share your business type, and we will prepare a sample direction for you.</p></details>
+        <details><summary>What if my business is not in the samples?</summary><p>No problem. Coaching classes, salons, gyms, and many other businesses can be designed in the same style. For clinics, open the clinic sample above — it shows a rate card in Marathi, Hindi, and English. Share your business type, and we will prepare a sample direction for you.</p></details>
       </div>
     </div>
   </section>
@@ -599,7 +626,7 @@ footer a{color:#f2cd8a;text-decoration:none;font-weight:700}
       <div>
         <b>Samples</b><br>
         Café · Hotel · Shop · Mall<br>
-        Hospital · Hostel · Travel
+        Hospital · Clinic · Hostel · Travel
       </div>
       <div>
         <b>Packages</b><br>
@@ -926,6 +953,17 @@ function renderCards(){
       + '<button type="button" class="view-btn" style="background:'+s.color+'" data-open="'+s.id+'">View Sample</button></div>'
       + '</div></article>';
   }).join("");
+  grid.innerHTML += '<article class="card" data-type="clinic">'
+      + '<div class="photo"><img src="/assets/img/business-samples/sample-11.svg" alt="A clean and modern clinic reception area (sample photo)" loading="lazy">'
+      + '<span class="tag">Clinic / Rate Card</span><span class="sample-badge">SAMPLE</span></div>'
+      + '<div class="body">'
+      + '<div class="type" style="color:#0b5d5a">Rates in Marathi, Hindi and English.</div>'
+      + '<h3>Shree Care Clinic</h3>'
+      + '<p>A clinic page with a three-language rate card, timings, and a WhatsApp appointment button — ready in advance for the new Maharashtra Clinical Establishments Bill format.</p>'
+      + '<ul><li>Rate card in 3 languages</li><li>Timings</li><li>WhatsApp appointment</li><li>Bill-ready format</li></ul>'
+      + '<div class="foot"><div class="from">Your website like this<b>from ₹9,999</b></div>'
+      + '<a class="view-btn" style="background:#0b5d5a" href="/business-samples/clinic-rate-card/">View Sample</a></div>'
+      + '</div></article>';
   var btns = grid.querySelectorAll("[data-open]");
   for(var i=0;i<btns.length;i++){
     btns[i].addEventListener("click", function(){ openSample(this.getAttribute("data-open")); });
