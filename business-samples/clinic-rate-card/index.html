@@ -29,7 +29,12 @@
   .meta b { color: #0b3d3a; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; align-items: center; }
   .btn-wa { display: inline-flex; align-items: center; gap: 10px; background: #0e6e2e; color: #ffffff; font-size: 17px; font-weight: 700; padding: 14px 26px; min-height: 52px; border-radius: 10px; text-decoration: none; }
-  .btn-wa:focus-visible, .lang-btn:focus-visible { outline: 3px solid #0b5d5a; outline-offset: 2px; }
+  .btn-wa:focus-visible, .lang-btn:focus-visible, .wa-float:focus-visible { outline: 3px solid #0b5d5a; outline-offset: 2px; }
+  .wa-float { position: fixed; right: 16px; bottom: 16px; z-index: 900; display: inline-flex; align-items: center; gap: 9px; min-height: 54px; padding: 13px 20px; background: #0e6e2e; color: #ffffff; font-weight: 800; font-size: 16px; border-radius: 999px; text-decoration: none; box-shadow: 0 14px 34px rgba(10,60,30,.38); transition: transform .18s ease; }
+  .wa-float:hover { transform: translateY(-2px); }
+  @media (max-width: 700px) { .wa-float { right: 12px; bottom: 12px; min-height: 50px; padding: 11px 16px; font-size: 15px; } }
+  @media (prefers-reduced-motion: reduce) { .wa-float { transition: none; } }
+
   .btn-note { font-size: 14px; color: #33565a; }
   main { padding: 32px 0 8px; }
   .lang-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 20px; }
@@ -76,11 +81,11 @@
       <span><b data-en="Timing:" data-hi="समय:" data-mr="वेळ:">Timing:</b> <span data-en="Mon–Sat, 10 AM–2 PM and 6–10 PM (SAMPLE)" data-hi="सोम–शनि, सुबह 10–दोपहर 2 और शाम 6–रात 10 (SAMPLE)" data-mr="सोम–शनि, सकाळी 10–दुपारी 2 आणि संध्याकाळी 6–रात्री 10 (SAMPLE)">Mon–Sat, 10 AM–2 PM and 6–10 PM (SAMPLE)</span></span>
     </div>
     <div class="actions">
-      <a class="btn-wa" href="#" onclick="return false;" aria-label="WhatsApp appointment (sample button)">
+      <a class="btn-wa" href="https://wa.me/918421920264?text=Namaste%20Sumedh%20ji%2C%20mujhe%20apni%20clinic%20ke%20liye%20teen%20bhasha%20wale%20rate%20card%20jaisi%20website%20chahiye.%20Maine%20clinic%20sample%20dekha%20hai.%20Mera%20clinic%3A%20" target="_blank" rel="noopener" aria-label="WhatsApp par Sumedh Lokhande ko clinic website ki enquiry bhejo">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-        <span data-en="WhatsApp Appointment" data-hi="WhatsApp पर अपॉइंटमेंट" data-mr="WhatsApp वर अपॉइंटमेंट">WhatsApp Appointment</span>
+        <span data-en="WhatsApp Business Enquiry" data-hi="WhatsApp पर Business Enquiry" data-mr="WhatsApp वर Business Enquiry">WhatsApp Business Enquiry</span>
       </a>
-      <span class="btn-note" data-en="Sample button — no real number is connected." data-hi="Sample बटन है — कोई असली नंबर जुड़ा नहीं है।" data-mr="Sample बटण आहे — कोणताही खरा नंबर जोडलेला नाही.">Sample button — no real number is connected.</span>
+      <span class="btn-note" data-en="This is a sample page. The button sends your enquiry to Sumedh Lokhande on WhatsApp." data-hi="यह sample पेज है। बटन दबाने पर आपकी enquiry Sumedh Lokhande को WhatsApp पर जाएगी।" data-mr="हे sample पेज आहे. बटण दाबल्यावर तुमची enquiry Sumedh Lokhande यांना WhatsApp वर जाईल.">This is a sample page. The button sends your enquiry to Sumedh Lokhande on WhatsApp.</span>
     </div>
   </div>
 </header>
@@ -126,6 +131,7 @@
         <li data-en="Training free — we teach you, step by step, in simple language." data-hi="सिखाना मुफ़्त — हम आपको आसान भाषा में, कदम-दर-कदम सिखाएँगे।" data-mr="शिकवणे मोफत — आम्ही तुम्हाला सोप्या भाषेत, टप्प्या-टप्प्याने शिकवू.">Training free — we teach you, step by step, in simple language.</li>
         <li data-en="No hidden charges. Domain and hosting are paid by you directly to the provider, in your own name. Your data is yours, with no lock." data-hi="कोई छिपा खर्च नहीं। Domain और hosting का पैसा आप सीधे कंपनी को देते हैं, अपने नाम पर। आपका data आपका है, कोई lock नहीं।" data-mr="कोणताही छुपा खर्च नाही. Domain आणि hosting चे पैसे तुम्ही थेट कंपनीला देता, तुमच्या नावावर. तुमचा data तुमचा आहे, कोणताही lock नाही.">No hidden charges. Domain and hosting are paid by you directly to the provider, in your own name. Your data is yours, with no lock.</li>
       </ul>
+      <p style="margin:16px 0"><a class="btn-wa" href="https://wa.me/918421920264?text=Namaste%20Sumedh%20ji%2C%20mujhe%20apni%20clinic%20ke%20liye%20teen%20bhasha%20wale%20rate%20card%20jaisi%20website%20chahiye.%20Maine%20clinic%20sample%20dekha%20hai.%20Mera%20clinic%3A%20" target="_blank" rel="noopener"><span data-en="WhatsApp par Business Enquiry karo" data-hi="WhatsApp पर Business Enquiry करें" data-mr="WhatsApp वर Business Enquiry करा">WhatsApp par Business Enquiry karo</span></a></p>
       <p><a href="/business-samples/#packages" data-en="See all packages and prices" data-hi="सभी package और कीमतें देखें" data-mr="सर्व package आणि किमती पहा">See all packages and prices</a></p>
       <a class="back-link" href="/business-samples/#samples" data-en="← Back to all business samples" data-hi="← सभी business sample पर वापस" data-mr="← सर्व business sample कडे परत">← Back to all business samples</a>
     </section>
@@ -136,6 +142,7 @@
     <p data-en="Sample page for demonstration. Clinic name, area, timing and all rates are sample data — not a real clinic." data-hi="दिखाने के लिए sample पेज है। क्लिनिक का नाम, पता, समय और सभी दरें sample हैं — यह असली क्लिनिक नहीं है।" data-mr="दाखवण्यासाठी sample पेज आहे. क्लिनिकचे नाव, पत्ता, वेळ आणि सर्व दर sample आहेत — हे खरे क्लिनिक नाही.">Sample page for demonstration. Clinic name, area, timing and all rates are sample data — not a real clinic.</p>
   </div>
 </footer>
+<a class="wa-float" href="https://wa.me/918421920264?text=Namaste%20Sumedh%20ji%2C%20mujhe%20apni%20clinic%20ke%20liye%20teen%20bhasha%20wale%20rate%20card%20jaisi%20website%20chahiye.%20Maine%20clinic%20sample%20dekha%20hai.%20Mera%20clinic%3A%20" target="_blank" rel="noopener" aria-label="WhatsApp par Sumedh Lokhande ko clinic website ki enquiry bhejo"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>WhatsApp Enquiry</span></a>
 <script>
   var SERVICES = [
     { en: "OPD Consultation", hi: "ओपीडी परामर्श", mr: "ओपीडी सल्ला", rate: "₹300" },
