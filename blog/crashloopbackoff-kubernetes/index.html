@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CrashLoopBackOff in Kubernetes: 5 Real Reasons + Debugging Checklist | Sumedh Lokhande</title>
-<meta name="description" content="CrashLoopBackOff is a symptom, not the root cause. Learn kubectl describe, previous logs, exit codes, 5 real reasons, fixes, checklist and interview answer.">
+<title>CrashLoopBackOff in Kubernetes: 5 Causes + Fix Checklist</title>
+<meta name="description" content="Pod CrashLoopBackOff hai? kubectl describe, previous logs aur exit codes se 5 real causes dhoondho aur fix karo — step-by-step checklist.">
 <link rel="canonical" href="https://sumedhlokhande.in/blog/crashloopbackoff-kubernetes/">
 <meta property="og:type" content="article">
-<meta property="og:title" content="CrashLoopBackOff in Kubernetes: 5 Real Reasons + Debugging Checklist | Sumedh Lokhande">
+<meta property="og:title" content="CrashLoopBackOff in Kubernetes: 5 Causes + Fix Checklist">
 <meta property="og:description" content="CrashLoopBackOff is a symptom, not the root cause. Learn kubectl describe, previous logs, exit codes, 5 real reasons, fixes, checklist and interview answer.">
 <meta property="og:url" content="https://sumedhlokhande.in/blog/crashloopbackoff-kubernetes/">
 <meta property="og:site_name" content="Sumedh Lokhande">
@@ -19,7 +19,7 @@
 <meta name="google-site-verification" content="zv1_FUy6rTaJsyBn-XqstAYFnoBIyPIShOaRWiTeeMc">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-PQ7GT63FR8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PQ7GT63FR8');</script>
-</head><body class="theme-blog">
+<meta property="og:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"><meta name="twitter:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"></head><body class="theme-blog">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap nav">
 <a class="brand" href="../../index.html">Sumedh <span>Lokhande</span></a>
@@ -82,7 +82,7 @@ Restart Count:  7</code></pre>
 <h3>Is CrashLoopBackOff always serious?</h3><p>If the workload should be running, yes. It means users may see errors or reduced capacity. Treat restart rate as a production signal.</p>
 <p><strong>Watch the video:</strong> <a href="https://youtu.be/fFDsKffbiwg">CrashLoopBackOff in Kubernetes? 5 Real Reasons + 60-Second Debugging Checklist</a> on YouTube.</p><p>Watch practical DevOps lessons on <a href="https://youtube.com/@sumedhlokhande">Production Down Hai by Sumedh</a>, and read the next article on <a href="../oomkilled-kubernetes-exit-code-137/index.html">OOMKilled and Exit Code 137</a>.</p>
 
-<div class="card author"><div class="avatar" aria-hidden="true">SL</div><div>
+<div class="card"><h2>Related problems</h2><ul><li><a href="../oomkilled-kubernetes-exit-code-137/index.html">OOMKilled and Exit Code 137</a></li><li><a href="../imagepullbackoff-kubernetes/index.html">ImagePullBackOff fix</a></li><li><a href="../../incident-room/">Practice in the free Incident Room lab</a></li></ul></div><div class="card author"><div class="avatar" aria-hidden="true">SL</div><div>
 <h2>About the author</h2><p><strong>Sumedh Keshavrao Lokhande</strong> is an SRE / Cloud / Platform Engineer from Hyderabad with 5 years of DevOps and cloud experience. He creates <a href="https://youtube.com/@sumedhlokhande">Production Down Hai by Sumedh</a>, a Hinglish channel for Kubernetes, DevOps and real production lessons.</p>
 <p><a href="../../about/index.html">About Sumedh</a> • <a href="../../blog/index.html">More articles</a> • <a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a> • <a href="https://github.com/rusu30">GitHub</a></p>
 </div></div></article></main><footer><div class="wrap">
