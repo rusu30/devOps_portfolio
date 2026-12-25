@@ -70,7 +70,7 @@ def main():
             for i in s["items"])
         cards.append(f'<section class="card"><h2>{html.escape(s["topic"])}</h2><ul>{lis}</ul></section>')
     page = f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title>Live Wire: Hourly News Headlines | Sumedh Lokhande Insights</title>
 <meta name="description" content="Hourly auto-updated world, business, technology, cricket, football and entertainment headlines with source links.">
 <link rel="canonical" href="https://sumedhlokhande.in/insights/live-wire/">
