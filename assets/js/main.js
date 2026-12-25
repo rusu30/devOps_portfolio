@@ -244,13 +244,13 @@
     /* Page enter: gentle fade + rise (opacity/transform only).
        Applied to header/main/footer, never body, so fixed/sticky
        elements (mobile contact bar, sticky header) keep working. */
-    '@keyframes liquidEnter{from{opacity:0;transform:translateY(14px)}' +
+    '@keyframes liquidEnter{from{opacity:0;transform:translateY(20px)}' +
     'to{opacity:1;transform:none}}' +
-    'header.site,main,footer{animation:liquidEnter .52s ' + EASE + ' both}' +
+    'header.site,main,footer{animation:liquidEnter .62s ' + EASE + ' both}' +
     /* Page leave: soft fade before internal navigation */
     'html.liquid-leaving header.site,html.liquid-leaving main,' +
     'html.liquid-leaving footer{opacity:0;transform:translateY(8px);' +
-    'transition:opacity .24s ease,transform .24s ' + EASE + '}' +
+    'transition:opacity .28s ease,transform .28s ' + EASE + '}' +
     /* Tabs/nav: smooth colour/background + press feel.
        (A sliding pill is risky here: the menu wraps on desktop and
        scrolls sideways on phone, and Hire Me has its own gradient.
@@ -294,7 +294,7 @@
     document.documentElement.classList.add('liquid-leaving');
     var done = false;
     function go() { if (!done) { done = true; location.href = url.href; } }
-    setTimeout(go, 240);
+    setTimeout(go, 280);
     setTimeout(go, 700); // fallback: navigation always happens
   });
 

@@ -85,7 +85,7 @@ def main():
 <p class="sub">Auto-updated every hour from free public news feeds. Headlines link to the original source. Last updated: <strong>{stamp}</strong></p>
 <div class="grid">{''.join(cards)}</div>
 <p class="sub" style="margin-top:26px">Headlines and links belong to their respective publishers. This page adds no copied article text and no investment tips. Original explainers: <a class="back" href="../market-pulse/index.html">Market Pulse</a> · <a class="back" href="../sports/index.html">Sports Live</a> · <a class="back" href="../entertainment/index.html">Entertainment</a></p>
-</main><script src="../../assets/js/main.js?v=20261225a" defer></script></body></html>
+</main><script src="../../assets/js/main.js?v=20261225b" defer></script></body></html>
 """
     out = root_dir / "insights/live-wire"
     out.mkdir(parents=True, exist_ok=True)
