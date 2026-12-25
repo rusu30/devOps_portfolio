@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubernetes Ingress 502 Bad Gateway Fix | Backend Port Mismatch</title>
+<meta name="description" content="Pod Running hai phir bhi site par 502 Bad Gateway? Ingress backend port aur Service port ka mismatch step by step check karo — kubectl commands ke saath.">
+<link rel="canonical" href="https://sumedhlokhande.in/blog/kubernetes-ingress-502-bad-gateway/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Kubernetes Ingress 502 Bad Gateway Fix | Backend Port Mismatch">
+<meta property="og:description" content="Pod Running hai phir bhi site par 502 Bad Gateway? Ingress backend port aur Service port ka mismatch step by step check karo — kubectl commands ke saath.">
+<meta property="og:url" content="https://sumedhlokhande.in/blog/kubernetes-ingress-502-bad-gateway/">
+<meta property="og:site_name" content="Sumedh Lokhande">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Kubernetes Ingress 502 Bad Gateway Fix — Backend Port Mismatch", "description": "Pod Running hai phir bhi site par 502 Bad Gateway? Ingress backend port aur Service port ka mismatch step by step check karo — kubectl commands ke saath.", "datePublished": "2026-12-25", "dateModified": "2026-12-25", "author": {"@type": "Person", "name": "Sumedh Keshavrao Lokhande", "url": "https://sumedhlokhande.in/about/"}, "publisher": {"@type": "Person", "name": "Sumedh Lokhande"}, "mainEntityOfPage": "https://sumedhlokhande.in/blog/kubernetes-ingress-502-bad-gateway/"}</script>
+<meta name="google-site-verification" content="zv1_FUy6rTaJsyBn-XqstAYFnoBIyPIShOaRWiTeeMc">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PQ7GT63FR8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PQ7GT63FR8');</script>
+<meta property="og:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"><meta name="twitter:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap nav">
+<a class="brand" href="../../index.html">Sumedh <span>Lokhande</span></a>
+<button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+<nav class="menu" id="menu" aria-label="Main navigation">
+<a href="../../index.html">Home</a>
+<a href="../../blog/index.html" aria-current="page">Blog</a>
+<a href="../../insights/index.html">Insights</a>
+<a href="../../open-source/index.html">Contribution to Open Source</a>
+<a href="../../about/index.html">About</a>
+<a href="../../contact/index.html">Contact</a>
+<a class="btn primary" href="https://sumedhlokhande.in/">View My Portfolio</a>
+</nav></div></header><main id="main"><article class="article">
+<p class="tag">Kubernetes • Troubleshooting</p>
+<h1>Kubernetes Ingress 502 Bad Gateway Fix — Backend Port Mismatch</h1>
+<p class="meta">By Sumedh Lokhande • 25 Dec 2026 • Basics → Find the Bottleneck → Solution</p>
+<p>Pod Running hai. Logs bhi saaf hain. Phir bhi browser me 502 Bad Gateway.</p>
+<p>Production me ye wala case bahut common hai, aur pehli galti hoti hai Pod restart karna.</p>
+<p>Restart se kuch nahi hoga, kyunki galti Pod me hai hi nahi. Galti Ingress ke peeche chhupi hai.</p>
+<h2>Basics — chain samjho</h2>
+<p>Request ka rasta simple hai: Ingress → Service → Pod.</p>
+<p>Ingress bahar ka darwaza hai. Woh traffic Service ko deta hai, Service Pod ko.</p>
+<p>Ek bhi kadi galat hui to site down.</p>
+<p>502 aur 503 me farak yaad rakho:</p>
+<ul>
+<li>503 matlab backend mila hi nahi — Service ke peeche ready Pod nahi hai.</li>
+<li>502 matlab backend tak pahunche, lekin sahi jawab nahi aaya.</li>
+</ul>
+<h2>Find the Bottleneck — 4 check</h2>
+<p>Pehle Ingress dekho, hai bhi ya nahi:</p>
+<pre><code>kubectl get ingress web</code></pre>
+<p>Ingress maujood hai aur host sahi hai, to problem iske peeche hai.</p>
+<p>Ab sabse zaroori command — backend port note karo:</p>
+<pre><code>kubectl describe ingress web</code></pre>
+<p>Backend me <code>web:80</code> dikha. Ye number yaad rakho.</p>
+<p>Ab Service ka port dekho:</p>
+<pre><code>kubectl get svc web</code></pre>
+<p>Service ka port 8080 hai, 80 nahi. Yahi bottleneck hai.</p>
+<p>Ingress traffic port 80 par bhej raha hai, Service 8080 par sun rahi hai.</p>
+<p>Ek number ka farak, poori site down.</p>
+<p>Fix se pehle endpoints bhi check kar lo:</p>
+<pre><code>kubectl get endpoints web</code></pre>
+<p>Pod ka IP maujood hai, matlab Service se Pod tak ka rasta sahi hai.</p>
+<p>Pod Ready 1/1 hai aur namespace bhi ek hai — to galti sirf backend port ki hai.</p>
+<h2>Solution — port match karo</h2>
+<p>ingress.yaml me backend port 80 se badal kar 8080 karo, phir apply karo:</p>
+<pre><code>kubectl apply -f k8s/ingress.yaml</code></pre>
+<p>Verify karo — dobara describe chalao, backend port ab 8080 dikhna chahiye:</p>
+<pre><code>kubectl describe ingress web</code></pre>
+<p>Asli test site par curl hai:</p>
+<pre><code>curl -I https://example.com</code></pre>
+<p>200 OK aaya matlab poori chain sahi kaam kar rahi hai.</p>
+<h2>Checklist</h2>
+<ol>
+<li>Backend service name sahi hai?</li>
+<li>Backend port, Service port se match hai?</li>
+<li>Endpoints me Pod IP hai?</li>
+<li>Pod Ready hai?</li>
+<li>Namespace ek hai?</li>
+<li>Curl se test kiya?</li>
+</ol>
+<h2>Interview answer</h2>
+<p>"502 aaye to pehle Ingress backend aur Service port ka match check karta hoon, phir endpoints aur readiness. Pod restart sabse aakhir me."</p>
+<p>Dobara chup-chaap na ho, isliye 502 par alert lagao aur port hamesha Git me rakho, haath se mat badlo.</p>
+<p>Comment me apna real issue batao — main us par agla video banaunga.</p>
+<p>— Sumedh, Production Down Hai<br>
+Website: <a href="https://sumedhlokhande.in/">https://sumedhlokhande.in/</a> | YouTube: <a href="https://youtube.com/@sumedhlokhande">https://youtube.com/@sumedhlokhande</a></p>
+<div class="card"><h2>Related problems</h2><ul><li><a href="../kubernetes-service-no-endpoints/index.html">Kubernetes Service No Endpoints fix</a></li><li><a href="../readiness-liveness-probe-kubernetes/index.html">Readiness vs Liveness Probe</a></li><li><a href="../../incident-room/">Practice in the free Incident Room lab</a></li></ul></div></article></main>
+<footer><div class="wrap">
+<p><strong>Production Down Hai by Sumedh</strong> — DevOps, Kubernetes and SRE lessons in simple Hinglish and clear English.</p>
+<div class="links">
+<a href="../../blog/index.html">Blog</a><a href="../../about/index.html">About</a><a href="../../contact/index.html">Contact</a>
+<a href="../../privacy-policy/index.html">Privacy Policy</a><a href="../../terms/index.html">Terms</a><a href="../../disclaimer/index.html">Disclaimer</a>
+<a href="https://youtube.com/@sumedhlokhande">YouTube</a><a href="https://github.com/rusu30">GitHub</a><a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a>
+</div><p>© <span data-year>2026</span> Sumedh Keshavrao Lokhande. Ghabrao mat. Pehle logs dekho.</p>
+</div></footer>
+<script src="../../assets/js/main.js?v=20261225b" defer></script>
+</body></html>
