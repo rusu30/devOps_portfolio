@@ -228,3 +228,100 @@
   var langs=[['en','English'],['hi','हिंदी'],['te','తెలుగు'],['ta','தமிழ்'],['mr','मराठी']];
   insertTopBar(langDropdown(langs,current,function(lang){setLang(lang);},'Translate this page'));
 })();
+
+/* Liquid smooth transitions (25 Dec 2026, approved by Sumedh).
+   Appended IIFE: injects its own styles/behaviour only.
+   No content, price, link, layout, colour or translator changes.
+   Rollback: remove this IIFE. */
+(function () {
+  var reduce = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return; // respect reduced-motion: no animation at all
+
+  var EASE = 'cubic-bezier(.22,1,.36,1)';
+  var style = document.createElement('style');
+  style.textContent =
+    /* Page enter: gentle fade + rise (opacity/transform only).
+       Applied to header/main/footer, never body, so fixed/sticky
+       elements (mobile contact bar, sticky header) keep working. */
+    '@keyframes liquidEnter{from{opacity:0;transform:translateY(14px)}' +
+    'to{opacity:1;transform:none}}' +
+    'header.site,main,footer{animation:liquidEnter .52s ' + EASE + ' both}' +
+    /* Page leave: soft fade before internal navigation */
+    'html.liquid-leaving header.site,html.liquid-leaving main,' +
+    'html.liquid-leaving footer{opacity:0;transform:translateY(8px);' +
+    'transition:opacity .24s ease,transform .24s ' + EASE + '}' +
+    /* Tabs/nav: smooth colour/background + press feel.
+       (A sliding pill is risky here: the menu wraps on desktop and
+       scrolls sideways on phone, and Hire Me has its own gradient.
+       Smooth state change gives the classy feel with zero layout risk.) */
+    '.menu a,.top-tabs a{transition:color .3s ease,background-color .3s ease,' +
+    'transform .25s ' + EASE + ';border-radius:999px}' +
+    '.menu a[aria-current="page"],.top-tabs a[aria-current="page"]' +
+    '{background:rgba(52,255,140,.14)}' +
+    '.menu a:active,.top-tabs a:active{transform:scale(.96)}' +
+    /* Buttons and cards */
+    '.btn,button{transition:transform .25s ' + EASE + ',box-shadow .25s ease,' +
+    'background-color .3s ease,border-color .3s ease,color .3s ease}' +
+    '.btn:active,button:active{transform:scale(.97)}' +
+    '.card{transition:transform .35s ' + EASE + ',border-color .3s ease,' +
+    'box-shadow .35s ease}' +
+    '.card:hover{transform:translateY(-4px)}' +
+    /* Scroll reveal: class added by JS only, so no-JS = fully visible */
+    '.liquid-reveal{opacity:0;transform:translateY(18px);' +
+    'transition:opacity .55s ease,transform .55s ' + EASE + '}' +
+    '.liquid-reveal.liquid-in{opacity:1;transform:none}';
+  document.head.appendChild(style);
+
+  /* Soft fade-out before internal navigation. Guards: only plain
+     left-clicks on same-origin page links. External, mailto/tel,
+     downloads/PDF, anchor-only, new-tab, modifier/middle click,
+     translator and top-bar controls are never touched. */
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 ||
+        e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+    if (a.closest('.site-topbar')) return;
+    var url;
+    try { url = new URL(a.href, location.href); } catch (err) { return; }
+    if (url.origin !== location.origin) return;
+    if (!/^https?:$/.test(url.protocol)) return;
+    if (/\.(pdf|zip|png|jpe?g|svg|docx?|xlsx?)$/i.test(url.pathname)) return;
+    if (url.pathname === location.pathname &&
+        url.search === location.search) return; // anchor-only / same page
+    e.preventDefault();
+    document.documentElement.classList.add('liquid-leaving');
+    var done = false;
+    function go() { if (!done) { done = true; location.href = url.href; } }
+    setTimeout(go, 240);
+    setTimeout(go, 700); // fallback: navigation always happens
+  });
+
+  /* Back/forward cache: never return to a faded-out page */
+  window.addEventListener('pageshow', function () {
+    document.documentElement.classList.remove('liquid-leaving');
+  });
+
+  /* Scroll reveal, once per element */
+  if ('IntersectionObserver' in window) {
+    var els = document.querySelectorAll(
+      'main section .card, main .grid > *, main .grid2 > *');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add('liquid-in');
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    els.forEach(function (el) {
+      el.classList.add('liquid-reveal');
+      io.observe(el);
+    });
+    /* Safety: reveal everything after 2.5s no matter what */
+    setTimeout(function () {
+      els.forEach(function (el) { el.classList.add('liquid-in'); });
+    }, 2500);
+  }
+})();
