@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /mpsc-app/
 
 Sitemap: https://sumedhlokhande.in/sitemap.xml
