@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubernetes PVC Pending Fix: StorageClass, Access Mode, Capacity and CSI Checks Explained</title>
+<meta name="description" content="Kubernetes PVC stuck in Pending and Pod not starting? Learn what PVC, PV and StorageClass are, why PVC stays Pending, how to read Events, and how to fix it safely step by step.">
+<link rel="canonical" href="https://sumedhlokhande.in/blog/kubernetes-pvc-pending/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Kubernetes Tutorial: PVC Pending — What It Is, Why It Happens, and How to Fix It">
+<meta property="og:description" content="Kubernetes PVC stuck in Pending and Pod not starting? Learn what PVC, PV and StorageClass are, why PVC stays Pending, how to read Events, and how to fix it safely step by step.">
+<meta property="og:url" content="https://sumedhlokhande.in/blog/kubernetes-pvc-pending/">
+<meta property="og:site_name" content="Sumedh Lokhande">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+
+<meta name="google-site-verification" content="zv1_FUy6rTaJsyBn-XqstAYFnoBIyPIShOaRWiTeeMc">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PQ7GT63FR8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PQ7GT63FR8');</script>
+<meta property="og:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"><meta name="twitter:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap nav">
+<a class="brand" href="../../index.html">Sumedh <span>Lokhande</span></a>
+<button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+<nav class="menu" id="menu" aria-label="Main navigation">
+<a href="../../index.html">Home</a>
+<a href="../../blog/index.html" aria-current="page">Blog</a>
+<a href="../../insights/index.html">Insights</a>
+<a href="../../open-source/index.html">Contribution to Open Source</a>
+<a href="../../about/index.html">About</a>
+<a href="../../contact/index.html">Contact</a>
+<a class="btn primary" href="https://sumedhlokhande.in/">View My Portfolio</a>
+</nav></div></header><main id="main"><article class="article">
+<p class="tag">Kubernetes • Troubleshooting</p>
+<h1>Kubernetes Tutorial: PVC Pending — What It Is, Why It Happens, and How to Fix It</h1>
+<p class="meta">By Sumedh Lokhande • 27 Dec 2026 • Basics → Find the Bottleneck → Solution</p>
+
+<p>Your PVC is Pending. Your Pod is also Pending. The application never starts.</p>
+<p>Most people delete the PVC and create it again. Nothing changes. That is because the problem is usually not the PVC itself. The problem is that Kubernetes cannot find or create storage that matches what the PVC asked for.</p>
+<p>I am Sumedh. In this guide we will go step by step: first what Kubernetes storage actually is, then why this issue happens, then how to find the exact cause, and finally how to fix and prevent it. The demo uses namespace <code>production</code>, PVC <code>web-data</code>, and Pod <code>web</code>. This is a demo, not company data.</p>
+<h2>1. First, what is Kubernetes?</h2>
+<p>Kubernetes is a system that runs and manages containers across many machines. You tell Kubernetes the desired state — for example, &quot;run 3 copies of my web application&quot; — and Kubernetes continuously works to make reality match that state. If a Pod dies, Kubernetes starts another one. If a node fails, Kubernetes moves Pods to a healthy node.</p>
+<p>A Pod is the smallest unit Kubernetes runs. Your application container lives inside a Pod. But Pods are temporary. When a Pod is deleted or rescheduled, its local filesystem is gone. That is fine for stateless applications. It is a problem for databases, uploaded files, and anything that must survive a Pod restart.</p>
+<p>That is why Kubernetes storage exists.</p>
+<h3>A short history of Kubernetes</h3>
+<p>Kubernetes came from Google. For years Google ran its own internal system called Borg to manage containers at massive scale. In 2014 Google open-sourced Kubernetes, built on Borg&#x27;s lessons, so everyone could run containers the same way. In 2015 it became the first project of the Cloud Native Computing Foundation (CNCF). Today it is the standard platform for running containerised applications in production, on cloud and on-premises. Storage objects like PV and PVC were added because real applications need data that survives Pod restarts — without them, Kubernetes could only run stateless workloads.</p>
+<h2>2. What are PV, PVC and StorageClass?</h2>
+<p>Three objects work together:</p>
+<p><strong>PersistentVolume (PV)</strong> is the actual piece of storage. It can be a cloud disk, a network volume, or local storage on a node. The PV is a cluster-level resource, like a node.</p>
+<p><strong>PersistentVolumeClaim (PVC)</strong> is a request for storage. Your application does not ask for a specific disk. It asks: &quot;I need 10Gi of storage, with ReadWriteOnce access, from the fast-ssd class.&quot; The PVC lives in a namespace, next to your Pod.</p>
+<p><strong>StorageClass</strong> describes a type of storage and who creates it. It names a provisioner — for example the AWS EBS CSI driver, the GCE Persistent Disk CSI driver, or a local provisioner — plus parameters like disk type. When a PVC names a StorageClass, Kubernetes asks that provisioner to create a PV automatically. This is called dynamic provisioning.</p>
+<p>The flow is simple: PVC asks, StorageClass provisioner creates a PV, Kubernetes binds PVC to PV, Pod mounts the PVC and starts. PVC Pending means this chain broke somewhere before binding.</p>
+<h2>3. What does PVC Pending actually mean?</h2>
+<p>Pending means the PVC is not bound to any PV yet. Kubernetes has accepted your request, but no matching volume exists and none could be created. Until the PVC is Bound, any Pod using it stays Pending too, because Kubernetes will not start a Pod whose storage is not ready.</p>
+<p>Pending is not an error by itself. It is a waiting state. The real reason is always written in the PVC Events. Reading Events first is the whole secret of this fix.</p>
+<h2>4. Why does PVC stay Pending? Root causes</h2>
+<p><strong>The StorageClass does not exist.</strong> This is the most common cause. The PVC asks for <code>storageClassName: fast-ssd</code>, but the cluster only has classes named <code>gp3</code> or <code>standard</code>. Kubernetes will not guess. It waits forever for a class that is not there. One wrong name, one typo, and storage never arrives.</p>
+<p><strong>No default StorageClass.</strong> If the PVC does not name a class and the cluster has no default StorageClass, Kubernetes does not know who should create the volume. The PVC waits.</p>
+<p><strong>Access mode mismatch.</strong> Access modes describe how a volume can be mounted: ReadWriteOnce (one node, read-write), ReadOnlyMany, and ReadWriteMany (many nodes, read-write). Most cloud block disks like AWS EBS support only ReadWriteOnce. If your PVC asks for ReadWriteMany from an EBS-backed class, no volume can satisfy it, so it stays Pending.</p>
+<p><strong>Capacity not available.</strong> If you ask for 500Gi but the provisioner quota, the cloud account limit, or the available pool is smaller, provisioning fails and the PVC waits.</p>
+<p><strong>The CSI provisioner is broken or missing.</strong> Dynamic provisioning needs the CSI driver and its external-provisioner running in the cluster. If the driver Pods are crashing, not installed, or lack cloud permissions (for example a missing IAM role on EKS), every new PVC stays Pending.</p>
+<p><strong>WaitForFirstConsumer binding mode.</strong> Some StorageClasses use <code>volumeBindingMode: WaitForFirstConsumer</code>. The PV is created only after a Pod using the PVC is scheduled, so the volume lands in the same availability zone as the Pod. In that case PVC Pending before the Pod exists is normal behaviour, not a fault.</p>
+<p><strong>Zone mismatch.</strong> A PV created in one availability zone cannot attach to a node in another zone. If an existing PV is in the wrong zone for the Pod, binding or scheduling stalls.</p>
+<h2>5. When does this happen in real life?</h2>
+<p>After a cluster migration, when StorageClass names change between the old and new cluster. When a Helm chart ships with a default <code>storageClassName</code> from the chart author&#x27;s cloud, not yours. When a new namespace or environment is created by copying YAML from production. When cloud quotas are exhausted during a scale-up. When the CSI driver is upgraded and its Pods fail to start.</p>
+<h2>6. Symptoms you will see</h2>
+<p><code>kubectl get pvc</code> shows STATUS Pending and no VOLUME. <code>kubectl get pods</code> shows the Pod Pending with an event about unbound PersistentVolumeClaims. The application never starts, and restarting the Pod changes nothing, because the Pod is not the problem.</p>
+<h2>7. How to find the exact cause, step by step</h2>
+<p><strong>Step 1: Look at the PVC.</strong></p>
+<p>    kubectl get pvc web-data -n production</p>
+<p>Meaning: show the claim, its status, volume, capacity, access modes and StorageClass. Pending with an empty VOLUME column confirms it is unbound.</p>
+<p><strong>Step 2: Read the Events. This is the most important step.</strong></p>
+<p>    kubectl describe pvc web-data -n production</p>
+<p>Meaning: show full details plus Events at the bottom. Kubernetes writes the reason in plain words, for example <code>storageclass.storage.k8s.io &quot;fast-ssd&quot; not found</code>, or a provisioning failure from the CSI driver. Do not guess before reading this.</p>
+<p><strong>Step 3: Check which StorageClasses actually exist.</strong></p>
+<p>    kubectl get storageclass</p>
+<p>Meaning: list every class in the cluster and mark the default one. Compare the names with what your PVC asked for. In our demo the PVC asked for <code>fast-ssd</code>, and this list is where you discover that class does not exist.</p>
+<p><strong>Step 4: Check access mode and capacity in the PVC.</strong></p>
+<p>    kubectl get pvc web-data -n production -o yaml</p>
+<p>Meaning: show the exact request — storageClassName, accessModes, and requested storage. Confirm the class can really provide that access mode and size.</p>
+<p><strong>Step 5: If the class exists, check the provisioner.</strong></p>
+<p>    kubectl get pods -n kube-system</p>
+<p>Meaning: look for the CSI controller and node Pods. CrashLoopBackOff or missing driver Pods mean provisioning cannot happen. On cloud clusters also check the driver&#x27;s cloud permissions.</p>
+<h2>8. Fix options, in safe order</h2>
+<p><strong>Fix 1: Correct the StorageClass name.</strong> If Events say the class was not found, change <code>storageClassName</code> in your YAML to a class that exists, then recreate the PVC. Note: storageClassName cannot be edited on an existing PVC, so the claim must be deleted and created again. If the PVC holds no data yet — true in a Pending case — this is safe.</p>
+<p><strong>Fix 2: Set a default StorageClass.</strong> If PVCs without a class should work, mark one class as default with the annotation <code>storageclass.kubernetes.io/is-default-class: &quot;true&quot;</code>. Do this deliberately; it affects the whole cluster.</p>
+<p><strong>Fix 3: Fix the access mode.</strong> If you asked for ReadWriteMany from block storage, change to ReadWriteOnce, or move to a file-storage class that truly supports ReadWriteMany, such as EFS or Azure Files.</p>
+<p><strong>Fix 4: Reduce the request or raise the quota.</strong> If capacity or cloud quota is the blocker, request a size the platform can give, or raise the quota with your cloud team.</p>
+<p><strong>Fix 5: Repair the CSI driver.</strong> Restart or fix the CSI controller Pods, confirm the driver is installed, and confirm its cloud identity has permission to create volumes.</p>
+<p>Never fix Pending by deleting random PVs. A PV may hold real data. Read Events, fix the named cause, then recreate only the unbound claim.</p>
+<h2>9. Verify the fix</h2>
+<p>    kubectl get pvc web-data -n production</p>
+<p>    kubectl get pods -n production</p>
+<p>The PVC must show Bound with a VOLUME name, and the Pod must move from Pending to Running. Then confirm the application can write to the mounted path. Bound plus Running plus a successful write is proof, not hope.</p>
+<h2>10. Prevention and best practice</h2>
+<p>Keep StorageClass names in environment values, never hard-coded from another cluster. Document which classes exist in each cluster and what each is for. Test storage in a new cluster with a small throwaway PVC before deploying real workloads. Alert on PVCs Pending longer than a few minutes. Know your access modes: block storage is ReadWriteOnce, shared file storage is ReadWriteMany.</p>
+<h2>Checklist</h2>
+<ul>
+<li>Read PVC Events before touching anything</li>
+<li>Confirm the StorageClass exists and is spelled correctly</li>
+<li>Confirm a default class exists if the PVC names none</li>
+<li>Match access mode to what the storage can really do</li>
+<li>Check capacity and cloud quota</li>
+<li>Check CSI driver Pods and cloud permissions</li>
+<li>Recreate only the unbound PVC after fixing the cause</li>
+<li>Verify Bound, Pod Running, and a real write</li>
+</ul>
+<h2>Interview questions</h2>
+<p><strong>1. What is the difference between PV and PVC?</strong></p>
+<p>A PV is the actual storage resource in the cluster. A PVC is a namespace-level request for storage with size, access mode and class. Kubernetes binds a PVC to a matching PV, or creates one through dynamic provisioning.</p>
+<p><strong>2. Why would a PVC stay Pending even though the cluster has free disk space?</strong></p>
+<p>Because binding is about matching the request, not raw space. A missing StorageClass, an unsupported access mode, no default class, or a broken CSI provisioner all leave the PVC unbound while disks sit empty.</p>
+<p><strong>3. What does WaitForFirstConsumer mean?</strong></p>
+<p>The StorageClass delays PV creation until a Pod using the PVC is scheduled. This ensures the volume is created in the same zone as the Pod. PVC Pending before any Pod exists is expected with this mode.</p>
+<h2>Tools used in this guide — official links</h2>
+<ul>
+<li>Kubernetes (kubectl download): <a href="https://kubernetes.io/docs/tasks/tools/">https://kubernetes.io/docs/tasks/tools/</a></li>
+<li>Kubernetes documentation: <a href="https://kubernetes.io/docs/home/">https://kubernetes.io/docs/home/</a></li>
+<li>Docker (build the app image): <a href="https://www.docker.com/products/docker-desktop/">https://www.docker.com/products/docker-desktop/</a></li>
+<li>Helm (install CSI drivers and apps): <a href="https://helm.sh/docs/intro/install/">https://helm.sh/docs/intro/install/</a></li>
+<li>AWS EBS CSI driver: <a href="https://github.com/kubernetes-sigs/aws-ebs-csi-driver">https://github.com/kubernetes-sigs/aws-ebs-csi-driver</a></li>
+<li>Lens / Headlamp (cluster dashboard, optional): <a href="https://headlamp.dev/">https://headlamp.dev/</a></li>
+</ul>
+<h2>Official documentation</h2>
+<ul>
+<li>Persistent Volumes: <a href="https://kubernetes.io/docs/concepts/storage/persistent-volumes/">https://kubernetes.io/docs/concepts/storage/persistent-volumes/</a></li>
+<li>Storage Classes: <a href="https://kubernetes.io/docs/concepts/storage/storage-classes/">https://kubernetes.io/docs/concepts/storage/storage-classes/</a></li>
+<li>Dynamic Volume Provisioning: <a href="https://kubernetes.io/docs/concepts/storage/dynamic-provisioning/">https://kubernetes.io/docs/concepts/storage/dynamic-provisioning/</a></li>
+</ul>
+<p>Which issue are you facing? Comment below — I will make the next video on that issue.</p>
+<p>— Sumedh, Production Down Hai</p>
+</article></main>
+<footer><div class="wrap">
+<p><strong>Production Down Hai by Sumedh</strong> — DevOps, Kubernetes and SRE lessons in simple Hinglish and clear English.</p>
+<div class="links">
+<a href="../../blog/index.html">Blog</a><a href="../../about/index.html">About</a><a href="../../contact/index.html">Contact</a>
+<a href="../../privacy-policy/index.html">Privacy Policy</a><a href="../../terms/index.html">Terms</a><a href="../../disclaimer/index.html">Disclaimer</a>
+<a href="https://youtube.com/@sumedhlokhande">YouTube</a><a href="https://github.com/rusu30">GitHub</a><a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a>
+</div><p>© <span data-year>2026</span> Sumedh Keshavrao Lokhande. Ghabrao mat. Pehle logs dekho.</p>
+</div></footer>
+<script src="../../assets/js/main.js?v=20261225b" defer></script>
+</body></html>

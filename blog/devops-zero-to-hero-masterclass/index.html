@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DevOps Full Course Hindi | Zero to Hero Masterclass</title>
-<meta name="description" content="DevOps full course Hindi masterclass: Linux, Git, Docker, Jenkins, Kubernetes, Argo CD, Terraform, Ansible, AWS, Prometheus aur Grafana, code se production tak.">
+<title>DevOps Full Course for Beginners: Linux, Git, Docker, Jenkins, Kubernetes, Argo CD, Terraform, Ansible, AWS, Prometheus and Grafana Explained</title>
+<meta name="description" content="A complete DevOps masterclass in one guide. Learn what each tool is, its history, why companies use it, where to download it, how its dashboard works, and the practical steps from code to production.">
 <link rel="canonical" href="https://sumedhlokhande.in/blog/devops-zero-to-hero-masterclass/">
 <meta property="og:type" content="article">
-<meta property="og:title" content="DevOps Full Course Hindi | Zero to Hero Masterclass">
-<meta property="og:description" content="10 DevOps tools ek masterclass me, basics se production down fix tak.">
+<meta property="og:title" content="DevOps Full Course: Zero to Hero Masterclass — Code to Production, Step by Step">
+<meta property="og:description" content="A complete DevOps masterclass in one guide. Learn what each tool is, its history, why companies use it, where to download it, how its dashboard works, and the practical steps from code to production.">
 <meta property="og:url" content="https://sumedhlokhande.in/blog/devops-zero-to-hero-masterclass/">
 <meta property="og:site_name" content="Sumedh Lokhande">
 <meta name="twitter:card" content="summary">
@@ -33,39 +33,305 @@
 <a class="btn primary" href="https://sumedhlokhande.in/">View My Portfolio</a>
 </nav></div></header><main id="main"><article class="article">
 <p class="tag">DevOps • Full Course</p>
-<h1>DevOps Full Course Hindi: Zero to Hero Masterclass</h1>
+<h1>DevOps Full Course: Zero to Hero Masterclass — Code to Production, Step by Step</h1>
 <p class="meta">By Sumedh Lokhande • 27 Dec 2026 • Basics → Find the Bottleneck → Solution</p>
-<p>Production down hai, aur samajh nahi aa raha kahan se shuru karun? Ye masterclass ek hi app ko code se production tak le jaati hai, tool by tool, step by step.</p>
-<p><a href="https://www.youtube.com/watch?v=w7CQyROa9VQ">Pura masterclass YouTube par dekho</a></p>
-<h2>10 tools, ek journey</h2>
-<p>Linux, Git, Docker, Jenkins, Kubernetes, Argo CD, Terraform, Ansible, AWS, Prometheus aur Grafana. Har tool ke liye: kya hai, kyun use hota hai, official download link, dashboard step by step, command matlab ke saath, aur output verify.</p>
-<h2>Chapters</h2>
-<pre><code>00:00 Hook — Production Down
-00:29 Roadmap
-01:03 Linux
-07:44 Git + GitHub
-13:33 Docker
-19:43 Jenkins / CI
-25:49 Kubernetes
-32:02 Argo CD
-38:11 Terraform
-44:00 Ansible
-50:47 AWS
-57:18 Prometheus + Grafana
-01:04:09 Deep Practical shuru
-01:53:03 Production Down — Full Fix
-01:54:01 Checklist
-01:54:35 Interview Q&amp;A</code></pre>
-<h2>Basics → Find the Bottleneck → Solution</h2>
-<p>Pehle basics samjho, phir bottleneck dhoondho — system kahan atka hai — phir solution lagao aur verify karo. Aakhir me pura Production Down fix, checklist aur interview Q&amp;A bhi hai.</p>
-<pre><code>kubectl get pods
-kubectl describe pod POD_NAME
-kubectl logs POD_NAME
-docker ps
-git status</code></pre>
-<p>Har command video me type karke dikhaya hai, matlab ke saath. Galti ho to pehle output padho, phir fix karo.</p>
-<p><a href="https://www.youtube.com/watch?v=w7CQyROa9VQ">DevOps Zero to Hero Masterclass — YouTube par dekho</a></p>
+<p><a href="https://www.youtube.com/watch?v=w7CQyROa9VQ">Watch the full masterclass on YouTube</a></p>
+<p>This is the written companion to my DevOps Zero to Hero Masterclass video (1 hour 58 minutes). The video shows everything on screen. This blog explains everything in words, so you can read, copy commands, and come back later.</p>
+<p>I am Sumedh, an SRE / Cloud / Platform engineer. In this masterclass we take one application and move it through the full production journey: code on Linux, version control with Git, packaging with Docker, continuous integration with Jenkins, running on Kubernetes, GitOps delivery with Argo CD, infrastructure with Terraform, configuration with Ansible, cloud hosting on AWS, and monitoring with Prometheus and Grafana. Then production goes down, and we fix it like a real incident.</p>
+<h2>First, what is DevOps? A short history</h2>
+<p>DevOps is a way of working where development and operations teams share responsibility for software, from writing code to running it in production. The word became popular around 2009, when Patrick Debois started the first DevOpsDays conference in Belgium after seeing how slow and painful releases were when developers and operations worked in separate silos.</p>
+<p>Before DevOps, a release could take weeks: developers wrote code, threw it over the wall, operations deployed it manually, and when something broke, both sides blamed each other. DevOps fixed this with automation and shared ownership: small changes, automated tests, automated deployment, monitoring, and fast feedback.</p>
+<p>Today almost every company running software at scale uses DevOps practices. The tools below are the standard toolkit. You do not need to master all of them in one day. You need to understand what each one does, why it exists, and how they connect.</p>
+<h2>The roadmap</h2>
+<ol>
+<li>Linux — the operating system everything runs on</li>
+<li>Git and GitHub — version control for code</li>
+<li>Docker — packaging the application</li>
+<li>Jenkins — continuous integration (CI)</li>
+<li>Kubernetes — running containers in production</li>
+<li>Argo CD — GitOps continuous delivery (CD)</li>
+<li>Terraform — infrastructure as code</li>
+<li>Ansible — configuration management</li>
+<li>AWS — cloud platform</li>
+<li>Prometheus and Grafana — monitoring and dashboards</li>
+</ol>
+<p>Then: production down incident, security and SRE basics, final checklist, interview questions.</p>
+<h2>1. Linux</h2>
+<h3>History and information</h3>
+<p>Linux was created in 1991 by Linus Torvalds, a Finnish student who wanted a free Unix-like operating system. He released the kernel as open source, and thousands of developers worldwide built on it. Today Linux runs most of the internet: cloud servers, containers, Android phones, and supercomputers.</p>
+<h3>What it is and why we use it</h3>
+<p>Linux is the operating system of production. Almost every server you will touch as a DevOps engineer runs Linux. If you cannot move around Linux confidently, every other tool becomes harder.</p>
+<h3>Download (official)</h3>
+<ul>
+<li>Ubuntu Desktop: <a href="https://ubuntu.com/download/desktop">https://ubuntu.com/download/desktop</a></li>
+<li>Ubuntu Server: <a href="https://ubuntu.com/download/server">https://ubuntu.com/download/server</a></li>
+</ul>
+<h3>Practical steps from the video</h3>
+<ul>
+<li><code>pwd</code> — print working directory, where am I</li>
+<li><code>ls -la</code> — list files with details, including hidden files</li>
+<li><code>cd /var/log</code> — change directory</li>
+<li><code>cat</code>, <code>less</code>, <code>tail -f</code> — read log files, <code>tail -f</code> follows live logs</li>
+<li><code>ps aux</code> — see running processes</li>
+<li><code>systemctl status nginx</code> — check a service</li>
+<li><code>journalctl -u nginx</code> — service logs</li>
+<li><code>chmod 400 key.pem</code> — lock down a private key file</li>
+<li><code>ssh -i key.pem user@server</code> — connect to a remote server</li>
+</ul>
+<h3>Dashboard</h3>
+<p>Linux has no single dashboard; the terminal is the dashboard. That is why command confidence matters more than any GUI here.</p>
+<h2>2. Git and GitHub</h2>
+<h3>History and information</h3>
+<p>Git was created in 2005 by Linus Torvalds — the same person who created Linux — because the Linux kernel team needed a fast, distributed version control system. GitHub launched in 2008 and became the home where most of the world&#x27;s code lives.</p>
+<h3>What it is and why we use it</h3>
+<p>Git tracks every change in your code: who changed what, when, and why. GitHub hosts that code online so teams can collaborate, review changes through pull requests, and trigger automation. In DevOps, Git is the single source of truth — code, pipeline, infrastructure, and Kubernetes manifests all live in Git.</p>
+<h3>Download (official)</h3>
+<ul>
+<li>Git: <a href="https://git-scm.com/downloads">https://git-scm.com/downloads</a></li>
+<li>GitHub: <a href="https://github.com/">https://github.com/</a></li>
+</ul>
+<h3>Practical steps from the video</h3>
+<ul>
+<li><code>git init</code> — start a repository</li>
+<li><code>git add .</code> — stage changes</li>
+<li><code>git commit -m &quot;message&quot;</code> — save a snapshot</li>
+<li><code>git push origin main</code> — send code to GitHub</li>
+<li><code>git pull</code> — get latest code</li>
+<li><code>git branch</code> / <code>git checkout -b feature</code> — work on a branch safely</li>
+<li><code>git log --oneline</code> — see history</li>
+</ul>
+<h3>Dashboard</h3>
+<p>GitHub&#x27;s web dashboard shows repositories, pull requests, actions, and issues. Every deployment in this masterclass starts with a push to GitHub.</p>
+<h2>3. Docker</h2>
+<h3>History and information</h3>
+<p>Docker was released in 2013 by Solomon Hykes and his team. Before Docker, &quot;it works on my machine&quot; was a daily fight: the app ran on a developer laptop but broke on the server because libraries and versions differed. Docker solved this by packaging the application with everything it needs into one image.</p>
+<h3>What it is and why we use it</h3>
+<p>Docker builds container images. An image is a frozen package: your code, runtime, libraries, and settings. That same image runs the same way on a laptop, in CI, and in production. Containers start in seconds and use far less resources than virtual machines.</p>
+<h3>Download (official)</h3>
+<ul>
+<li>Docker Desktop: <a href="https://www.docker.com/products/docker-desktop/">https://www.docker.com/products/docker-desktop/</a></li>
+<li>Docker Engine docs: <a href="https://docs.docker.com/engine/install/">https://docs.docker.com/engine/install/</a></li>
+</ul>
+<h3>Practical steps from the video</h3>
+<ul>
+<li>Write a <code>Dockerfile</code>: base image, copy code, install dependencies, expose port, start command</li>
+<li><code>docker build -t myapp:1.0 .</code> — build the image</li>
+<li><code>docker run -p 8080:8080 myapp:1.0</code> — run a container</li>
+<li><code>docker ps</code> — running containers</li>
+<li><code>docker logs &lt;container&gt;</code> — read logs</li>
+<li><code>docker push</code> — push image to a registry like Docker Hub or AWS ECR</li>
+</ul>
+<h3>Dashboard</h3>
+<p>Docker Desktop shows images, containers, volumes, and logs in a GUI. In production, Kubernetes runs these same images.</p>
+<h2>4. Jenkins — Continuous Integration</h2>
+<h3>History and information</h3>
+<p>Jenkins began in 2004 as Hudson, created by Kohsuke Kawaguchi at Sun Microsystems. After Oracle acquired Sun, the community forked it as Jenkins in 2011. It became the most widely used open-source automation server in the world.</p>
+<h3>What it is and why we use it</h3>
+<p>Jenkins is the CI server. Every time code is pushed, Jenkins automatically builds it, runs tests, builds the Docker image, scans it, and pushes it to the registry. No human should build production artifacts by hand — humans forget steps, pipelines do not.</p>
+<h3>Download (official)</h3>
+<ul>
+<li>Jenkins: <a href="https://www.jenkins.io/download/">https://www.jenkins.io/download/</a></li>
+<li>Jenkins documentation: <a href="https://www.jenkins.io/doc/">https://www.jenkins.io/doc/</a></li>
+</ul>
+<h3>Practical steps from the video</h3>
+<ul>
+<li>Install Jenkins, unlock with the initial admin password</li>
+<li>Install suggested plugins: Git, Docker, Pipeline</li>
+<li>Create a Pipeline job connected to the GitHub repository</li>
+<li>Write a <code>Jenkinsfile</code>: checkout, build, test, docker build, push</li>
+<li>Add credentials safely in Jenkins Credentials, never in code</li>
+<li>Trigger on every push with a GitHub webhook</li>
+</ul>
+<h3>Dashboard</h3>
+<p>The Jenkins dashboard shows jobs, build history, console output, and stage view. A red build means stop and read the console log — the first error line is usually the real cause.</p>
+<h2>5. Kubernetes</h2>
+<h3>History and information</h3>
+<p>Kubernetes came from Google. For years Google ran an internal system called Borg to manage containers at massive scale. In 2014 Google open-sourced Kubernetes based on Borg&#x27;s lessons. In 2015 it became the first project of the Cloud Native Computing Foundation (CNCF). Today it is the standard platform for running containers in production.</p>
+<h3>What it is and why we use it</h3>
+<p>Kubernetes runs and heals your containers. You declare desired state — &quot;run 3 copies of my app&quot; — and Kubernetes continuously makes reality match. Pod dies, it restarts. Node fails, Pods move. Traffic grows, it can scale. This self-healing is why companies trust it with production.</p>
+<h3>Download (official)</h3>
+<ul>
+<li>kubectl: <a href="https://kubernetes.io/docs/tasks/tools/">https://kubernetes.io/docs/tasks/tools/</a></li>
+<li>Kubernetes documentation: <a href="https://kubernetes.io/docs/home/">https://kubernetes.io/docs/home/</a></li>
+<li>minikube (local cluster): <a href="https://minikube.sigs.k8s.io/docs/start/">https://minikube.sigs.k8s.io/docs/start/</a></li>
+<li>kind (local cluster in Docker): <a href="https://kind.sigs.k8s.io/">https://kind.sigs.k8s.io/</a></li>
+</ul>
+<h3>Practical steps from the video</h3>
+<ul>
+<li><code>kubectl get pods</code> — see Pods</li>
+<li><code>kubectl get svc</code> — see Services</li>
+<li><code>kubectl describe pod &lt;name&gt;</code> — Events section tells you why a Pod is stuck</li>
+<li><code>kubectl logs &lt;pod&gt;</code> — application logs</li>
+<li><code>kubectl apply -f deployment.yaml</code> — deploy</li>
+<li><code>kubectl rollout status deployment/myapp</code> — watch deployment</li>
+<li><code>kubectl rollout undo deployment/myapp</code> — rollback a bad release</li>
+</ul>
+<h3>Dashboard</h3>
+<p>Kubernetes has no built-in full dashboard by default. Tools like Headlamp (<a href="https://headlamp.dev/">https://headlamp.dev/</a>) or Lens show cluster state visually, but <code>kubectl</code> is the source of truth during incidents.</p>
+<h2>6. Argo CD — GitOps Delivery</h2>
+<h3>History and information</h3>
+<p>Argo CD was created by the Argo project team (originally Applatix, later Intuit) and joined the CNCF in 2020, graduating in 2022. It popularised GitOps for Kubernetes: Git holds the desired state, and a controller continuously syncs the cluster to match Git.</p>
+<h3>What it is and why we use it</h3>
+<p>Argo CD watches your Git repository. When manifests change, it applies them to Kubernetes automatically and shows drift when someone changes the cluster by hand. Rollback becomes a Git revert. Every production change has an author, a review, and a history.</p>
+<h3>Download (official)</h3>
+<ul>
+<li>Argo CD getting started: <a href="https://argo-cd.readthedocs.io/en/latest/getting_started/">https://argo-cd.readthedocs.io/en/latest/getting_started/</a></li>
+<li>Argo CD documentation: <a href="https://argo-cd.readthedocs.io/">https://argo-cd.readthedocs.io/</a></li>
+</ul>
+<h3>Practical steps from the video</h3>
+<ul>
+<li>Install Argo CD into the cluster</li>
+<li>Connect the Git repository with Kubernetes manifests</li>
+<li>Create an Application pointing to the repo path and namespace</li>
+<li>Enable auto-sync and self-heal</li>
+<li>Change image tag in Git, watch Argo CD deploy it</li>
+</ul>
+<h3>Dashboard</h3>
+<p>The Argo CD dashboard shows every application, its sync status (Synced / OutOfSync), health, and a visual tree of resources. During an incident, this is the fastest way to answer &quot;what changed?&quot;</p>
+<h2>7. Terraform — Infrastructure as Code</h2>
+<h3>History and information</h3>
+<p>Terraform was released by HashiCorp in 2014. Before Terraform, cloud infrastructure was created by clicking in consoles — slow, unrepeatable, and impossible to review. Terraform let engineers describe infrastructure in code files and create it with one command.</p>
+<h3>What it is and why we use it</h3>
+<p>Terraform provisions infrastructure: VPCs, servers, Kubernetes clusters, databases, load balancers. The code is reviewed in Git like application code, and <code>terraform plan</code> shows exactly what will change before anything is created.</p>
+<h3>Download (official)</h3>
+<ul>
+<li>Terraform: <a href="https://developer.hashicorp.com/terraform/install">https://developer.hashicorp.com/terraform/install</a></li>
+<li>Terraform documentation: <a href="https://developer.hashicorp.com/terraform/docs">https://developer.hashicorp.com/terraform/docs</a></li>
+<li>Provider registry: <a href="https://registry.terraform.io/">https://registry.terraform.io/</a></li>
+</ul>
+<h3>Practical steps from the video</h3>
+<ul>
+<li><code>terraform init</code> — download providers</li>
+<li><code>terraform plan</code> — preview changes, always read this</li>
+<li><code>terraform apply</code> — create infrastructure</li>
+<li><code>terraform destroy</code> — remove everything (careful in production)</li>
+<li>Keep state remote (S3 + DynamoDB lock on AWS) so the team shares one truth</li>
+</ul>
+<h3>Dashboard</h3>
+<p>Terraform is CLI-first. The plan output is the dashboard: green for create, yellow for change, red for destroy. Never apply a plan you have not read.</p>
+<h2>8. Ansible — Configuration Management</h2>
+<h3>History and information</h3>
+<p>Ansible was created by Michael DeHaan in 2012 and acquired by Red Hat in 2015. It won adoption because it is agentless: it connects over SSH and needs no software installed on target servers, unlike older tools.</p>
+<h3>What it is and why we use it</h3>
+<p>Ansible configures servers: install packages, copy config files, create users, restart services — across one server or one thousand, from one playbook written in simple YAML. Terraform builds the house; Ansible furnishes it.</p>
+<h3>Download (official)</h3>
+<ul>
+<li>Ansible documentation: <a href="https://docs.ansible.com/">https://docs.ansible.com/</a></li>
+<li>Ansible installation: <a href="https://docs.ansible.com/ansible/latest/installation_guide/">https://docs.ansible.com/ansible/latest/installation_guide/</a></li>
+</ul>
+<h3>Practical steps from the video</h3>
+<ul>
+<li>Inventory file listing servers</li>
+<li><code>ansible all -m ping</code> — test connectivity</li>
+<li>Playbook: tasks for package install, config template, service restart</li>
+<li><code>ansible-playbook site.yml</code> — run it</li>
+<li>Idempotency: running twice gives the same result, no damage</li>
+</ul>
+<h3>Dashboard</h3>
+<p>Ansible is CLI-first; AWX (<a href="https://github.com/ansible/awx">https://github.com/ansible/awx</a>) provides a web UI for teams that need scheduling and access control.</p>
+<h2>9. AWS — Cloud Platform</h2>
+<h3>History and information</h3>
+<p>Amazon Web Services launched in 2006 with S3 storage and EC2 compute. It changed the industry: instead of buying servers, companies rent computing by the hour. AWS remains the largest cloud provider, and most DevOps job descriptions mention it.</p>
+<h3>What it is and why we use it</h3>
+<p>In this masterclass AWS hosts production: EC2 virtual servers, EKS managed Kubernetes, ECR container registry, S3 storage, IAM access control, and VPC networking. You pay for what you use, and everything can be created by Terraform.</p>
+<h3>Official links</h3>
+<ul>
+<li>AWS Console: <a href="https://aws.amazon.com/">https://aws.amazon.com/</a></li>
+<li>AWS documentation: <a href="https://docs.aws.amazon.com/">https://docs.aws.amazon.com/</a></li>
+<li>AWS CLI install: <a href="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html">https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html</a></li>
+<li>EC2 documentation: <a href="https://docs.aws.amazon.com/ec2/">https://docs.aws.amazon.com/ec2/</a></li>
+<li>EKS documentation: <a href="https://docs.aws.amazon.com/eks/">https://docs.aws.amazon.com/eks/</a></li>
+</ul>
+<h3>Practical steps from the video</h3>
+<ul>
+<li>Create an IAM user with least privilege, never use root daily</li>
+<li>Launch EC2: AMI, instance type, key pair, security group port 22 from My IP</li>
+<li><code>ssh -i key.pem ec2-user@PUBLIC-IP</code> — connect</li>
+<li>Push Docker image to ECR</li>
+<li>Create EKS cluster and deploy the app</li>
+</ul>
+<h3>Dashboard</h3>
+<p>The AWS Console is the dashboard for every service. The billing dashboard matters too: set a budget alert on day one so a forgotten resource never surprises you.</p>
+<h2>10. Prometheus and Grafana — Monitoring</h2>
+<h3>History and information</h3>
+<p>Prometheus was created at SoundCloud in 2012, inspired by Google&#x27;s Borgmon, and became the second CNCF graduated project after Kubernetes. Grafana was released in 2014 by Torkel Ödegaard to visualise time-series data beautifully. Together they are the standard open-source monitoring stack.</p>
+<h3>What it is and why we use it</h3>
+<p>Prometheus collects metrics — CPU, memory, request rate, error rate — and fires alerts. Grafana turns those metrics into dashboards humans can read in seconds. Without monitoring, you learn about production problems from angry users. With it, you learn from an alert, often before users notice.</p>
+<h3>Download (official)</h3>
+<ul>
+<li>Prometheus: <a href="https://prometheus.io/download/">https://prometheus.io/download/</a></li>
+<li>Prometheus documentation: <a href="https://prometheus.io/docs/">https://prometheus.io/docs/</a></li>
+<li>Grafana: <a href="https://grafana.com/grafana/download">https://grafana.com/grafana/download</a></li>
+<li>Grafana documentation: <a href="https://grafana.com/docs/">https://grafana.com/docs/</a></li>
+</ul>
+<h3>Practical steps from the video</h3>
+<ul>
+<li>Install Prometheus, check targets page — every target should be UP</li>
+<li>Query: <code>rate(http_requests_total[5m])</code> — requests per second</li>
+<li>Install Grafana, add Prometheus as data source</li>
+<li>Import a Kubernetes dashboard, watch CPU and memory live</li>
+<li>Create an alert: error rate above threshold for 5 minutes</li>
+</ul>
+<h3>Dashboard</h3>
+<p>Grafana is the dashboard. During the incident section of the video, Grafana shows exactly when errors started, and Prometheus queries prove which service caused them.</p>
+<h2>Production down: the incident fix</h2>
+<p>In the video we break production on purpose and fix it step by step, the same way real incidents work:</p>
+<ol>
+<li>Alert fires — error rate rising in Grafana</li>
+<li>Check what changed — Argo CD history shows a new image tag</li>
+<li><code>kubectl get pods</code> — new Pods are CrashLoopBackOff</li>
+<li><code>kubectl logs</code> — application cannot connect to the database</li>
+<li>Root cause: wrong environment variable in the new release</li>
+<li>Fix in Git, Argo CD syncs, Pods become Ready</li>
+<li>Verify in Grafana: error rate back to zero</li>
+</ol>
+<p>The lesson: monitoring finds it, Git history explains it, rollback or fix-forward resolves it, dashboards verify it.</p>
+<h2>Security and SRE basics</h2>
+<ul>
+<li>Least privilege everywhere: IAM, Kubernetes RBAC, Jenkins credentials</li>
+<li>Secrets never in Git; use Kubernetes Secrets, AWS Secrets Manager, or sealed secrets</li>
+<li>Backups tested, not just configured</li>
+<li>SLOs and error budgets decide how fast you can ship</li>
+<li>Every incident gets a blameless postmortem: timeline, cause, fix, prevention</li>
+</ul>
+<h2>Final checklist</h2>
+<ul>
+<li>Linux commands confident: files, logs, processes, services, SSH</li>
+<li>Git: clone, branch, commit, push, pull request</li>
+<li>Docker: Dockerfile, build, run, push</li>
+<li>Jenkins: pipeline builds and pushes image on every commit</li>
+<li>Kubernetes: deploy, describe, logs, rollback</li>
+<li>Argo CD: Git change deploys automatically, drift visible</li>
+<li>Terraform: plan before apply, remote state</li>
+<li>Ansible: idempotent playbook over SSH</li>
+<li>AWS: IAM least privilege, EC2, ECR, EKS, budget alert</li>
+<li>Prometheus + Grafana: metrics, dashboard, alert before users complain</li>
+</ul>
+<h2>Interview questions</h2>
+<p><strong>1. What is the difference between CI and CD?</strong></p>
+<p>CI (Jenkins here) builds and tests every change and produces an artifact like a Docker image. CD (Argo CD here) delivers that artifact to production safely and repeatably.</p>
+<p><strong>2. Terraform vs Ansible — when do you use which?</strong></p>
+<p>Terraform provisions infrastructure (servers, networks, clusters). Ansible configures what runs on those servers (packages, files, services). They complement each other.</p>
+<p><strong>3. Production is down. What are your first three steps?</strong></p>
+<p>Check monitoring to confirm scope and start time, check what changed recently (deploys, config), then read logs and events of the failing service before changing anything.</p>
+<h2>All official tool links</h2>
+<ul>
+<li>Linux / Ubuntu: <a href="https://ubuntu.com/download/desktop">https://ubuntu.com/download/desktop</a></li>
+<li>Git: <a href="https://git-scm.com/downloads">https://git-scm.com/downloads</a></li>
+<li>GitHub: <a href="https://github.com/">https://github.com/</a></li>
+<li>Docker: <a href="https://www.docker.com/products/docker-desktop/">https://www.docker.com/products/docker-desktop/</a></li>
+<li>Jenkins: <a href="https://www.jenkins.io/download/">https://www.jenkins.io/download/</a></li>
+<li>Kubernetes kubectl: <a href="https://kubernetes.io/docs/tasks/tools/">https://kubernetes.io/docs/tasks/tools/</a></li>
+<li>Kubernetes docs: <a href="https://kubernetes.io/docs/home/">https://kubernetes.io/docs/home/</a></li>
+<li>Argo CD: <a href="https://argo-cd.readthedocs.io/en/latest/getting_started/">https://argo-cd.readthedocs.io/en/latest/getting_started/</a></li>
+<li>Terraform: <a href="https://developer.hashicorp.com/terraform/install">https://developer.hashicorp.com/terraform/install</a></li>
+<li>Ansible: <a href="https://docs.ansible.com/">https://docs.ansible.com/</a></li>
+<li>AWS: <a href="https://aws.amazon.com/">https://aws.amazon.com/</a></li>
+<li>Prometheus: <a href="https://prometheus.io/download/">https://prometheus.io/download/</a></li>
+<li>Grafana: <a href="https://grafana.com/grafana/download">https://grafana.com/grafana/download</a></li>
+</ul>
 <p>Which issue are you facing? Comment below — I will make the next video on that issue.</p>
+<p>— Sumedh, Production Down Hai</p>
 </article></main>
 <footer><div class="wrap">
 <p><strong>Production Down Hai by Sumedh</strong> — DevOps, Kubernetes and SRE lessons in simple Hinglish and clear English.</p>
