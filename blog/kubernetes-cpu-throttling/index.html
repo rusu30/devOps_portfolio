@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubernetes CPU Throttling Fix: CPU Limits, Requests and nr_throttled Checks Step by Step</title>
+<meta name="description" content="Kubernetes Pod Running and CPU graph low, but the app is slow? Check CPU throttling: read the CPU limit, nr_throttled in cpu.stat and the throttling percent in Prometheus, then fix the limit safely.">
+<link rel="canonical" href="https://sumedhlokhande.in/blog/kubernetes-cpu-throttling/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Kubernetes Tutorial: CPU Throttling — Requests, Limits and the Real Bottleneck">
+<meta property="og:description" content="Kubernetes Pod Running and CPU graph low, but the app is slow? Check CPU throttling: read the CPU limit, nr_throttled in cpu.stat and the throttling percent in Prometheus, then fix the limit safely.">
+<meta property="og:url" content="https://sumedhlokhande.in/blog/kubernetes-cpu-throttling/">
+<meta property="og:site_name" content="Sumedh Lokhande">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<meta name="google-site-verification" content="zv1_FUy6rTaJsyBn-XqstAYFnoBIyPIShOaRWiTeeMc">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PQ7GT63FR8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PQ7GT63FR8');</script>
+<meta property="og:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"><meta name="twitter:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap nav">
+<a class="brand" href="../../index.html">Sumedh <span>Lokhande</span></a>
+<button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+<nav class="menu" id="menu" aria-label="Main navigation">
+<a href="../../index.html">Home</a>
+<a href="../../blog/index.html" aria-current="page">Blog</a>
+<a href="../../insights/index.html">Insights</a>
+<a href="../../open-source/index.html">Contribution to Open Source</a>
+<a href="../../about/index.html">About</a>
+<a href="../../contact/index.html">Contact</a>
+<a class="btn primary" href="https://sumedhlokhande.in/">View My Portfolio</a>
+</nav></div></header><main id="main"><article class="article">
+<p class="tag">Kubernetes • Troubleshooting</p>
+<h1>Kubernetes Tutorial: CPU Throttling — Requests, Limits and the Real Bottleneck</h1>
+<p class="meta">By Sumedh Lokhande • 28 Dec 2026 • Basics → Find the Bottleneck → Solution</p>
+<p>The Pod is Running. The CPU graph looks low. The app is still slow, and latency is high.</p>
+<p>This is the case where people restart the Pod again and again and nothing changes. The real cause is often a CPU limit that is too small: the container wants to burst, and Linux quietly holds it back. That holding back is called CPU throttling.</p>
+<p>I am Sumedh. Today we fix CPU throttling from zero — Basics, then Find the Bottleneck, then Solution. This is a labelled demo: namespace <code>production</code>, deployment <code>web</code>, Pod <code>web</code>. It is a demo, not any company&#x27;s data.</p>
+<h2>A short history: where Kubernetes came from</h2>
+<p>Kubernetes was created at Google and announced in 2014. It grew out of Google&#x27;s internal container systems, including Borg, which Google had used for years to run its own services at large scale. Google open-sourced Kubernetes, and it later became a project of the Cloud Native Computing Foundation (CNCF), where it is still developed in the open.</p>
+<p>That history matters for today&#x27;s topic. Kubernetes was built to pack many containers safely onto shared machines. CPU requests and limits are part of that sharing system: they decide how much CPU a container is guaranteed, and how much it may never exceed. When those numbers are wrong, the app does not crash — it just runs slow, which is much harder to notice.</p>
+<p>Official project site: <a href="https://kubernetes.io/">https://kubernetes.io/</a></p>
+<h2>Basics: requests, limits and throttling</h2>
+<ul>
+<li>A CPU <strong>request</strong> is the scheduling guarantee. The scheduler places the Pod on a node using the request. In this demo the request is <code>250m</code> — 250 millicores, a quarter of one CPU core.</li>
+<li>A CPU <strong>limit</strong> is a hard cap. In this demo the limit is <code>500m</code>. The container can never use more than that, even if the node is completely free.</li>
+<li>When the app bursts and wants more CPU than the limit allows, the Linux CFS scheduler throttles it: the container is made to wait for the rest of the scheduling period. The Pod stays Running, restarts stay at zero, but every request takes longer. Latency goes up while the CPU graph looks &quot;low&quot;, because the graph shows usage near the cap, not the demand that was refused.</li>
+</ul>
+<p>One line to remember: a CPU limit <strong>throttles</strong> (slows down), a memory limit <strong>kills</strong> (OOMKilled). That is why this failure is silent.</p>
+<h2>Find the Bottleneck</h2>
+<h3>Step 1: Look at real CPU usage</h3>
+<pre><code>
+kubectl top pod -n production
+</code></pre>
+<p>Meaning: show CPU and memory usage of Pods in the <code>production</code> namespace. Demo output:</p>
+<pre><code>
+NAME   CPU(cores)   MEMORY(bytes)
+web    480m         210Mi
+</code></pre>
+<p>480m used against a 500m limit means almost no headroom. The graph looking &quot;low&quot; was the trap.</p>
+<h3>Step 2: Read the requests and limits</h3>
+<pre><code>
+kubectl describe pod web -n production
+</code></pre>
+<p>Look for the resources section:</p>
+<pre><code>
+Limits:
+  cpu: 500m
+Requests:
+  cpu: 250m
+</code></pre>
+<p>The limit is only 500m. If the app bursts above that, it waits.</p>
+<h3>Step 3: Take proof from inside the container</h3>
+<pre><code>
+kubectl exec web -n production -- cat /sys/fs/cgroup/cpu.stat
+</code></pre>
+<p>Meaning: run a command inside the <code>web</code> container and read the cgroup CPU statistics. Look for:</p>
+<pre><code>
+nr_throttled 1842
+throttled_usec 92100000
+</code></pre>
+<p><code>nr_throttled</code> is the number of times the container was throttled, and <code>throttled_usec</code> is the total waiting time. If these keep rising while the app is slow, throttling is proven. Note: on cgroup v2 systems the file layout can differ slightly, so check what your node actually exposes.</p>
+<h3>Step 4: Measure the throttling percent in Prometheus</h3>
+<p>Throttling percent is:</p>
+<pre><code>
+throttled periods / total periods x 100
+</code></pre>
+<p>With cAdvisor metrics in Prometheus:</p>
+<pre><code>
+rate(container_cpu_cfs_throttled_periods_total[5m])
+/
+rate(container_cpu_cfs_periods_total[5m])
+</code></pre>
+<p>In this demo about 60% of periods are throttled. That is the number that explains the latency.</p>
+<h3>Step 5: Check the surroundings before changing anything</h3>
+<ul>
+<li>Does the node actually have free CPU? Check with <code>kubectl top node</code>.</li>
+<li>Will neighbour Pods starve if this limit goes up? Requests are what protect neighbours, so requests must stay honest.</li>
+<li>Is this the moment for HPA (more replicas) or VPA (right-sizing requests)? Fix the wrong limit first, then decide.</li>
+</ul>
+<p>In this demo the node has free CPU and neighbours are safe. Only the limit is wrong.</p>
+<h2>Solution</h2>
+<p>Fix it in Git, not with a hand patch you will forget. In <code>k8s/deployment.yaml</code>, raise the CPU limit from <code>500m</code> to <code>1000m</code>, and keep the request at <code>250m</code>:</p>
+<pre><code>
+resources:
+  requests:
+    cpu: &quot;250m&quot;
+    memory: &quot;256Mi&quot;
+  limits:
+    cpu: &quot;1000m&quot;
+    memory: &quot;512Mi&quot;
+</code></pre>
+<p>Apply and watch the rollout:</p>
+<pre><code>
+kubectl apply -f k8s/deployment.yaml
+kubectl rollout status deployment/web -n production
+</code></pre>
+<p><strong>Warning:</strong> removing CPU limits blindly is also wrong. One app can eat the whole node and starve its neighbours. Measure real usage first, then raise or remove the limit, and always keep honest requests plus monitoring. In many clusters, keeping requests and dropping CPU limits is a valid pattern — but only with throttling and latency monitoring in place.</p>
+<p>Now verify:</p>
+<pre><code>
+kubectl top pod -n production
+kubectl get pod -n production
+</code></pre>
+<p>In the demo, CPU now bursts to about 760m, throttling falls from 60% to about 2%, the Pod is Running and Ready 1/1, and latency is back to normal.</p>
+<p>Do the real test — measure response time:</p>
+<pre><code>
+kubectl exec web -n production -- curl -w &quot;%{time_total}\n&quot; -o /dev/null -s http://localhost:8080/
+</code></pre>
+<p>The answer comes back fast (about 0.08 seconds in the demo, against about 2 seconds before), and <code>nr_throttled</code> in <code>cpu.stat</code> has stopped rising. That is the real proof.</p>
+<p>So this does not fail silently again, alert on throttling percent and set requests from measured usage, not from a guess. A too-small CPU limit is the most hidden bottleneck in Kubernetes.</p>
+<h2>Checklist</h2>
+<ul>
+<li><code>kubectl top pod</code> — is usage sitting right at the limit?</li>
+<li><code>kubectl describe pod</code> — what are the request and limit?</li>
+<li><code>cpu.stat</code> — is <code>nr_throttled</code> rising?</li>
+<li>Prometheus — what is the throttling percent?</li>
+<li>Node capacity and neighbours — is it safe to raise the limit?</li>
+<li>Fix in Git, apply, verify throttling percent and latency.</li>
+</ul>
+<h2>Interview Q&amp;A</h2>
+<p><strong>Q1. What is the difference between a CPU limit and a memory limit?</strong> Crossing a CPU limit throttles the container: it runs slow but stays alive. Crossing a memory limit gets the container OOMKilled. That is why CPU throttling hides and memory problems shout.</p>
+<p><strong>Q2. What is the difference between requests and limits?</strong> The request is the scheduling guarantee: the Pod is placed on a node based on it. The limit is a hard cap: the container can never use more CPU than the limit, even on a free node.</p>
+<p><strong>Q3. How do you detect CPU throttling?</strong> Check <code>nr_throttled</code> rising in <code>/sys/fs/cgroup/cpu.stat</code> inside the container, or compute throttled periods divided by total periods in Prometheus using the cAdvisor metrics. If the CPU graph looks low but latency is high, throttling should be your first suspicion.</p>
+<h2>FAQ</h2>
+<p><strong>The CPU graph is low, so how can the app be CPU-starved?</strong> The graph shows what the container was allowed to use, capped at the limit. It does not show the demand that was refused. A flat line near the limit plus high latency is the classic throttling shape.</p>
+<p><strong>Should I remove CPU limits completely?</strong> It can be the right pattern, but only with honest requests and monitoring of latency and throttling. Without requests, one bursting app can starve its neighbours. Measure first, then decide.</p>
+<p><strong>Does throttling restart the Pod?</strong> No. Throttling only makes the container wait. Restarts stay at zero, which is exactly why teams miss it.</p>
+<h2>Official links</h2>
+<ul>
+<li>Kubernetes documentation: <a href="https://kubernetes.io/docs/">https://kubernetes.io/docs/</a></li>
+<li>Resource management for Pods and containers: <a href="https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/">https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/</a></li>
+<li>kubectl reference: <a href="https://kubernetes.io/docs/reference/kubectl/">https://kubernetes.io/docs/reference/kubectl/</a></li>
+<li>Prometheus documentation: <a href="https://prometheus.io/docs/">https://prometheus.io/docs/</a></li>
+<li>Grafana documentation: <a href="https://grafana.com/docs/">https://grafana.com/docs/</a></li>
+<li>cAdvisor: <a href="https://github.com/google/cadvisor">https://github.com/google/cadvisor</a></li>
+</ul>
+<p>My portfolio and other production fixes: <a href="https://sumedhlokhande.in/">https://sumedhlokhande.in/</a></p>
+<p>Has CPU throttling ever slowed your cluster down? Comment your real issue — I will make the next video on that issue.</p>
+<p>— Sumedh Lokhande</p>
+</article></main>
+<footer><div class="wrap">
+<p><strong>Production Down Hai by Sumedh</strong> — DevOps, Kubernetes and SRE lessons in simple Hinglish and clear English.</p>
+<div class="links">
+<a href="../../blog/index.html">Blog</a><a href="../../about/index.html">About</a><a href="../../contact/index.html">Contact</a>
+<a href="../../privacy-policy/index.html">Privacy Policy</a><a href="../../terms/index.html">Terms</a><a href="../../disclaimer/index.html">Disclaimer</a>
+<a href="https://youtube.com/@sumedhlokhande">YouTube</a><a href="https://github.com/rusu30">GitHub</a><a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a>
+</div><p>© <span data-year>2026</span> Sumedh Keshavrao Lokhande. Ghabrao mat. Pehle logs dekho.</p>
+</div></footer>
+<script src="../../assets/js/main.js?v=20261225b" defer></script>
+</body></html>
