@@ -17,7 +17,7 @@
    Live News, Sports, About, Contact, Game, YouTube) lives inside Work,
    Daily Signal or the footer — nothing is removed. */
 (function(){
-  var nav=[['🏠 Portfolio','/'],['💼 Work','/work/'],['📝 Blog','/blog/'],['📰 Daily Signal','/insights/'],['🏢 Business Samples','/business-samples/'],['🚀 Hire Me','/#freelance'],['⬇️ Resume','/Sumedh_Lokhande_Resume_Updated.pdf']];
+  var nav=[['🏠 Portfolio','/'],['💼 Work','/work/'],['📝 Blog','/blog/'],['📰 Daily Signal','/insights/'],['🌐 Launch Your Website','/business-samples/'],['🚀 Hire Me','/#freelance'],['⬇️ Resume','/Sumedh_Lokhande_Resume_Updated.pdf']];
   var here=location.pathname.replace(/index\.html$/,'');
   document.querySelectorAll('.menu,.top-tabs').forEach(function(c){
     c.innerHTML='';
@@ -26,11 +26,11 @@
       if(x[1]==='/Sumedh_Lokhande_Resume_Updated.pdf'){a.setAttribute('download','');a.className='tab-resume';}
       if(x[1]==='/#freelance'){a.className='tab-resume hire-me-link';}
       var p=x[1].split('#')[0];
-      if(p===here||(p==='/'&&here==='/'))a.setAttribute('aria-current','page');
+      if(x[1].indexOf('#')<0&&(p===here||(p==='/'&&here==='/')))a.setAttribute('aria-current','page');
       c.appendChild(a);
     });
   });
-  var foot=[['About','/about/'],['Contact','/contact/'],['Game','/game/'],['YouTube','https://youtube.com/@sumedhlokhande'],['Open Source','/open-source/'],['Incident Agent','/incident-agent/'],['Incident Room','/incident-room/'],['Fintech Guide','/fintech/'],['Live News','/insights/live-wire/'],['Sports','/insights/sports/'],['Daily Signal','/insights/'],['Business Samples','/business-samples/']];
+  var foot=[['About','/about/'],['Contact','/contact/'],['Game','/game/'],['YouTube','https://youtube.com/@sumedhlokhande'],['Open Source','/open-source/'],['Incident Agent','/incident-agent/'],['Incident Room','/incident-room/'],['Fintech Guide','/fintech/'],['Live News','/insights/live-wire/'],['Sports','/insights/sports/'],['Daily Signal','/insights/'],['Launch Your Website','/business-samples/']];
   var fl=document.querySelector('footer .links');
   if(fl){foot.forEach(function(x){
     var exists=Array.prototype.some.call(fl.querySelectorAll('a'),function(a){return a.textContent.trim()===x[0];});
@@ -38,9 +38,28 @@
   });}
   var s=document.createElement('style');
   s.textContent='.menu,.top-tabs{flex-wrap:wrap;justify-content:flex-end}.menu a,.top-tabs a{white-space:nowrap}'
-   +'.menu a.hire-me-link,.top-tabs a.hire-me-link{color:#03170d!important;background:linear-gradient(135deg,#34ff8c,#20d9ff);border-color:transparent!important;font-weight:800;border-radius:999px;padding:8px 14px}'
+   +'.menu a.hire-me-link,.top-tabs a.hire-me-link{color:#03170d!important;background:linear-gradient(135deg,#34ff8c,#20d9ff);border-color:transparent!important;font-weight:800;border-radius:999px;padding:8px 14px;box-shadow:0 4px 18px rgba(52,255,140,.45)}'
    +'@media(max-width:900px){.top-tabs{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}.top-tabs::-webkit-scrollbar{display:none}.menu{display:none}.menu.open{display:flex;flex-direction:column;align-items:stretch}}';
   document.head.appendChild(s);
+})();
+
+/* Brand logo (29 Dec 2026): locked SUMEDH Digital Solutions S icon
+   before the site name in the header, on every page that loads main.js.
+   Cream icon sits in a rounded square so it reads clean on the navy bar. */
+(function(){
+  var st=document.createElement('style');
+  st.textContent='.brand{display:inline-flex!important;align-items:center;gap:10px}'
+   +'.brand .brand-logo{width:38px;height:38px;border-radius:10px;flex:0 0 auto;box-shadow:0 2px 10px rgba(0,0,0,.35)}'
+   +'@media(max-width:520px){.brand .brand-logo{width:32px;height:32px;border-radius:8px}}';
+  document.head.appendChild(st);
+  document.querySelectorAll('a.brand').forEach(function(b){
+    if(b.querySelector('.brand-logo'))return;
+    var img=document.createElement('img');
+    img.src='/assets/img/logo-icon.svg';
+    img.alt='SUMEDH Digital Solutions logo';
+    img.width=38;img.height=38;img.className='brand-logo';
+    b.insertBefore(img,b.firstChild);
+  });
 })();
 
 /* Slim top bar (23 Dec 2026, Sumedh): ONE row, about 44px tall, no blank
@@ -257,7 +276,7 @@
        Smooth state change gives the classy feel with zero layout risk.) */
     '.menu a,.top-tabs a{transition:color .3s ease,background-color .3s ease,' +
     'transform .25s ' + EASE + ';border-radius:999px}' +
-    '.menu a[aria-current="page"],.top-tabs a[aria-current="page"]' +
+    '.menu a[aria-current="page"]:not(.hire-me-link),.top-tabs a[aria-current="page"]:not(.hire-me-link)' +
     '{background:rgba(52,255,140,.14)}' +
     '.menu a:active,.top-tabs a:active{transform:scale(.96)}' +
     /* Buttons and cards */

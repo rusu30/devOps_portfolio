@@ -34,8 +34,10 @@ h1,h2,h3,.serif{font-family:"Playfair Display",Georgia,serif;line-height:1.15}
 /* ---------- Top bar ---------- */
 .topbar{position:sticky;top:0;z-index:50;background:rgba(14,26,51,.96);backdrop-filter:blur(8px);color:#fff}
 .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:12px;padding-bottom:12px}
-.brand{font-weight:800;letter-spacing:.02em;font-size:1.02rem}
-.brand span{color:var(--gold)}
+.brand{font-weight:800;letter-spacing:.02em;font-size:1.02rem;display:flex;align-items:center;gap:12px}
+.brand-logo-img{width:44px;height:44px;border-radius:11px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.hero-logo{width:min(300px,72vw);border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,.45);margin:34px 0 6px}
+.brand .brand-text{color:#fff}.brand .brand-text>span{color:#f2cd8a}
 .brand small{display:block;font-weight:600;font-size:.72rem;color:#b9c4dd;letter-spacing:.08em;text-transform:uppercase}
 .top-links{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .top-links a{text-decoration:none;font-weight:700;font-size:.88rem;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);display:inline-flex;align-items:center;min-height:40px}
@@ -340,14 +342,14 @@ footer a{color:#f2cd8a;text-decoration:none;font-weight:700}
 <a href="/work/">💼 Work</a>
 <a href="/blog/">📝 Blog</a>
 <a href="/insights/">📰 Daily Signal</a>
-<a href="/business-samples/" aria-current="page">🏢 Business Samples</a>
+<a href="/business-samples/" aria-current="page">🌐 Launch Your Website</a>
 <a href="/#freelance">🚀 Hire Me</a>
 <a href="/Sumedh_Lokhande_Resume_Updated.pdf" download>⬇️ Resume</a>
 </nav>
 </div></div>
 <header class="topbar">
   <div class="wrap">
-    <div class="brand">Business <span>Samples</span><small>by Sumedh Lokhande</small></div>
+    <div class="brand"><img class="brand-logo-img" src="/assets/img/logo-icon.svg" width="44" height="44" alt="SUMEDH Digital Solutions logo"><span class="brand-text">Launch Your <span>Website</span><small>SUMEDH Digital Solutions</small></span></div>
     <nav class="top-links" aria-label="Page sections">
       <a href="#samples">Samples</a>
       <a href="#packages">Packages</a>
@@ -362,13 +364,14 @@ footer a{color:#f2cd8a;text-decoration:none;font-weight:700}
 <div id="home-view">
 <div class="hero">
   <div class="wrap">
-    <span class="kicker">Website + Billing + Business Manager Software</span>
+    <span class="kicker">Launch Your Website — Website + Billing + Business Manager</span>
     <h1>See your business online, <em>before you build it.</em></h1>
     <p class="lead">These are sample websites made for eight kinds of businesses — a café, a hotel, a shop, a mall, a hospital, a clinic, a hostel, and a travel company. Open any sample, look at every section, and imagine your own name, your own photos, and your own prices in its place.</p>
     <div class="hero-actions">
       <a class="btn btn-gold" href="#samples">View All Samples</a>
       <a class="btn btn-ghost" href="#packages">See Packages and Prices</a>
     </div>
+    <img class="hero-logo" src="/assets/img/logo-final.svg" width="300" height="300" alt="SUMEDH Digital Solutions — Connect. Create. Grow. — sumedhlokhande.in">
     <div class="hero-stats">
       <div><b>8</b><span>Business samples, ready to open</span></div>
       <div><b>2–3 days</b><span>For a website, once your details are ready</span></div>
@@ -1195,6 +1198,6 @@ for(var i=0;i<filterBtns.length;i++){
 
 renderCards();
 </script>
-<script src="/assets/js/main.js?v=20261225b" defer></script>
+<script src="/assets/js/main.js?v=20261229a" defer></script>
 </body>
 </html>
