@@ -34,6 +34,7 @@
 <p class="tag">Kubernetes • Troubleshooting</p>
 <h1>Kubernetes Tutorial: CPU Throttling — Requests, Limits and the Real Bottleneck</h1>
 <p class="meta">By Sumedh Lokhande • 28 Dec 2026 • Basics → Find the Bottleneck → Solution</p>
+<p><strong>Watch the full practical video:</strong> <a href="https://youtu.be/P40Si4NPmxw">Kubernetes Tutorial Hindi | CPU Throttling Fix — Requests, Limits, nr_throttled</a></p>
 <p>The Pod is Running. The CPU graph looks low. The app is still slow, and latency is high.</p>
 <p>This is the case where people restart the Pod again and again and nothing changes. The real cause is often a CPU limit that is too small: the container wants to burst, and Linux quietly holds it back. That holding back is called CPU throttling.</p>
 <p>I am Sumedh. Today we fix CPU throttling from zero — Basics, then Find the Bottleneck, then Solution. This is a labelled demo: namespace <code>production</code>, deployment <code>web</code>, Pod <code>web</code>. It is a demo, not any company&#x27;s data.</p>
