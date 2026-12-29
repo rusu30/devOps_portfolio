@@ -172,11 +172,10 @@ a{color:inherit}
 .portrait-wrap{position:absolute;z-index:5;right:clamp(-30px,3.5vw,70px);bottom:0;
   width:clamp(300px,37vw,540px);pointer-events:none;will-change:transform}
 @media(max-width:760px){.portrait-wrap{width:60vw;right:1vw;bottom:auto;top:138px}
-  /* mobile: ribbon lowered so its rising arm passes behind the shoulders and
-     below the portrait's dissolve — never slicing through the hoodie front;
-     the mobile cutout (picture source below) stays opaque over the ribbon
-     and fades in a long curve into the navy, like desktop */
-  .ribbon{bottom:35%;height:40%;opacity:.92}
+  /* ribbon strictly BEHIND the portrait: raised so the whole band passes
+     behind the opaque shoulders/chest and ends above where the hoodie
+     starts dissolving — it can never ghost through the photo */
+  .ribbon{bottom:auto;top:120px;height:280px;opacity:.92}
   .hero-fade{height:30%}}
 .portrait-in{will-change:transform}
 .anim .portrait-in{opacity:0;transform:translateY(90px) scale(.96)}
@@ -215,31 +214,36 @@ a{color:inherit}
   .b-ig{right:4%;bottom:auto;top:332px}
 }
 
-/* phone hero composition (<=600px only; desktop/tablet untouched):
-   portrait smaller and pulled in from the right edge so both shoulders sit
-   fully inside the screen with margin, ribbon raised so its rising arm
-   passes behind the shoulders instead of sitting far below as a separate
-   blob, and the role block pushed clear below the ribbon. The mask makes
-   the hoodie dissolve in one long gradual fade from the lower torso —
-   no crop/cut edge anywhere. */
+/* phone hero composition (<=600px only; desktop untouched):
+   the mobile portrait is the approved desktop chest-level crop scaled
+   down — head, shoulders, upper chest only. Both shoulder/arm edges
+   carry the same short, crisp feather (no blurry patch on either
+   side), and the bottom dissolves in one gradual, symmetric arc —
+   centre lowest, corners rising evenly — with no straight fade line.
+   The purple ribbon passes strictly behind the opaque shoulders/chest
+   and emerges on both sides, ending above where the chest starts
+   dissolving: no extended torso, no black trapezoid, no ghost stripe,
+   no mid-air rectangle. */
 @media(max-width:600px){
   .hero-inner{min-height:0;padding-top:18px;padding-bottom:40px}
-  /* both shoulders well inside the screen, face clear below the name */
-  .portrait-wrap{width:min(58vw,262px);right:6vw;top:clamp(118px,31vw,182px)}
-  /* no extra CSS mask: the cutout's own baked alpha keeps the hoodie fully
-     opaque over the ribbon, then dissolves in one long smooth fade
-     (85%→100%) into the navy — no crop/cut edge, no ghost slash */
-  .portrait{filter:drop-shadow(0 10px 22px rgba(0,0,0,.28))}
-  /* ribbon raised so its rising arm passes behind the shoulders, well
-     above where the portrait starts fading — it never slices the photo */
-  .ribbon{bottom:auto;top:clamp(132px,35vw,196px);height:clamp(246px,64vw,340px);opacity:.95}
+  /* smaller than before, both shoulders inside the screen, chest
+     bottom landing on the ribbon band */
+  .portrait-wrap{width:min(64vw,260px);right:6vw;top:clamp(112px,28vw,168px)}
+  /* no drop-shadow: a shadow under the fading alpha painted the
+     black-black band across the bottom of the photo */
+  .portrait{filter:none}
+  /* ribbon behind the opaque shoulders/chest, raised so its lower
+     edge and light edge-line stay behind solid hoodie and never show
+     through the curved bottom fade; band ends above the pill */
+  .ribbon{bottom:auto;top:clamp(112px,37vw,162px);height:clamp(155px,50vw,225px);opacity:.95}
   .hero-fade{height:20%}
-  .hero-role{margin-top:clamp(258px,68vw,330px)}
+  /* availability pill / role block below the photo, clear gap, clean navy */
+  .hero-role{margin-top:clamp(225px,63vw,250px)}
   .b-k8s{left:6%;top:166px}
   .b-docker{left:4%;top:256px}
-  .b-yt{left:9%;top:340px}
+  .b-yt{left:9%;top:300px}
   .b-aws{right:4.5%;top:148px}
-  .b-ig{right:4%;top:324px}
+  .b-ig{right:4%;top:292px}
 }
 
 /* role block, bottom-left */
@@ -767,7 +771,7 @@ footer .f-copy{color:#aebdd2;font-size:.98rem;margin:0}
     <div class="portrait-wrap" data-depth="13" data-scroll="-30">
       <div class="portrait-in">
         <picture>
-          <source media="(max-width:760px)" srcset="assets/img/sumedh-cutout-mobile.svg" width="869" height="980">
+          <source media="(max-width:600px)" srcset="assets/img/sumedh-cutout-mobile.svg" width="869" height="839">
           <img class="portrait" src="assets/img/sumedh-cutout.svg" alt="Sumedh Lokhande" width="869" height="839">
         </picture>
       </div>
@@ -2044,6 +2048,4 @@ footer .f-copy{color:#aebdd2;font-size:.98rem;margin:0}
 })();
 </script>
 </body>
-</html>
-
 </html>
