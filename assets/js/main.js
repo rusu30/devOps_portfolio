@@ -395,3 +395,160 @@
   });
 })();
 
+
+/* Portfolio Preview design on every non-homepage page (29 Dec 2026 night,
+   Sumedh: "Baki pages la pan same design lav"). Exact preview header
+   (brand + tabs + animated Launch tab), footer, navy/purple theme and
+   motion from portfolio-preview.html. Homepage is untouched (it is the
+   preview itself). CRITICAL: the slim top bar with the big green
+   Back button and English pill is MOVED inside the preview header,
+   never hidden — hiding it was his earlier complaint. Page content,
+   URLs, titles, Live Wire and translator are unchanged. Site links
+   open in the same tab. Rollback: remove this IIFE. */
+(function(){
+  var path=location.pathname.replace(/index\.html$/,'');
+  if(path==='/'||path==='') return; // homepage already perfect
+  if(document.querySelector('.md-topbar')) return;
+
+  var font=document.createElement('link');
+  font.rel='stylesheet';
+  font.href='https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Bricolage+Grotesque:wght@700;800&display=swap';
+  document.head.appendChild(font);
+
+  var css=''
+  +'html{scroll-behavior:smooth}'
+  +'body.md-exact{background:#060d20!important;color:#f4f1e8;font-family:"Archivo",system-ui,sans-serif;overflow-x:hidden}'
+  /* preview header */
+  +'.md-topbar{position:sticky;top:0;z-index:60;background:#081426;border-bottom:1px solid #16304f}'
+  +'.md-topbar .md-wrap{max-width:1340px;margin:0 auto;padding:0 20px}'
+  /* slim bar (Back + English) lives inside, always visible, big and green */
+  +'.md-topbar .site-topbar{display:flex!important;align-items:center!important;justify-content:space-between!important;height:56px;min-height:56px;padding:8px 0 2px!important;background:transparent!important;border-bottom:0!important;position:relative;z-index:70}'
+  +'.md-topbar .site-back-btn{display:inline-flex!important;align-items:center;min-height:40px;padding:8px 20px!important;background:#0c2a1a!important;border:1.5px solid #2ee66b!important;color:#2ee66b!important;font-size:15px!important;font-weight:700;border-radius:999px;box-shadow:0 0 12px rgba(46,230,107,.28);cursor:pointer}'
+  +'.md-brand-row{display:flex;align-items:center;gap:18px;padding:10px 0 14px}'
+  +'.md-brand{display:inline-flex;align-items:center;gap:11px;text-decoration:none;flex:none;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.28rem;color:#fff}'
+  +'.md-brand img{width:40px;height:40px;border-radius:11px;display:block}'
+  +'.md-brand span{color:#2ee66b}'
+  +'.md-topnav{display:flex;gap:8px;margin-left:auto;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 2px;mask-image:linear-gradient(90deg,#000 92%,transparent)}'
+  +'.md-topnav::-webkit-scrollbar{display:none}'
+  +'.md-topnav a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:11px 16px;border-radius:999px;background:#10263f;border:1.5px solid #1e3a5c;color:#e8f1fb;text-decoration:none;font-weight:700;font-size:.95rem;white-space:nowrap}'
+  +'.md-topnav a:hover{border-color:#2ee66b}'
+  +'.md-topnav a[aria-current="page"]{border-color:#2ee66b;color:#2ee66b;background:#0c2a1a;box-shadow:0 0 14px rgba(46,230,107,.35)}'
+  +'.md-topnav a.md-hire{background:linear-gradient(90deg,#2ee66b,#19d3da);border-color:transparent;color:#06281c}'
+  +'.md-topnav a.md-launch{position:relative;overflow:hidden;isolation:isolate;color:#fff;border-color:rgba(196,77,255,.75);background:linear-gradient(92deg,#5b3df0,#c44dff 55%,#5b3df0);background-size:220% 100%;animation:mdLaunchPulse 2.6s ease-in-out infinite}'
+  +'.md-topnav a.md-launch::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-130%);animation:mdLaunchShine 2.6s ease-in-out infinite}'
+  +'@keyframes mdLaunchPulse{0%,100%{transform:scale(1);background-position:0% 0;box-shadow:0 0 10px rgba(196,77,255,.45),0 0 22px rgba(124,77,255,.3)}50%{transform:scale(1.035);background-position:100% 0;box-shadow:0 0 18px rgba(196,77,255,.85),0 0 38px rgba(124,77,255,.55)}}'
+  +'@keyframes mdLaunchShine{0%,18%{transform:translateX(-130%)}55%,100%{transform:translateX(130%)}}'
+  +'.md-topnav a.md-launch:active{transform:scale(.95)}'
+  +'@media(max-width:900px){.md-brand-row{flex-wrap:wrap;gap:10px}.md-topnav{margin-left:0;width:100%}.md-brand{font-size:1.12rem}}'
+  +'@media(prefers-reduced-motion:reduce){.md-topnav a.md-launch,.md-topnav a.md-launch::after{animation:none}}'
+  /* scroll progress, preview style */
+  +'.md-progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:90;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#5b3df0,#c44dff,#2ee66b)}'
+  /* original site header/footer replaced by preview ones; page-specific
+     in-page nav (business-samples header.topbar, incident hero) stays */
+  +'body.md-exact header.site{display:none!important}'
+  +'body.md-exact .top-tabs{display:none!important}'
+  +'body.md-exact footer:not(.md-footer){display:none!important}'
+  /* navy/purple theme on page content */
+  +'body.md-exact main{background:radial-gradient(1100px 620px at 82% 0%,rgba(91,61,240,.22),transparent 62%),radial-gradient(800px 520px at 8% 30%,rgba(196,77,255,.10),transparent 60%),linear-gradient(180deg,#08122b,#060d20 60%)}'
+  +'body.md-exact h1,body.md-exact h2,body.md-exact h3{font-family:"Bricolage Grotesque","Archivo",sans-serif}'
+  +'body.md-exact main a{color:#8fe388}'
+  +'body.md-exact:not(.md-business) main .card,body.md-exact:not(.md-business) main .panel{background:#0c1836;border:1px solid #1e2c52;border-radius:18px}'
+  +'body.md-exact img{max-width:100%}'
+  +'body.md-exact table{display:block;overflow-x:auto}'
+  /* morning-signal pages: full-width header/footer, readable column */
+  +'body.md-morning{max-width:none!important;margin:0!important;padding:0!important}'
+  +'body.md-morning>*:not(.md-topbar):not(.md-footer):not(.md-progress):not(script){max-width:760px;margin-left:auto;margin-right:auto;padding-left:20px;padding-right:20px}'
+  /* preview footer */
+  +'.md-footer{background:#081426;border-top:1px solid #16304f;padding:44px 0 34px;margin-top:56px;color:#a7b2cc}'
+  +'.md-footer .md-wrap{max-width:1240px;margin:0 auto;padding:0 20px}'
+  +'.md-footer .md-f-intro{max-width:760px;line-height:1.6}'
+  +'.md-footer .md-f-intro b{color:#f4f1e8}'
+  +'.md-f-links{list-style:none;display:flex;flex-wrap:wrap;gap:10px 22px;padding:0;margin:22px 0}'
+  +'.md-f-links a{color:#dbe7f5;text-decoration:none;font-weight:600}'
+  +'.md-f-links a:hover{color:#2ee66b}'
+  +'.md-f-copy{color:#8fa8c4;font-size:.9rem}';
+  var st=document.createElement('style');
+  st.textContent=css;
+  document.head.appendChild(st);
+  document.body.classList.add('md-exact');
+  if(path.indexOf('/business-samples/')===0) document.body.classList.add('md-business');
+  if(path.indexOf('morning-signal')>-1) document.body.classList.add('md-morning');
+
+  /* header: exact preview brand + tabs, same-tab links */
+  var tabs=[['🏠 Portfolio','/'],['💼 Work','/work/'],['📝 Blog','/blog/'],
+    ['📰 Daily Signal','/insights/'],['🌐 Launch Your Website','/business-samples/'],
+    ['🚀 Hire Me','/#freelance'],['⬇️ Resume','/Sumedh_Lokhande_Resume_Updated.pdf']];
+  var header=document.createElement('header');
+  header.className='md-topbar notranslate';
+  var navHtml=tabs.map(function(t){
+    var cls=t[1]==='/business-samples/'?' class="md-launch"':(t[1]==='/#freelance'?' class="md-hire"':'');
+    var cur='';
+    if(t[1].indexOf('#')<0&&t[1].indexOf('.pdf')<0&&t[1]!=='/'&&path.indexOf(t[1])===0) cur=' aria-current="page"';
+    return '<a'+cls+cur+' href="'+t[1]+'">'+t[0]+'</a>';
+  }).join('');
+  header.innerHTML='<div class="md-wrap"><div class="md-lang-slot"></div>'
+    +'<div class="md-brand-row"><a class="md-brand" href="/">'
+    +'<img src="/assets/img/logo-icon.svg" alt="SUMEDH Digital Solutions logo" width="40" height="40">'
+    +'Sumedh&nbsp;<span>Lokhande</span></a>'
+    +'<nav class="md-topnav" aria-label="Main tabs">'+navHtml+'</nav></div></div>';
+  document.body.insertBefore(header,document.body.firstChild);
+
+  /* move slim bar (Back + English) into the header — never hide it.
+     If a page has no slim bar yet, build a Back pill ourselves. */
+  var slot=header.querySelector('.md-lang-slot');
+  var bar=document.querySelector('.site-topbar');
+  if(bar){ slot.appendChild(bar); }
+  else{
+    var fb=document.createElement('div');
+    fb.className='site-topbar';
+    fb.innerHTML='<div><a class="site-back-btn" href="/" aria-label="Back to homepage" style="text-decoration:none">← Back</a></div><div></div>';
+    slot.appendChild(fb);
+  }
+  /* incident-room has its own plain Back div; the header one replaces it */
+  document.querySelectorAll('body > div.notranslate > button').forEach(function(b){
+    if(b.textContent.indexOf('Back')>-1) b.parentNode.style.display='none';
+  });
+
+  /* footer: exact preview footer, same-tab site links */
+  var foot=[['Resume','/Sumedh_Lokhande_Resume_Updated.pdf'],['Email','mailto:sumedhkl30@gmail.com'],
+    ['LinkedIn','https://www.linkedin.com/in/sumedh-l-8ab91527b','_blank'],['GitHub','https://github.com/rusu30','_blank'],
+    ['About','/about/'],['Contact','/contact/'],['Blog','/blog/'],['Daily Signal','/insights/'],
+    ['Launch Your Website','/business-samples/'],['Work','/work/'],['Open Source','/open-source/'],
+    ['Live Wire','/insights/live-wire/'],['Incident Agent','/incident-agent/'],['Incident Room','/incident-room/'],
+    ['Game','/game/'],['Hire Me','/#freelance'],['Privacy Policy','/privacy-policy/'],['Terms','/terms/'],
+    ['Disclaimer','/disclaimer/'],['YouTube','https://youtube.com/@sumedhlokhande','_blank'],
+    ['Instagram','https://www.instagram.com/monklife_teachings/','_blank'],
+    ['Facebook','https://www.facebook.com/sumedh.lokhande.56/','_blank'],
+    ['X','https://x.com/Freak35868338','_blank'],['Fintech Guide','/fintech/'],
+    ['Live News','/insights/live-wire/'],['Sports','/insights/sports/']];
+  var footer=document.createElement('footer');
+  footer.className='md-footer';
+  footer.innerHTML='<div class="md-wrap">'
+    +'<p class="md-f-intro"><b>Sumedh Keshavrao Lokhande</b> — SRE / Cloud / Platform Engineer based in Hyderabad, India. I also publish DevOps lessons as <em>Production Down Hai by Sumedh</em>.</p>'
+    +'<ul class="md-f-links">'+foot.map(function(f){
+        return '<li><a href="'+f[1]+'"'+(f[2]?' target="_blank" rel="noopener"':'')+'>'+f[0]+'</a></li>';
+      }).join('')+'</ul>'
+    +'<p class="md-f-copy">© 2026 Sumedh Keshavrao Lokhande.</p></div>';
+  document.body.appendChild(footer);
+
+  /* site links open in the same tab, inside the website */
+  document.querySelectorAll('a[target="_blank"]').forEach(function(a){
+    try{
+      var u=new URL(a.href,location.href);
+      if(u.origin===location.origin) a.removeAttribute('target');
+    }catch(e){}
+  });
+
+  /* scroll progress motion */
+  var prog=document.createElement('div');
+  prog.className='md-progress';
+  prog.setAttribute('aria-hidden','true');
+  document.body.appendChild(prog);
+  function onScroll(){
+    var h=document.documentElement;
+    var max=h.scrollHeight-h.clientHeight;
+    prog.style.transform='scaleX('+(max>0?(h.scrollTop/max):0)+')';
+  }
+  document.addEventListener('scroll',onScroll,{passive:true});
+  onScroll();
+})();
