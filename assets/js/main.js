@@ -91,9 +91,10 @@
    +'.goog-text-highlight{background:none!important;box-shadow:none!important}'
    +'#google_translate_element{display:none!important}'
    /* One slim bar: fixed 44px row, no margin, tabs directly below. */
-   +'.site-topbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px;box-sizing:border-box;height:44px;min-height:44px;max-height:44px;margin:0!important;padding:0 12px!important;background:linear-gradient(90deg,#07162e,#0a1f3d)!important;border-bottom:1px solid rgba(201,162,39,.45);font:600 12.5px system-ui,-apple-system,sans-serif;position:relative;z-index:70}'
+   +'.site-topbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px;box-sizing:border-box;height:56px;min-height:56px;max-height:56px;margin:0!important;padding:0 12px!important;background:linear-gradient(90deg,#07162e,#0a1f3d)!important;border-bottom:1px solid rgba(201,162,39,.45);font:600 14px system-ui,-apple-system,sans-serif;position:relative;z-index:70}'
    +'.site-topbar+*{margin-top:0!important}'
-   +'.site-topbar .site-topbar-btn{display:inline-flex;align-items:center;gap:5px;box-sizing:border-box;height:30px;min-height:30px;padding:0 12px;margin:0;cursor:pointer;font:inherit;line-height:1;white-space:nowrap;border-radius:999px;border:1px solid rgba(201,162,39,.75);background:rgba(255,255,255,.07);color:#f5ecd2;box-shadow:none;text-decoration:none}'
+   +'.site-topbar .site-topbar-btn{display:inline-flex;align-items:center;gap:5px;box-sizing:border-box;height:40px;min-height:40px;padding:0 18px;margin:0;cursor:pointer;font:inherit;line-height:1;white-space:nowrap;border-radius:999px;border:1px solid rgba(201,162,39,.75);background:rgba(255,255,255,.07);color:#f5ecd2;box-shadow:none;text-decoration:none}'
+   +'.site-topbar .site-back-btn{background:#0c2a1a;border:1.5px solid #2ee66b;color:#2ee66b;font-size:15px;font-weight:700;padding:0 20px;box-shadow:0 0 12px rgba(46,230,107,.28)}'
    +'.site-topbar .site-topbar-btn:hover,.site-topbar .site-topbar-btn:focus-visible{background:rgba(201,162,39,.22);color:#ffffff;outline:none}'
    +'.site-topbar .site-lang-wrap{position:relative;display:flex;align-items:center}'
    +'.site-topbar .site-lang-menu{display:none;position:absolute;top:calc(100% + 8px);right:0;min-width:168px;background:#0a1f3d;border:1px solid #c9a227;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.35);overflow:hidden;padding:4px;z-index:80}'

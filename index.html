@@ -27,13 +27,12 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PQ7GT63FR8');</script>
 
 
-<meta name="twitter:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"><link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="twitter:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.className+=" anim";}</script>
+
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script>if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.className+=" anim";}</script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script>if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.className+=" anim";}</script>
 
@@ -89,6 +88,38 @@ a{color:inherit}
 .topnav a:hover{border-color:#2ee66b}
 .topnav a[aria-current="page"]{border-color:#2ee66b;color:#2ee66b;background:#0c2a1a;box-shadow:0 0 14px rgba(46,230,107,.35)}
 .topnav a.hire{background:linear-gradient(90deg,#2ee66b,#19d3da);border-color:transparent;color:#06281c}
+/* back pill — top-left of the header, same tab to the homepage */
+.back-pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 16px;border-radius:999px;flex:none;
+  background:#0c2a1a;border:1.5px solid #2ee66b;color:#2ee66b;text-decoration:none;font-weight:700;font-size:.92rem;
+  box-shadow:0 0 12px rgba(46,230,107,.28);transition:transform .25s cubic-bezier(.2,1.5,.4,1),background .25s}
+.back-pill:hover{background:#123a24;transform:translateX(-2px)}
+.back-pill:active{transform:scale(.96)}
+@media(max-width:600px){
+  .back-pill{padding:8px 12px;font-size:.88rem}
+  .preview-pill{font-size:.6rem;padding:4px 8px}
+  .lang-pill{padding:8px 12px;font-size:.88rem}
+}
+/* Launch Your Website tab — eye-catching pulse + glow + shine sweep loop,
+   click pop; transform stays tiny so the tab row never shifts or clips */
+.topnav a.launch-tab{position:relative;overflow:hidden;isolation:isolate;color:#fff;border-color:rgba(196,77,255,.75);
+  background:linear-gradient(92deg,#5b3df0,#c44dff 55%,#5b3df0);background-size:220% 100%}
+.topnav a.launch-tab::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);
+  transform:translateX(-130%)}
+.anim .topnav a.launch-tab{animation:launchPulse 2.6s ease-in-out infinite}
+.anim .topnav a.launch-tab::after{animation:launchShine 2.6s ease-in-out infinite}
+@keyframes launchPulse{
+  0%,100%{transform:scale(1);background-position:0% 0;
+    box-shadow:0 0 10px rgba(196,77,255,.45),0 0 22px rgba(124,77,255,.3)}
+  50%{transform:scale(1.035);background-position:100% 0;
+    box-shadow:0 0 18px rgba(196,77,255,.85),0 0 38px rgba(124,77,255,.55)}
+}
+@keyframes launchShine{
+  0%,18%{transform:translateX(-130%)}
+  55%,100%{transform:translateX(130%)}
+}
+.topnav a.launch-tab:hover{border-color:#e3b3ff}
+.topnav a.launch-tab:active{transform:scale(.95)}
 @media(max-width:900px){
   .brand-row{flex-wrap:wrap;gap:10px}
   .topnav{margin-left:0;width:100%}
@@ -193,15 +224,17 @@ a{color:inherit}
    no crop/cut edge anywhere. */
 @media(max-width:600px){
   .hero-inner{min-height:0;padding-top:18px;padding-bottom:40px}
-  .portrait-wrap{width:min(54vw,252px);right:7vw;top:clamp(126px,33vw,198px)}
-  /* hoodie stays fully opaque over the ribbon; only the lowest torso
-     dissolves, so the ribbon never shows through / slices the photo */
-  .portrait{filter:drop-shadow(0 10px 22px rgba(0,0,0,.28));
-    -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 84%,rgba(0,0,0,.68) 92%,rgba(0,0,0,.28) 97%,transparent 100%);
-    mask-image:linear-gradient(to bottom,#000 0,#000 84%,rgba(0,0,0,.68) 92%,rgba(0,0,0,.28) 97%,transparent 100%)}
-  .ribbon{bottom:auto;top:clamp(176px,46.5vw,278px);height:clamp(258px,66vw,360px);opacity:.95}
+  /* both shoulders well inside the screen, face clear below the name */
+  .portrait-wrap{width:min(58vw,262px);right:6vw;top:clamp(118px,31vw,182px)}
+  /* no extra CSS mask: the cutout's own baked alpha keeps the hoodie fully
+     opaque over the ribbon, then dissolves in one long smooth fade
+     (85%→100%) into the navy — no crop/cut edge, no ghost slash */
+  .portrait{filter:drop-shadow(0 10px 22px rgba(0,0,0,.28))}
+  /* ribbon raised so its rising arm passes behind the shoulders, well
+     above where the portrait starts fading — it never slices the photo */
+  .ribbon{bottom:auto;top:clamp(132px,35vw,196px);height:clamp(246px,64vw,340px);opacity:.95}
   .hero-fade{height:20%}
-  .hero-role{margin-top:clamp(290px,74.5vw,375px)}
+  .hero-role{margin-top:clamp(258px,68vw,330px)}
   .b-k8s{left:6%;top:166px}
   .b-docker{left:4%;top:256px}
   .b-yt{left:9%;top:340px}
@@ -644,6 +677,8 @@ footer .f-copy{color:#aebdd2;font-size:.98rem;margin:0}
   .wm-dot{display:none}
   .social{transition:border-color .3s}
   .social:hover,.social:focus-visible,.social:active{transform:none}
+  .topnav a.launch-tab,.topnav a.launch-tab::after{animation:none}
+  .topnav a.launch-tab:active,.back-pill:hover,.back-pill:active{transform:none}
   .pod.st-running .s-dot,.pod.st-pending .s-dot{animation:none}
 }
 </style>
@@ -654,6 +689,7 @@ footer .f-copy{color:#aebdd2;font-size:.98rem;margin:0}
 <header class="topbar">
   <div class="wrap">
     <div class="lang-row">
+      <a class="back-pill" href="/" aria-label="Back to homepage">← Back</a>
       <div class="lang-wrap">
         <button class="lang-pill" id="langBtn" aria-haspopup="true" aria-expanded="false">🌐 English ▾</button>
         <div class="lang-menu" id="langMenu" role="menu">
@@ -669,12 +705,12 @@ footer .f-copy{color:#aebdd2;font-size:.98rem;margin:0}
       <a class="brand" href="#top"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDQ4IDIwNDgiIHdpZHRoPSIyMDQ4IiBoZWlnaHQ9IjIwNDgiPgo8dGl0bGU+U1VNRURIIERpZ2l0YWwgU29sdXRpb25zIOKAlCBTIGljb248L3RpdGxlPgo8ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJiZ0dyYWQiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGQ0Y5RjciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGQkY4RjUiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9Im5hdnlHcmFkIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMEMyRTVBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDExQTM4Ii8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJ0ZWFsR3JhZCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzAwRThDQSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwQjJBNCIvPjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjIwNDgiIGhlaWdodD0iMjA0OCIgZmlsbD0iI0ZCRjhGNSIvPgo8Y2lyY2xlIGN4PSIxMDI0IiBjeT0iMTAyNCIgcj0iOTYwIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDk2OEEiIHN0cm9rZS13aWR0aD0iMTAiLz4KPHBvbHlnb24gcG9pbnRzPSIxMTQ2LjQsNjMzLjMgMTQyMy44LDc5My41IDE0MjMuOCw4OTMuNCAxNjUyLjMsODkzLjQgMTY1Mi4zLDcyNy41IDE2NTEuNyw3MTUuNiAxNjQ5LjgsNzAzLjggMTY0Ni43LDY5Mi4yIDE2NDIuNCw2ODEuMSAxNjM3LjAsNjcwLjQgMTYzMC41LDY2MC40IDE2MjMuMCw2NTEuMSAxNjE0LjUsNjQyLjYgMTYwNS4yLDYzNS4xIDE1OTUuMiw2MjguNiAxMjYwLjYsNDM1LjUiIGZpbGw9IiMwMEJGQTgiLz4KPHBvbHlnb24gcG9pbnRzPSI5MDEuNiwxNDE0LjcgNjI0LjIsMTI1NC41IDYyNC4yLDExNTQuNiAzOTUuNywxMTU0LjYgMzk1LjcsMTMyMC41IDM5Ni4zLDEzMzIuNCAzOTguMiwxMzQ0LjIgNDAxLjMsMTM1NS44IDQwNS42LDEzNjYuOSA0MTEuMCwxMzc3LjYgNDE3LjUsMTM4Ny42IDQyNS4wLDEzOTYuOSA0MzMuNSwxNDA1LjQgNDQyLjgsMTQxMi45IDQ1Mi44LDE0MTkuNCA3ODcuNCwxNjEyLjUiIGZpbGw9IiMwMEJGQTgiLz4KPHBvbHlnb24gcG9pbnRzPSIxMjYwLjUsNDM1LjQgMTA4MS4wLDMzMi4wIDEwNzAuNCwzMjYuNiAxMDU5LjIsMzIyLjQgMTA0Ny43LDMxOS4zIDEwMzUuOSwzMTcuNCAxMDI0LjAsMzE2LjggMTAxMi4wLDMxNy40IDEwMDAuMiwzMTkuMyA5ODguNywzMjIuNCA5NzcuNiwzMjYuNyA5NjYuOSwzMzIuMSA0NTIuOCw2MjguNiA0NDIuOCw2MzUuMSA0MzMuNSw2NDIuNiA0MjUuMCw2NTEuMSA0MTcuNSw2NjAuMyA0MTEuMCw2NzAuNCA0MDUuNiw2ODEuMCA0MDEuMyw2OTIuMiAzOTguMiw3MDMuOCAzOTYuMyw3MTUuNiAzOTUuNyw3MjcuNSAzOTUuNywxMDEzLjEgMzk2LjUsMTAyNi43IDM5OC45LDEwNDAuMiA0MDIuOSwxMDUzLjIgNDA4LjUsMTA2NS43IDQxNS41LDEwNzcuNCA0MjMuOCwxMDg4LjIgNDMzLjMsMTA5Ny45IDQ0NC4wLDExMDYuNCA0NTUuNiwxMTEzLjYgNDY3LjksMTExOS40IDExMjguOSwxMzgwLjUgMTIxMi45LDExNjguMCA2MjQuMiw5MzUuNCA2MjQuMiw3OTMuNSAxMDI0LjAsNTYyLjkgMTE0Ni41LDYzMy40IiBmaWxsPSIjMEEyNTQwIi8+Cjxwb2x5Z29uIHBvaW50cz0iNzg3LjUsMTYxMi42IDk2Ny4wLDE3MTYuMCA5NzcuNiwxNzIxLjQgOTg4LjgsMTcyNS42IDEwMDAuMywxNzI4LjcgMTAxMi4xLDE3MzAuNiAxMDI0LjAsMTczMS4yIDEwMzYuMCwxNzMwLjYgMTA0Ny44LDE3MjguNyAxMDU5LjMsMTcyNS42IDEwNzAuNCwxNzIxLjMgMTA4MS4xLDE3MTUuOSAxNTk1LjIsMTQxOS40IDE2MDUuMiwxNDEyLjkgMTYxNC41LDE0MDUuNCAxNjIzLjAsMTM5Ni45IDE2MzAuNSwxMzg3LjcgMTYzNy4wLDEzNzcuNiAxNjQyLjQsMTM2Ny4wIDE2NDYuNywxMzU1LjggMTY0OS44LDEzNDQuMiAxNjUxLjcsMTMzMi40IDE2NTIuMywxMzIwLjUgMTY1Mi4zLDEwMzQuOSAxNjUxLjUsMTAyMS4zIDE2NDkuMSwxMDA3LjggMTY0NS4xLDk5NC44IDE2MzkuNSw5ODIuMyAxNjMyLjUsOTcwLjYgMTYyNC4yLDk1OS44IDE2MTQuNyw5NTAuMSAxNjA0LjAsOTQxLjYgMTU5Mi40LDkzNC40IDE1ODAuMSw5MjguNiA5MTkuMSw2NjcuNSA4MzUuMSw4ODAuMCAxNDIzLjgsMTExMi42IDE0MjMuOCwxMjU0LjUgMTAyNC4wLDE0ODUuMSA5MDEuNSwxNDE0LjYiIGZpbGw9IiMwQTI1NDAiLz4KPC9zdmc+" alt="SUMEDH Digital Solutions logo" width="40" height="40">Sumedh&nbsp;<span>Lokhande</span></a>
       <nav class="topnav" aria-label="Main tabs">
         <a href="#top" aria-current="page">🏠 Portfolio</a>
-        <a href="https://sumedhlokhande.in/work/" target="_blank" rel="noopener">💼 Work</a>
-        <a href="https://sumedhlokhande.in/blog/" target="_blank" rel="noopener">📝 Blog</a>
-        <a href="https://sumedhlokhande.in/insights/" target="_blank" rel="noopener">📰 Daily Signal</a>
-        <a href="https://sumedhlokhande.in/business-samples/" target="_blank" rel="noopener">🌐 Launch Your Website</a>
-        <a class="hire" href="https://sumedhlokhande.in/#freelance" target="_blank" rel="noopener">🚀 Hire Me</a>
-        <a href="https://sumedhlokhande.in/Sumedh_Lokhande_Resume_Updated.pdf" target="_blank" rel="noopener">⬇️ Resume</a>
+        <a href="https://sumedhlokhande.in/work/">💼 Work</a>
+        <a href="https://sumedhlokhande.in/blog/">📝 Blog</a>
+        <a href="https://sumedhlokhande.in/insights/">📰 Daily Signal</a>
+        <a class="launch-tab" href="https://sumedhlokhande.in/business-samples/">🌐 Launch Your Website</a>
+        <a class="hire" href="https://sumedhlokhande.in/#freelance">🚀 Hire Me</a>
+        <a href="https://sumedhlokhande.in/Sumedh_Lokhande_Resume_Updated.pdf">⬇️ Resume</a>
       </nav>
     </div>
   </div>
@@ -688,7 +724,7 @@ footer .f-copy{color:#aebdd2;font-size:.98rem;margin:0}
       <span class="ss-item ss-avail"><span class="dot" aria-hidden="true"></span> Available for work — immediately</span>
       <span class="ss-links">
         <a href="https://www.youtube.com/@sumedhlokhande" target="_blank" rel="noopener"><span class="ss-yt">▶</span> Latest videos on YouTube ↗</a>
-        <a href="https://sumedhlokhande.in/blog/" target="_blank" rel="noopener"><span class="ss-blog">✎</span> Latest blog posts ↗</a>
+        <a href="https://sumedhlokhande.in/blog/"><span class="ss-blog">✎</span> Latest blog posts ↗</a>
       </span>
     </div>
   </div>
@@ -722,7 +758,7 @@ footer .f-copy{color:#aebdd2;font-size:.98rem;margin:0}
         <div class="cta-row">
           <a class="btn btn-solid" href="https://wa.me/918421920264" target="_blank" rel="noopener">Get in touch</a>
           <a class="btn btn-ghost" href="#work">See my work ↓</a>
-          <a class="resume-link" href="https://sumedhlokhande.in/Sumedh_Lokhande_Resume_Updated.pdf" target="_blank" rel="noopener">Résumé ⬇</a>
+          <a class="resume-link" href="https://sumedhlokhande.in/Sumedh_Lokhande_Resume_Updated.pdf">Résumé ⬇</a>
         </div>
         <p class="hero-meta">Based in <b>Hyderabad</b>, from <b>Maharashtra</b> · Any work mode, any location</p>
       </div>
@@ -801,7 +837,7 @@ footer .f-copy{color:#aebdd2;font-size:.98rem;margin:0}
           <p>A payment platform built the way real fintech teams build — with the <strong>honest gaps written down</strong>, not hidden. The full guide walks through the architecture, the decisions, and what would change at real scale.</p>
           <p>This is the same world I worked in at NPCI: payments that cannot go down, and infrastructure that has to prove it.</p>
           <div class="chips"><span class="chip">Kubernetes</span><span class="chip">Payments</span><span class="chip">Platform engineering</span></div>
-          <a class="open-link" href="https://sumedhlokhande.in/fintech/" target="_blank" rel="noopener">Open the project ↗</a>
+          <a class="open-link" href="https://sumedhlokhande.in/fintech/">Open the project ↗</a>
         </div></div></div>
       </article>
 
@@ -827,7 +863,7 @@ footer .f-copy{color:#aebdd2;font-size:.98rem;margin:0}
         <div class="project-body"><div class="project-inner"><div class="rule">
           <p>Production is down. The pager is buzzing. Now what? This lab drops you into a <strong>working terminal in your browser</strong> with 5 incident scenarios to diagnose and fix — the same way I teach on my YouTube channel: basics first, find the bottleneck, then the solution.</p>
           <div class="chips"><span class="chip">Incident response</span><span class="chip">Linux</span><span class="chip">Troubleshooting</span><span class="chip">Free</span></div>
-          <a class="open-link" href="https://sumedhlokhande.in/incident-room/" target="_blank" rel="noopener">Enter the Incident Room ↗</a>
+          <a class="open-link" href="https://sumedhlokhande.in/incident-room/">Enter the Incident Room ↗</a>
         </div></div></div>
       </article>
     </div>
@@ -870,7 +906,7 @@ footer .f-copy{color:#aebdd2;font-size:.98rem;margin:0}
         <div class="win-check" aria-hidden="true">✓</div>
         <h3>Production is back</h3>
         <p id="termWinText">payments-api is Running, 3/3 ready. Customers can pay again.</p>
-        <a href="https://sumedhlokhande.in/incident-room/" target="_blank" rel="noopener">Play 5 full incidents in the Incident Room ↗</a>
+        <a href="https://sumedhlokhande.in/incident-room/">Play 5 full incidents in the Incident Room ↗</a>
       </div>
     </div>
   </section>
@@ -1076,7 +1112,7 @@ footer .f-copy{color:#aebdd2;font-size:.98rem;margin:0}
         <a class="btn btn-ghost" href="mailto:sumedhkl30@gmail.com">sumedhkl30@gmail.com</a>
       </div>
       <div class="link-row">
-        <a href="https://sumedhlokhande.in" target="_blank" rel="noopener">sumedhlokhande.in</a>
+        <a href="https://sumedhlokhande.in">sumedhlokhande.in</a>
         <a href="https://github.com/rusu30" target="_blank" rel="noopener">GitHub</a>
         <a href="https://www.linkedin.com/in/sumedh-l-8ab91527b" target="_blank" rel="noopener">LinkedIn</a>
         <a href="https://www.youtube.com/@sumedhlokhande" target="_blank" rel="noopener">YouTube</a>
@@ -1088,32 +1124,32 @@ footer .f-copy{color:#aebdd2;font-size:.98rem;margin:0}
     <div class="wrap">
       <p class="f-intro"><b>Sumedh Keshavrao Lokhande</b> — SRE / Cloud / Platform Engineer based in Hyderabad, India. I also publish DevOps lessons as <em>Production Down Hai by Sumedh</em>.</p>
       <ul class="f-links">
-        <li><a href="https://sumedhlokhande.in/Sumedh_Lokhande_Resume_Updated.pdf" target="_blank" rel="noopener">Resume</a></li>
+        <li><a href="https://sumedhlokhande.in/Sumedh_Lokhande_Resume_Updated.pdf">Resume</a></li>
         <li><a href="mailto:sumedhkl30@gmail.com">Email</a></li>
         <li><a href="https://www.linkedin.com/in/sumedh-l-8ab91527b" target="_blank" rel="noopener">LinkedIn</a></li>
         <li><a href="https://github.com/rusu30" target="_blank" rel="noopener">GitHub</a></li>
-        <li><a href="https://sumedhlokhande.in/about/" target="_blank" rel="noopener">About</a></li>
-        <li><a href="https://sumedhlokhande.in/contact/" target="_blank" rel="noopener">Contact</a></li>
-        <li><a href="https://sumedhlokhande.in/blog/" target="_blank" rel="noopener">Blog</a></li>
-        <li><a href="https://sumedhlokhande.in/insights/" target="_blank" rel="noopener">Daily Signal</a></li>
-        <li><a href="https://sumedhlokhande.in/business-samples/" target="_blank" rel="noopener">Launch Your Website</a></li>
-        <li><a href="https://sumedhlokhande.in/work/" target="_blank" rel="noopener">Work</a></li>
-        <li><a href="https://sumedhlokhande.in/open-source/" target="_blank" rel="noopener">Open Source</a></li>
-        <li><a href="https://sumedhlokhande.in/insights/live-wire/" target="_blank" rel="noopener">Live Wire</a></li>
-        <li><a href="https://sumedhlokhande.in/incident-agent/" target="_blank" rel="noopener">Incident Agent</a></li>
-        <li><a href="https://sumedhlokhande.in/incident-room/" target="_blank" rel="noopener">Incident Room</a></li>
-        <li><a href="https://sumedhlokhande.in/game/" target="_blank" rel="noopener">Game</a></li>
-        <li><a href="https://sumedhlokhande.in/#freelance" target="_blank" rel="noopener">Hire Me</a></li>
-        <li><a href="https://sumedhlokhande.in/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a></li>
-        <li><a href="https://sumedhlokhande.in/terms/" target="_blank" rel="noopener">Terms</a></li>
-        <li><a href="https://sumedhlokhande.in/disclaimer/" target="_blank" rel="noopener">Disclaimer</a></li>
+        <li><a href="https://sumedhlokhande.in/about/">About</a></li>
+        <li><a href="https://sumedhlokhande.in/contact/">Contact</a></li>
+        <li><a href="https://sumedhlokhande.in/blog/">Blog</a></li>
+        <li><a href="https://sumedhlokhande.in/insights/">Daily Signal</a></li>
+        <li><a href="https://sumedhlokhande.in/business-samples/">Launch Your Website</a></li>
+        <li><a href="https://sumedhlokhande.in/work/">Work</a></li>
+        <li><a href="https://sumedhlokhande.in/open-source/">Open Source</a></li>
+        <li><a href="https://sumedhlokhande.in/insights/live-wire/">Live Wire</a></li>
+        <li><a href="https://sumedhlokhande.in/incident-agent/">Incident Agent</a></li>
+        <li><a href="https://sumedhlokhande.in/incident-room/">Incident Room</a></li>
+        <li><a href="https://sumedhlokhande.in/game/">Game</a></li>
+        <li><a href="https://sumedhlokhande.in/#freelance">Hire Me</a></li>
+        <li><a href="https://sumedhlokhande.in/privacy-policy/">Privacy Policy</a></li>
+        <li><a href="https://sumedhlokhande.in/terms/">Terms</a></li>
+        <li><a href="https://sumedhlokhande.in/disclaimer/">Disclaimer</a></li>
         <li><a href="https://youtube.com/@sumedhlokhande" target="_blank" rel="noopener">YouTube</a></li>
         <li><a href="https://www.instagram.com/monklife_teachings/" target="_blank" rel="noopener">Instagram</a></li>
         <li><a href="https://www.facebook.com/sumedh.lokhande.56/" target="_blank" rel="noopener">Facebook</a></li>
         <li><a href="https://x.com/Freak35868338" target="_blank" rel="noopener">X</a></li>
-        <li><a href="https://sumedhlokhande.in/fintech/" target="_blank" rel="noopener">Fintech Guide</a></li>
-        <li><a href="https://sumedhlokhande.in/insights/live-wire/" target="_blank" rel="noopener">Live News</a></li>
-        <li><a href="https://sumedhlokhande.in/insights/sports/" target="_blank" rel="noopener">Sports</a></li>
+        <li><a href="https://sumedhlokhande.in/fintech/">Fintech Guide</a></li>
+        <li><a href="https://sumedhlokhande.in/insights/live-wire/">Live News</a></li>
+        <li><a href="https://sumedhlokhande.in/insights/sports/">Sports</a></li>
       </ul>
       <p class="f-copy">© 2026 Sumedh Keshavrao Lokhande.</p>
     </div>
@@ -1981,7 +2017,7 @@ footer .f-copy{color:#aebdd2;font-size:.98rem;margin:0}
       ev.preventDefault();
       var lang = a.getAttribute('data-lang');
       var host = window.location.hostname;
-      var domains = ['', host, '.' + host.replace(/^www\./,'')];
+      var domains = ['', host, '.' + host.replace(/^www\\./,'')];
       domains.forEach(function(d){
         var base = 'googtrans=;path=/;expires=Thu, 01 Jan 1970 00:00:00 GMT' + (d ? ';domain=' + d : '');
         document.cookie = base;
