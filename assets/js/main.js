@@ -393,3 +393,13 @@
     a.insertAdjacentHTML('afterbegin',WA);
   });
 })();
+
+/* Motion design loader (29 Dec 2026): loads the approved design system on every page. */
+(function(){
+  if(window.__mdLoader) return; window.__mdLoader=true;
+  var v='20261229d';
+  var l=document.createElement('link'); l.rel='stylesheet'; l.href='/assets/css/motion-design.css?v='+v;
+  document.head.appendChild(l);
+  var sc=document.createElement('script'); sc.src='/assets/js/motion-design.js?v='+v; sc.defer=true;
+  document.head.appendChild(sc);
+})();
