@@ -286,9 +286,7 @@
           link.setAttribute('data-md-active', 'true');
           link.style.fontWeight = '700';
           link.style.boxShadow = 'inset 0 -3px 0 currentColor';
-          if (link.scrollIntoView && window.innerWidth < 720) {
-            try { link.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { /* older browser */ }
-          }
+          /* Start at Portfolio; never auto-centre (clips both edges). */
         } else if (link.getAttribute('data-md-active') === 'true') {
           link.removeAttribute('aria-current');
           link.removeAttribute('data-md-active');
@@ -298,6 +296,7 @@
       });
     }
     markActive();
+    scrollers.forEach(function (el) { try { el.scrollLeft = 0; } catch (e) {} });
     window.addEventListener('hashchange', markActive);
   }
 
@@ -387,15 +386,18 @@
   ];
 
   function nameLetters() {
-    var name = 'SUMEDH LOKHANDE';
-    return name.split('').map(function (ch, i) {
-      if (ch === ' ') return '<span class="md-letter" aria-hidden="true">&nbsp;</span>';
-      return '<span class="md-letter" aria-hidden="true" style="--i:' + i + '">' + ch + '</span>';
+    var offset = 0;
+    return ['SUMEDH', 'LOKHANDE'].map(function (word) {
+      var letters = word.split('').map(function (ch, i) {
+        return '<span class="md-letter" aria-hidden="true" style="--i:' + (offset + i) + '">' + ch + '</span>';
+      }).join('');
+      offset += word.length + 1;
+      return '<span class="md-name-line">' + letters + '</span>';
     }).join('');
   }
 
-  function bubble(iconName, label, depth) {
-    return '<span class="md-bubble" role="img" aria-label="' + esc(label) + '" title="' + esc(label) +
+  function bubble(iconName, label, depth, pos) {
+    return '<span class="md-bubble md-bubble-' + pos + '" role="img" aria-label="' + esc(label) + '" title="' + esc(label) +
       '" data-depth="' + depth + '"><span data-md-parallax style="display:block;transition:transform .25s ease-out">' +
       icon(iconName, 34) + '</span></span>';
   }
@@ -407,17 +409,19 @@
       { target: 3, suffix: '', label: 'Proof projects built and published' },
       { target: 13, suffix: '', label: 'DevOps lessons completed, hands-on' }
     ].map(function (c) {
-      return '<div class="md-counter"><strong data-md-count data-target="' + c.target +
-        '" data-suffix="' + c.suffix + '">0' + c.suffix + '</strong><span>' + esc(c.label) + '</span></div>';
+      return '<div class="md-counter"><strong class="md-counter-value" data-md-count data-target="' + c.target +
+        '" data-suffix="' + c.suffix + '">0' + c.suffix + '</strong>' +
+        '<span class="md-counter-label">' + esc(c.label) + '</span></div>';
     }).join('');
 
     var projects = PROJECTS.map(function (p, i) {
       var id = 'md-project-detail-' + i;
       return '<article class="md-project">' +
-        '<h3>' + esc(p.title) + '</h3><p>' + esc(p.summary) + '</p>' +
+        '<h3 class="md-project-title">' + esc(p.title) + '</h3>' +
+        '<p class="md-project-summary">' + esc(p.summary) + '</p>' +
         '<button type="button" class="md-btn" aria-expanded="false" aria-controls="' + id +
         '" data-md-expand>What is inside</button>' +
-        '<div id="' + id + '" hidden><ul>' +
+        '<div class="md-project-detail" id="' + id + '" hidden><ul>' +
         p.points.map(function (pt) { return '<li>' + esc(pt) + '</li>'; }).join('') +
         '</ul><p><a class="md-btn md-btn-primary" href="' + esc(p.href) + '"' +
         (p.external ? ' target="_blank" rel="noopener"' : '') + '>' + esc(p.linkText) + '</a></p></div>' +
@@ -448,26 +452,30 @@
         ? '<img src="' + esc(v.thumb) + '" alt="" loading="lazy" decoding="async" width="480" height="360" data-md-thumb>'
         : '<span data-md-thumb-fallback style="display:block">' + icon('youtube', 72) + '</span>';
       return '<a class="md-video-card" href="' + esc(v.href) + '" target="_blank" rel="noopener">' +
-        media + '<strong>' + esc(v.title) + '</strong><span>' + esc(v.note) + '</span></a>';
+        media + '<span class="md-video-body"><strong class="md-video-title">' + esc(v.title) +
+        '</strong><span class="md-video-meta">' + esc(v.note) + '</span></span></a>';
     }).join('');
 
     var socials = SOCIALS.map(function (s, i) {
       return '<a class="md-social" style="--i:' + i + '" href="' + esc(s.href) + '">' +
-        icon(s.icon, 36) + '<strong>' + esc(s.name) + '</strong><small>' + esc(s.handle) + '</small></a>';
+        '<span class="md-social-icon">' + icon(s.icon, 36) + '</span>' +
+        '<strong class="md-social-name">' + esc(s.name) + '</strong>' +
+        '<small class="md-social-handle">' + esc(s.handle) + '</small></a>';
     }).join('');
 
     var stages = [
-      ['Code', 105, 66], ['Plan', 182, 42], ['Build', 248, 72], ['Test', 272, 140],
-      ['Release', 338, 70], ['Deploy', 420, 42], ['Operate', 498, 74], ['Monitor', 468, 158]
+      ['Code', 92, 62], ['Plan', 168, 38], ['Build', 238, 66], ['Test', 252, 152],
+      ['Release', 352, 66], ['Deploy', 428, 38], ['Operate', 506, 62], ['Monitor', 462, 162]
     ].map(function (s, i) {
       return '<text class="md-stage" data-md-stage="' + i + '" x="' + s[1] + '" y="' + s[2] +
         '" text-anchor="middle">' + s[0] + '</text>';
     }).join('');
 
     var chips = TOOLS.map(function (t, i) {
-      return '<div class="md-tool-chip" style="--i:' + i + '" tabindex="0" role="img" aria-label="' +
-        esc(t[1]) + '. Drag to throw it." data-md-chip>' + icon(t[0], 30) +
-        '<span>' + esc(t[1]) + '</span></div>';
+      return '<div class="md-tool-chip" data-tool="' + esc(t[0]) + '" style="--i:' + i +
+        '" tabindex="0" role="img" aria-label="' + esc(t[1]) + '. Drag to throw it." data-md-chip>' +
+        '<span class="md-tool-symbol">' + icon(t[0], 30) + '</span>' +
+        '<span class="md-tool-name">' + esc(t[1]) + '</span></div>';
     }).join('');
 
     return '' +
@@ -482,42 +490,49 @@
 
     /* Hero */
     '<section class="md-hero" aria-label="Introduction" data-md-hero>' +
-      '<svg class="md-ribbon" viewBox="0 0 900 220" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+      '<svg class="md-ribbon" viewBox="0 0 900 220" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">' +
         '<defs><linearGradient id="md-ribbon-grad" x1="0" y1="0" x2="1" y2="0">' +
         '<stop offset="0" stop-color="#7c3aed"/><stop offset=".55" stop-color="#a855f7"/>' +
         '<stop offset="1" stop-color="#ec4899"/></linearGradient></defs>' +
         '<path d="M-20 150 C150 60 300 210 470 120 C640 30 760 170 920 80 L920 150 C760 240 640 100 470 190 C300 280 150 130 -20 220 Z" fill="url(#md-ribbon-grad)" opacity=".85"/>' +
       '</svg>' +
-      '<p class="md-role">SRE / Cloud / Platform Engineer</p>' +
-      '<h1 class="md-name" aria-label="Sumedh Lokhande">' + nameLetters() + '</h1>' +
-      '<img class="md-photo" src="/assets/img/sumedh-cutout.svg" alt="Sumedh Lokhande" loading="eager" decoding="async">' +
-      bubble('kubernetes', 'Kubernetes', 18) +
-      bubble('docker', 'Docker', 30) +
-      bubble('aws', 'AWS', 12) +
-      bubble('youtube', 'YouTube', 24) +
-      bubble('instagram', 'Instagram', 36) +
-      '<p>Production Kubernetes work for UPI, IMPS and RuPay payment systems at NPCI. ' +
-      'I fix broken systems, then teach the fix in simple language.</p>' +
-      '<p>' +
-        '<a class="md-btn md-btn-primary md-call-btn" href="tel:+918421920264">' + icon('phone', 20) + '<span>Call me</span></a> ' +
-        '<a class="md-btn" href="/work/">See my work</a>' +
-      '</p>' +
+      '<div class="md-hero-inner">' +
+        '<div class="md-hero-content">' +
+          '<p class="md-role">SRE / Cloud / Platform Engineer</p>' +
+          '<h1 class="md-name" aria-label="Sumedh Lokhande">' + nameLetters() + '</h1>' +
+          '<p class="md-hero-sub">Production Kubernetes work for UPI, IMPS and RuPay payment systems at NPCI. ' +
+          'I fix broken systems, then teach the fix in simple language.</p>' +
+          '<p class="md-hero-actions">' +
+            '<a class="md-btn md-btn-primary md-call-btn" href="tel:+918421920264">' + icon('phone', 20) + '<span>Call me</span></a>' +
+            '<a class="md-btn" href="/work/">See my work</a>' +
+          '</p>' +
+        '</div>' +
+        '<div class="md-photo-wrap">' +
+          '<img class="md-photo" src="/assets/img/sumedh-cutout.svg" width="720" height="698" ' +
+            'alt="Sumedh Lokhande" loading="eager" decoding="async">' +
+          bubble('kubernetes', 'Kubernetes', 18, 1) +
+          bubble('docker', 'Docker', 30, 2) +
+          bubble('aws', 'AWS', 12, 3) +
+          bubble('youtube', 'YouTube', 24, 4) +
+          bubble('instagram', 'Instagram', 36, 5) +
+        '</div>' +
+      '</div>' +
     '</section>' +
 
     /* Counters */
     '<section aria-label="Numbers"><div class="md-counters">' + counters + '</div></section>' +
 
     /* Projects */
-    '<section aria-label="Proof projects"><h2>Proof, not promises</h2>' +
+    '<section class="md-section" aria-label="Proof projects"><h2 class="md-section-title">Proof, not promises</h2>' +
       '<div class="md-projects">' + projects + '</div></section>' +
 
     /* Videos */
-    '<section aria-label="Videos"><h2>Watch me fix production</h2>' +
+    '<section class="md-section" aria-label="Videos"><h2 class="md-section-title">Watch me fix production</h2>' +
       '<div class="md-videos">' + videos + '</div></section>' +
 
     /* Terminal incident game */
-    '<section aria-label="Terminal incident game"><h2>Production is down. You fix it.</h2>' +
-      '<p>payments-api is in CrashLoopBackOff. Tap a command, or type your own kubectl.</p>' +
+    '<section class="md-section" aria-label="Terminal incident game"><h2 class="md-section-title">Production is down. You fix it.</h2>' +
+      '<p class="md-section-sub">payments-api is in CrashLoopBackOff. Tap a command, or type your own kubectl.</p>' +
       '<div class="md-terminal" data-md-terminal>' +
         '<div aria-hidden="true"><span>●</span> <span>●</span> <span>●</span> <span>incident — payments-api</span></div>' +
         '<div data-md-term-out aria-live="polite" style="white-space:pre-wrap;word-break:break-word"></div>' +
@@ -535,9 +550,9 @@
       '</div></section>' +
 
     /* Pod auto-heal demo */
-    '<section aria-label="Kubernetes self-healing demo" data-md-pods-section>' +
-      '<h2>Kubernetes heals itself. Try to break it.</h2>' +
-      '<p>Deployment <strong>payments-api</strong> — READY <strong data-md-ready>3/3</strong>. ' +
+    '<section class="md-section" aria-label="Kubernetes self-healing demo" data-md-pods-section>' +
+      '<h2 class="md-section-title">Kubernetes heals itself. Try to break it.</h2>' +
+      '<p class="md-section-sub">Deployment <strong>payments-api</strong> — READY <strong data-md-ready>3/3</strong>. ' +
       'Kill a pod and watch the ReplicaSet bring a fresh one back.</p>' +
       '<div class="md-pods" data-md-pods></div>' +
       '<p><button type="button" class="md-btn" data-md-pods-reset>Reset demo</button></p>' +
@@ -545,22 +560,24 @@
     '</section>' +
 
     /* Socials */
-    '<section aria-label="Find me everywhere"><h2>Find me everywhere</h2>' +
+    '<section class="md-section" aria-label="Find me everywhere"><h2 class="md-section-title">Find me everywhere</h2>' +
       '<div class="md-socials">' + socials + '</div></section>' +
 
     /* Tools physics box + DevOps watermark */
-    '<section aria-label="Tools I work with"><h2>Tools I work with</h2>' +
-      '<p>Drag a tool and throw it. They never settle — like a real cluster.</p>' +
+    '<section class="md-section" aria-label="Tools I work with"><h2 class="md-section-title">Tools I work with</h2>' +
+      '<p class="md-section-sub">Drag a tool and throw it. They never settle — like a real cluster.</p>' +
       '<div class="md-tools" data-md-tools style="position:relative;overflow:hidden;min-height:min(72vh,520px)">' +
         '<svg class="md-devops-watermark" viewBox="0 0 600 220" preserveAspectRatio="xMidYMid meet" ' +
-          'aria-hidden="true" focusable="false" ' +
-          'style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">' +
+          'aria-hidden="true" focusable="false">' +
+          '<defs><linearGradient id="md-devops-grad" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0" stop-color="#facc15"/><stop offset=".48" stop-color="#facc15"/>' +
+          '<stop offset=".52" stop-color="#60a5fa"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs>' +
           '<path data-md-infinity d="M300 110 C360 30 470 30 520 75 C570 120 520 190 450 190 ' +
             'C380 190 340 150 300 110 C260 70 220 30 150 30 C80 30 30 80 55 130 ' +
             'C80 180 160 195 220 165 C260 145 280 130 300 110 Z" fill="none" ' +
-            'stroke="currentColor" stroke-width="10" stroke-linejoin="round" opacity=".28"/>' +
-          '<text x="148" y="128" text-anchor="middle" font-size="36" font-weight="800" fill="#eab308">DEV</text>' +
-          '<text x="452" y="128" text-anchor="middle" font-size="36" font-weight="800" fill="#2563eb">OPS</text>' +
+            'stroke="url(#md-devops-grad)" stroke-width="30" stroke-linejoin="round" opacity=".5"/>' +
+          '<text class="md-devops-dev" x="150" y="126" text-anchor="middle">DEV</text>' +
+          '<text class="md-devops-ops" x="452" y="126" text-anchor="middle">OPS</text>' +
           stages +
           '<circle data-md-dot r="8" cx="300" cy="110" fill="#f59e0b"/>' +
         '</svg>' + chips +
@@ -1159,7 +1176,7 @@
         el.style.left = '0';
         el.style.top = '0';
         el.style.zIndex = '2';
-        el.style.maxWidth = '48%';
+        el.style.maxWidth = '72%';
         el.style.touchAction = 'none';
         el.style.cursor = 'grab';
         el.style.willChange = 'transform';
