@@ -1,0 +1,110 @@
+{
+ "index.html": {
+  "title": "Sumedh Lokhande | SRE, Cloud &amp; Platform Engineer — Hyderabad",
+  "description": "Sumedh Lokhande is an SRE and Platform Engineer in Hyderabad with 5 years of DevOps experience — Kubernetes, AWS, Terraform and CI/CD. Immediately available.",
+  "canonical": "https://sumedhlokhande.in/",
+  "og_title": "Sumedh Lokhande | SRE, Cloud &amp; Platform Engineer",
+  "og_image": "https://sumedhlokhande.in/assets/img/sumedh-og.jpg",
+  "h1_count": 1,
+  "twitter_card": "summary_large_image"
+ },
+ "work/index.html": {
+  "title": "Work &amp; Proof | Sumedh Lokhande — SRE / Platform Engineer",
+  "description": "Proof of work by Sumedh Lokhande: open-source PRs, Kubernetes incident agent, YouTube tutorials, blog and Live Wire automation. Immediately available.",
+  "canonical": "https://sumedhlokhande.in/work/",
+  "og_title": "Work &amp; Proof | Sumedh Lokhande",
+  "og_image": "https://sumedhlokhande.in/assets/img/sumedh-og.jpg",
+  "h1_count": 1,
+  "twitter_card": "summary_large_image"
+ },
+ "blog/index.html": {
+  "title": "Production Down Hai Blog | DevOps, Kubernetes &amp; SRE",
+  "description": "Practical DevOps, Kubernetes and SRE troubleshooting by Sumedh Lokhande: CrashLoopBackOff, OOMKilled, CI/CD, Terraform, interview preparation.",
+  "canonical": "https://sumedhlokhande.in/blog/",
+  "og_title": "Production Down Hai Blog | DevOps, Kubernetes &amp; SRE",
+  "og_image": "https://sumedhlokhande.in/assets/img/sumedh-og.jpg",
+  "h1_count": 1,
+  "twitter_card": "summary_large_image"
+ },
+ "insights/index.html": {
+  "title": "Daily Signal | Live News, Sports & Markets — Sumedh Lokhande",
+  "description": "Original, source-linked explainers on global markets, crypto, forex, politics and entertainment by Sumedh Lokhande.",
+  "canonical": "https://sumedhlokhande.in/insights/",
+  "og_title": "Daily Signal | Live News, Sports & Markets — Sumedh Lokhande",
+  "og_image": "https://sumedhlokhande.in/assets/img/sumedh-og.jpg",
+  "h1_count": 1,
+  "twitter_card": "summary_large_image"
+ },
+ "business-samples/index.html": {
+  "title": "Website + Billing Software for Small Business | Samples &amp; Prices",
+  "description": "Professional website from ₹9,999 and billing software for hotels, cafés, shops and clinics. See live samples first. By Sumedh Lokhande.",
+  "canonical": "https://sumedhlokhande.in/business-samples/",
+  "og_title": "Website + Billing Software for Small Business | Samples &amp; Prices",
+  "og_image": "https://sumedhlokhande.in/assets/img/sumedh-og.jpg",
+  "h1_count": 1,
+  "twitter_card": "summary_large_image"
+ },
+ "contact/index.html": {
+  "title": "Contact | Sumedh Lokhande — SRE / Platform Engineer",
+  "description": "Contact Sumedh Lokhande for SRE, Platform and Cloud Engineering opportunities, DevOps collaboration or feedback on Production Down Hai.",
+  "canonical": "https://sumedhlokhande.in/contact/",
+  "og_title": "Contact | Sumedh Lokhande — SRE / Platform Engineer",
+  "og_image": "https://sumedhlokhande.in/assets/img/sumedh-og.jpg",
+  "h1_count": 1,
+  "twitter_card": "summary_large_image"
+ },
+ "about/index.html": {
+  "title": "About | Sumedh Lokhande — SRE / Platform Engineer",
+  "description": "About Sumedh Keshavrao Lokhande, an SRE, Cloud and Platform Engineer based in Hyderabad, India, with 5 years of DevOps and cloud experience.",
+  "canonical": "https://sumedhlokhande.in/about/",
+  "og_title": "About | Sumedh Lokhande — SRE / Platform Engineer",
+  "og_image": "https://sumedhlokhande.in/assets/img/sumedh-og.jpg",
+  "h1_count": 1,
+  "twitter_card": "summary_large_image"
+ },
+ "incident-room/index.html": {
+  "title": "Production Down Hai: Incident Room — Free Kubernetes Lab",
+  "description": "Free Kubernetes incident lab in your browser: fix real production problems in a terminal. Basics, Find the Bottleneck, Solution. By Sumedh Lokhande.",
+  "canonical": "https://sumedhlokhande.in/incident-room/",
+  "og_title": "Production Down Hai: Incident Room — Free Kubernetes Lab",
+  "og_image": "https://sumedhlokhande.in/assets/img/sumedh-og.jpg",
+  "h1_count": 1,
+  "twitter_card": "summary_large_image"
+ },
+ "fintech/index.html": {
+  "title": "Fintech Payment Platform — Step by Step | Sumedh Lokhande",
+  "description": "Mock fintech payment platform built end to end: Docker, Kubernetes, Helm, Argo CD, Prometheus/Grafana, Terraform — step by step with real screenshots.",
+  "canonical": "https://sumedhlokhande.in/fintech/",
+  "og_title": "Fintech Payment Platform — Step by Step | Sumedh Lokhande",
+  "og_image": "https://sumedhlokhande.in/fintech/images/architecture-diagram.svg",
+  "h1_count": 1,
+  "twitter_card": "summary_large_image"
+ },
+ "insights/live-wire/index.html": {
+  "title": "Live Wire: Hourly News Headlines | Sumedh Lokhande Insights",
+  "description": "Hourly auto-updated world, business, technology, cricket, football and entertainment headlines with source links.",
+  "canonical": "https://sumedhlokhande.in/insights/live-wire/",
+  "og_title": "Live Wire: Hourly News Headlines | Sumedh Lokhande Insights",
+  "og_image": "https://sumedhlokhande.in/assets/img/sumedh-og.jpg",
+  "h1_count": 1,
+  "twitter_card": "summary_large_image"
+ },
+ "blog/kubernetes-cpu-throttling/index.html": {
+  "title": "Kubernetes CPU Throttling Fix: Limits, Requests &amp; nr_throttled",
+  "description": "Pod Running, CPU graph low, app slow? Check Kubernetes CPU throttling with nr_throttled and Prometheus, then fix CPU limits safely step by step.",
+  "canonical": "https://sumedhlokhande.in/blog/kubernetes-cpu-throttling/",
+  "og_title": "Kubernetes Tutorial: CPU Throttling — Requests, Limits and the Real Bottleneck",
+  "og_image": "https://sumedhlokhande.in/assets/img/sumedh-og.jpg",
+  "h1_count": 1,
+  "twitter_card": "summary_large_image"
+ },
+ "blog/devops-zero-to-hero-masterclass/index.html": {
+  "title": "DevOps Full Course for Beginners: Docker, Kubernetes, AWS &amp; CI/CD",
+  "description": "Complete DevOps masterclass in one guide: Docker, Kubernetes, AWS and CI/CD — what each tool is, why companies use it, and practical steps to production.",
+  "canonical": "https://sumedhlokhande.in/blog/devops-zero-to-hero-masterclass/",
+  "og_title": "DevOps Full Course: Zero to Hero Masterclass — Code to Production, Step by Step",
+  "og_image": "https://sumedhlokhande.in/assets/img/sumedh-og.jpg",
+  "h1_count": 1,
+  "twitter_card": "summary_large_image"
+ }
+}

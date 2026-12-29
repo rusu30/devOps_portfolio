@@ -19,7 +19,7 @@ from pathlib import Path
 
 IST = timezone(timedelta(hours=5, minutes=30))
 PER_FEED = 6
-CACHE_V = "20261229b"
+CACHE_V = "20261229e"
 
 
 def gnews(query):
@@ -32,8 +32,8 @@ def gnews(query):
 FEEDS = [
     ("World", [("BBC News", "https://feeds.bbci.co.uk/news/world/rss.xml"),
                ("Google News", gnews("world news"))]),
-    ("India & Business", [("BBC News", "https://feeds.bbci.co.uk/news/business/rss.xml"),
-                          ("Google News", gnews("India business Sensex Nifty"))]),
+    ("India & Business", [("Google News", gnews("India business Sensex Nifty")),
+                          ("BBC News", "https://feeds.bbci.co.uk/news/business/rss.xml")]),
     ("Technology & AI", [("BBC News", "https://feeds.bbci.co.uk/news/technology/rss.xml"),
                          ("Google News", gnews("technology artificial intelligence India"))]),
     ("Cricket", [("BBC Sport", "https://feeds.bbci.co.uk/sport/cricket/rss.xml"),

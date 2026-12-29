@@ -4,20 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kubernetes CPU Throttling Fix: Limits, Requests &amp; nr_throttled</title>
-<meta name="description" content="Kubernetes Pod Running and CPU graph low, but the app is slow? Check CPU throttling: read the CPU limit, nr_throttled in cpu.stat and the throttling percent in Prometheus, then fix the limit safely.">
+<meta name="description" content="Pod Running, CPU graph low, app slow? Check Kubernetes CPU throttling with nr_throttled and Prometheus, then fix CPU limits safely step by step.">
 <link rel="canonical" href="https://sumedhlokhande.in/blog/kubernetes-cpu-throttling/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Kubernetes Tutorial: CPU Throttling — Requests, Limits and the Real Bottleneck">
-<meta property="og:description" content="Kubernetes Pod Running and CPU graph low, but the app is slow? Check CPU throttling: read the CPU limit, nr_throttled in cpu.stat and the throttling percent in Prometheus, then fix the limit safely.">
+<meta property="og:description" content="Pod Running, CPU graph low, app slow? Check Kubernetes CPU throttling with nr_throttled and Prometheus, then fix CPU limits safely step by step.">
 <meta property="og:url" content="https://sumedhlokhande.in/blog/kubernetes-cpu-throttling/">
 <meta property="og:site_name" content="Sumedh Lokhande">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/css/style.css">
 <meta name="google-site-verification" content="zv1_FUy6rTaJsyBn-XqstAYFnoBIyPIShOaRWiTeeMc">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-PQ7GT63FR8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PQ7GT63FR8');</script>
-<meta property="og:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"><meta name="twitter:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"></head><body>
+<meta property="og:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"><meta name="twitter:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Kubernetes CPU Throttling Fix: Limits, Requests & nr_throttled", "description": "Pod Running, CPU graph low, app slow? Check Kubernetes CPU throttling with nr_throttled and Prometheus, then fix CPU limits safely step by step.", "author": {"@type": "Person", "name": "Sumedh Lokhande", "url": "https://sumedhlokhande.in/"}, "publisher": {"@type": "Person", "name": "Sumedh Lokhande"}, "datePublished": "2026-12-28", "mainEntityOfPage": "https://sumedhlokhande.in/blog/kubernetes-cpu-throttling/", "image": "https://sumedhlokhande.in/assets/img/sumedh-og.jpg"}</script>
+</head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap nav">
 <a class="brand" href="../../index.html">Sumedh <span>Lokhande</span></a>
