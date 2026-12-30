@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubernetes Tutorial: Node NotReady Fix — Kubelet, DiskPressure and Heartbeat</title>
+<meta name="description" content="Kubernetes tutorial for Node NotReady: read kubelet heartbeat, Ready condition, DiskPressure, MemoryPressure, taints and eviction, then fix the root cause and verify the node returns to Ready, step by step.">
+<link rel="canonical" href="https://sumedhlokhande.in/blog/kubernetes-node-notready/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Kubernetes Tutorial: Node NotReady Fix — Kubelet, DiskPressure and Heartbeat">
+<meta property="og:description" content="Kubernetes tutorial for Node NotReady: read kubelet heartbeat, Ready condition, DiskPressure, MemoryPressure, taints and eviction, then fix the root cause and verify the node returns to Ready, step by step.">
+<meta property="og:url" content="https://sumedhlokhande.in/blog/kubernetes-node-notready/">
+<meta property="og:site_name" content="Sumedh Lokhande">
+<meta property="article:published_time" content="2026-12-30">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Kubernetes Tutorial: Node NotReady Fix — Kubelet, DiskPressure and Heartbeat">
+<meta name="twitter:description" content="Kubernetes tutorial for Node NotReady: read kubelet heartbeat, Ready condition, DiskPressure, MemoryPressure, taints and eviction, then fix the root cause and verify the node returns to Ready, step by step.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<meta name="google-site-verification" content="zv1_FUy6rTaJsyBn-XqstAYFnoBIyPIShOaRWiTeeMc">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PQ7GT63FR8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PQ7GT63FR8');</script>
+<meta property="og:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"><meta name="twitter:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap nav">
+<a class="brand" href="../../index.html">Sumedh <span>Lokhande</span></a>
+<button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+<nav class="menu" id="menu" aria-label="Main navigation">
+<a href="../../index.html">Home</a>
+<a href="../../blog/index.html" aria-current="page">Blog</a>
+<a href="../../insights/index.html">Insights</a>
+<a href="../../open-source/index.html">Contribution to Open Source</a>
+<a href="../../about/index.html">About</a>
+<a href="../../contact/index.html">Contact</a>
+<a class="btn primary" href="https://sumedhlokhande.in/">View My Portfolio</a>
+</nav></div></header><main id="main"><article class="article">
+<p class="tag">Kubernetes • Troubleshooting</p>
+<h1>Kubernetes Tutorial: Node NotReady Fix — Kubelet, DiskPressure and Heartbeat</h1>
+<p class="meta">By Sumedh Lokhande • 30 Dec 2026 • Basics → Find the Bottleneck → Solution</p>
+<p><strong>Watch the full practical video:</strong> <a href="https://youtu.be/e4zfNDoJagU">Kubernetes Tutorial Hindi | Node NotReady Fix — Kubelet Down, Disk Full</a></p>
+<h2>What Kubernetes nodes and kubelet are</h2>
+<p>Kubernetes is a container orchestration system. It schedules containers into Pods, keeps the desired number of Pods running, restarts failed containers, gives Pods stable networking through Services, and lets platform teams run the same workload across many machines without manually logging in to each server. A Deployment declares the desired state of an application, and Kubernetes controllers continuously work to make the real state match that declaration.</p>
+<p>A node is a worker machine, virtual or physical, where Pods actually run. On every node, an agent called the kubelet runs the Pods assigned to that node and reports the node&#x27;s health back to the control plane. That report is the node&#x27;s status: conditions such as <code>Ready</code>, <code>MemoryPressure</code>, <code>DiskPressure</code> and <code>PIDPressure</code>, plus capacity, addresses and images. The kubelet updates this status regularly, which works like a heartbeat. If the heartbeat stops, Kubernetes stops trusting the node.</p>
+<p>The <code>Ready</code> condition is the headline. <code>Ready=True</code> means the node is healthy and can accept Pods. <code>Ready=False</code> means the kubelet is reporting that the node is not ready. <code>Ready=Unknown</code> means the control plane has not received a fresh status, so it cannot tell. In <code>kubectl get nodes</code>, both False and Unknown usually show as <code>NotReady</code>.</p>
+<h2>A short history of Kubernetes and node health</h2>
+<p>Kubernetes grew out of lessons Google learned from Borg, its internal cluster management system. Google open-sourced Kubernetes in June 2014. Kubernetes 1.0 was released in 2015, and the project became a founding project of the Cloud Native Computing Foundation. Today Kubernetes is maintained by a large open-source community under the CNCF, with contributions from cloud providers, vendors and independent engineers.</p>
+<p>From the beginning, Kubernetes was designed to assume machines fail. That is why node health is not a one-time check: the kubelet keeps posting status, the node controller watches those updates, and taints are applied automatically when a node becomes unreachable or not ready. The <code>node.kubernetes.io/not-ready</code> and <code>node.kubernetes.io/unreachable</code> taints use the <code>NoExecute</code> effect, which stops new Pods from landing there and starts evicting existing Pods after their toleration expires. The default toleration added to Pods for these taints is <code>tolerationSeconds: 300</code>, five minutes, unless you change it.</p>
+<p>That design explains this failure. The cluster is not broken; it is protecting your workload from a node it no longer trusts. Your job is to find why the node lost trust, fix that root cause, and prove the node is Ready again.</p>
+<h2>The issue: node1 NotReady, Pods at risk</h2>
+<p>In the demo used in the video, the namespace is <code>production</code>, the Deployment is <code>web</code>, and the node is <code>node1</code>. The first command is:</p>
+<pre><code>
+kubectl get nodes -o wide
+</code></pre>
+<p>Meaning: list all nodes with extra detail. The important output is:</p>
+<pre><code>
+NAME    STATUS     ROLES    AGE   VERSION
+node1   NotReady   &lt;none&gt;   42d   v1.30.x
+node2   Ready      &lt;none&gt;   42d   v1.30.x
+</code></pre>
+<p>Only <code>node1</code> is sick. The rest of the cluster is Ready, so this is a single-node problem, not a cluster-wide outage. Do not panic-drain first. Read the node.</p>
+<h2>Why this happens</h2>
+<p>There are several common causes, and they should be checked in order.</p>
+<p>First, the kubelet may have stopped posting node status. Events such as <code>Kubelet stopped posting node status</code> or <code>NodeStatusUnknown</code> mean the control plane is not receiving fresh updates. The kubelet service may be down, stuck, out of resources, or unable to reach the API server.</p>
+<p>Second, disk pressure. When a node&#x27;s disk fills up, the kubelet sets <code>DiskPressure=True</code>. A full disk can break image pulls, container logs, and the kubelet itself. Old container images, unbounded logs and leftover data are the usual suspects.</p>
+<p>Third, memory pressure or PID pressure. <code>MemoryPressure=True</code> means the node is low on memory and the kubelet may evict Pods to protect itself. <code>PIDPressure=True</code> means too many processes are running on the node.</p>
+<p>Fourth, the machine or network itself may be gone: a crashed VM, a dead host, a broken network path. Then the node usually goes <code>Unknown</code>, because no status arrives at all.</p>
+<p>Fifth, certificate or clock problems can make the kubelet unable to talk to the API server, which again looks like a missing heartbeat.</p>
+<h2>When it happens in real production</h2>
+<p>This failure often appears quietly. A disk fills slowly with logs or images for weeks, then crosses the threshold during a traffic spike. Or a node is patched, the kubelet does not come back cleanly, and nobody notices until Pods start evicting five minutes later.</p>
+<p>The dangerous part is the eviction timer. Once the not-ready taint is applied, Pods without a longer toleration are evicted after the default 300 seconds. If the remaining nodes have no room, those Pods stay Pending. If a service has no PodDisruptionBudget, too many replicas can move at once. Reading conditions early is what keeps a sick node from becoming an outage.</p>
+<h2>Symptoms to look for</h2>
+<ul>
+<li><code>kubectl get nodes</code> shows <code>NotReady</code> for one or more nodes.</li>
+<li><code>kubectl describe node</code> shows <code>Ready=False</code> or <code>Ready=Unknown</code>.</li>
+<li>Conditions show <code>DiskPressure=True</code>, <code>MemoryPressure=True</code> or <code>PIDPressure=True</code>.</li>
+<li>Events contain <code>Kubelet stopped posting node status</code> or <code>NodeStatusUnknown</code>.</li>
+<li>Pods on that node show <code>Terminating</code>, <code>Unknown</code> or get evicted to other nodes.</li>
+<li>New Pods avoid the node because of the <code>node.kubernetes.io/not-ready</code> taint.</li>
+</ul>
+<h2>Find the bottleneck step by step</h2>
+<h3>Step 1: Read the node summary</h3>
+<pre><code>
+kubectl get nodes -o wide
+</code></pre>
+<p>Meaning: which nodes are NotReady, and is it one node or all of them? One node points at that machine. All nodes point at the control plane or network.</p>
+<h3>Step 2: Read conditions and events</h3>
+<pre><code>
+kubectl describe node node1
+</code></pre>
+<p>Meaning: read the <code>Conditions</code> section and the <code>Events</code> at the bottom. In the demo: <code>Ready=False</code>, <code>DiskPressure=True</code>, <code>MemoryPressure=False</code>, <code>PIDPressure=False</code>, with an event saying the kubelet stopped posting node status. That combination points at the disk, not memory.</p>
+<p><code>NotReady</code> versus <code>Unknown</code> matters here. NotReady means the kubelet is reporting a problem. Unknown means no fresh report is arriving at all, so check the machine, network and kubelet service first.</p>
+<h3>Step 3: See which Pods are affected</h3>
+<pre><code>
+kubectl get pods -A -o wide --field-selector spec.nodeName=node1
+</code></pre>
+<p>Meaning: list Pods in all namespaces that are assigned to <code>node1</code>, with the node column shown. In the demo, the <code>web</code> Pods in <code>production</code> are affected. Know the blast radius before you touch anything.</p>
+<h3>Step 4: Check pressure on the node itself</h3>
+<p>If you have node access, run these on the node:</p>
+<pre><code>
+systemctl status kubelet
+journalctl -u kubelet
+df -h
+free -h
+crictl ps
+</code></pre>
+<p>Meaning: is the kubelet service running, what do its logs say, how full is the disk, how much memory is free, and what containers does the runtime see? In the demo, <code>df -h</code> proves the disk is full.</p>
+<p>Warning: on a managed cluster (EKS, GKE, AKS and similar), you usually do not log in to nodes. Use the provider console and node diagnostics instead, and replace the node through the provider&#x27;s node pool controls if needed. Do not fight the provider&#x27;s automation.</p>
+<h3>Step 5: Confirm room and disruption safety</h3>
+<p>Before fixing, confirm the other nodes have room for Pods to move, and check PodDisruptionBudgets for the affected services. Never drain first in a panic: drain is a maintenance tool, not a first response to an unknown failure.</p>
+<h2>The fix: clean the disk safely, restart kubelet</h2>
+<p>In the demo the root cause is a full disk, so the fix is a safe cleanup, not random deletion. On the node:</p>
+<pre><code>
+crictl rmi --prune
+journalctl --vacuum-time=7d
+systemctl restart kubelet
+</code></pre>
+<p>Meaning: <code>crictl rmi --prune</code> removes container images that no container is using. <code>journalctl --vacuum-time=7d</code> trims old journal logs. <code>systemctl restart kubelet</code> restarts the kubelet so it posts fresh node status.</p>
+<p>Safety rules: find what ate the disk before deleting anything. Never delete random files, application data, or container storage by hand. On managed clusters, follow the provider&#x27;s documented node repair or replacement flow instead of manual cleanup.</p>
+<h2>Verify: node Ready, Pods Running</h2>
+<pre><code>
+kubectl get nodes -o wide
+</code></pre>
+<p><code>node1</code> should return to <code>Ready</code>. That is the first proof the kubelet heartbeat is back and the not-ready taint is removed.</p>
+<pre><code>
+kubectl get pods -n production -o wide
+kubectl get deployment web -n production
+</code></pre>
+<p>The <code>web</code> Pods should be <code>4/4 Running</code> and the Deployment <code>4/4 Ready</code>. If the node was cordoned for maintenance, open it again:</p>
+<pre><code>
+kubectl uncordon node1
+</code></pre>
+<p>Meaning: allow new Pods to schedule on <code>node1</code> again. Cordon stops new Pods only; drain also evicts existing Pods safely, respecting PodDisruptionBudgets. The correct maintenance order is cordon and drain before the work, uncordon after it — never drain first during an unexplained incident.</p>
+<h2>Prevent it next time</h2>
+<ul>
+<li>Alert on <code>NodeNotReady</code> and on <code>DiskPressure</code>/<code>MemoryPressure</code> conditions, not only on Pod failures.</li>
+<li>Monitor node disk usage and set log rotation and image garbage-collection thresholds before the disk fills.</li>
+<li>Keep PodDisruptionBudgets on important services so evictions cannot take every replica at once.</li>
+<li>Set tolerations deliberately: the default 300-second eviction may be too fast or too slow for your service.</li>
+<li>Spread replicas across nodes with topology spread constraints or anti-affinity, so one sick node cannot hold every replica.</li>
+<li>On managed clusters, enable provider node auto-repair where available and test node replacement before you need it.</li>
+</ul>
+<h2>Checklist</h2>
+<ol>
+<li><code>kubectl get nodes -o wide</code> — which node is NotReady, one or all?</li>
+<li><code>kubectl describe node node1</code> — read Ready, DiskPressure, MemoryPressure, PIDPressure and events.</li>
+<li><code>kubectl get pods -A -o wide --field-selector spec.nodeName=node1</code> — who is affected?</li>
+<li>On the node (or provider console): kubelet status and logs, <code>df -h</code>, <code>free -h</code>, <code>crictl ps</code> — fix the root cause safely.</li>
+<li>Verify <code>Ready</code> and Pods Running; <code>kubectl uncordon node1</code> if it was cordoned.</li>
+</ol>
+<h2>Interview Q&amp;A</h2>
+<p><strong>Q1. What does the Ready condition mean?</strong> The kubelet continuously posts node status to the control plane. <code>Ready=True</code> means the node is healthy and can take Pods. <code>Ready=False</code> or <code>Unknown</code> means the node cannot be trusted, so new Pods are kept away by taints.</p>
+<p><strong>Q2. What is the difference between NotReady and Unknown?</strong> NotReady means the kubelet is reporting that the node is not ready, for example due to disk pressure. Unknown means the control plane is not receiving fresh status at all, for example a dead machine or broken network. Both get taints, but the investigation direction is different.</p>
+<p><strong>Q3. What is the difference between cordon and drain?</strong> Cordon only stops new Pods from scheduling on the node; existing Pods keep running. Drain cordons the node and evicts existing Pods safely, respecting PodDisruptionBudgets. Drain before maintenance, uncordon after it.</p>
+<h2>Official references</h2>
+<ul>
+<li>Node status and conditions: <a href="https://kubernetes.io/docs/concepts/architecture/nodes/#node-status">https://kubernetes.io/docs/concepts/architecture/nodes/#node-status</a></li>
+<li>Taints and tolerations: <a href="https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/">https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/</a></li>
+<li>Safely drain a node: <a href="https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/">https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/</a></li>
+<li>Node pressure eviction: <a href="https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/">https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/</a></li>
+<li>PodDisruptionBudgets: <a href="https://kubernetes.io/docs/tasks/run-application/configure-pdb/">https://kubernetes.io/docs/tasks/run-application/configure-pdb/</a></li>
+<li>kubectl reference: <a href="https://kubernetes.io/docs/reference/kubectl/">https://kubernetes.io/docs/reference/kubectl/</a></li>
+</ul>
+<p>If your cluster has ever shown a node NotReady, comment with your real issue — the next video will be on that issue.</p>
+<p>— Sumedh Lokhande</p>
+</article></main>
+<footer><div class="wrap">
+<p><strong>Production Down Hai by Sumedh</strong> — DevOps, Kubernetes and SRE lessons in simple Hinglish and clear English.</p>
+<div class="links">
+<a href="../../blog/index.html">Blog</a><a href="../../about/index.html">About</a><a href="../../contact/index.html">Contact</a>
+<a href="../../privacy-policy/index.html">Privacy Policy</a><a href="../../terms/index.html">Terms</a><a href="../../disclaimer/index.html">Disclaimer</a>
+<a href="https://youtube.com/@sumedhlokhande">YouTube</a><a href="https://github.com/rusu30">GitHub</a><a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a>
+</div><p>© <span data-year>2026</span> Sumedh Keshavrao Lokhande. Ghabrao mat. Pehle logs dekho.</p>
+</div></footer>
+<script src="../../assets/js/main.js?v=20261229c" defer></script>
+</body></html>
