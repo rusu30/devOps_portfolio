@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b7a3e">
+<link rel="manifest" href="manifest.json">
+<title>Billing</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sample">SAMPLE</div>
+<div class="topbar"><b id="bizTop">Billing</b><span><a href="index.html">Website</a></span></div>
+<div class="wrap">
+  <section class="panel" id="leftPanel">
+    <h2 style="margin-top:0">Items — tap to add</h2>
+    <input id="search" placeholder="Search item...">
+    <div class="items" id="itemGrid"></div>
+    <h2>Add custom item</h2>
+    <div class="row">
+      <div><label>Item name</label><input id="customName" placeholder="e.g. Paneer 200g"></div>
+      <div><label>Price</label><input id="customPrice" type="number" min="0" placeholder="0"></div>
+    </div>
+    <div class="act"><button class="b-save" onclick="addCustom()">+ Add Item</button></div>
+    <div class="daily" id="dailyBox"></div>
+    <h2>Saved bills (this device)</h2>
+    <div class="hist" id="history"></div>
+  </section>
+
+  <section class="panel" id="billPanel">
+    <h2 style="margin-top:0" id="billBiz"></h2>
+    <div id="billMeta" style="line-height:1.7"></div>
+    <label class="no-print">Customer name</label>
+    <input id="customer" class="no-print" placeholder="Customer name (optional)">
+    <div id="custLine" style="margin-top:8px;font-weight:700"></div>
+    <table>
+      <thead><tr><th>Item</th><th>Qty</th><th>Amount</th></tr></thead>
+      <tbody id="billRows"></tbody>
+    </table>
+    <div id="breakdown" style="text-align:right;line-height:1.8;margin-top:10px"></div>
+    <div class="total" id="grandTotal"></div>
+    <label class="no-print">Customer mobile (WhatsApp bill sathi)</label>
+    <input id="custPhone" class="no-print" type="tel" inputmode="tel" placeholder="10-digit mobile (optional)">
+    <label class="no-print">Payment</label>
+    <select id="payMode" class="no-print"><option>Cash</option><option>UPI</option><option>Card</option><option>Udhar / Credit</option></select>
+    <div id="payLine" style="text-align:right;font-weight:700;margin-top:6px"></div>
+    <label class="no-print">Discount (₹)</label>
+    <input id="discount" class="no-print" type="number" min="0" value="0">
+    <div class="act no-print">
+      <button class="b-save" onclick="saveBill()">Save Bill</button>
+      <button class="b-print" onclick="window.print()">Print Bill</button>
+      <button class="b-wa" onclick="waBill()">WhatsApp Bill</button>
+      <button class="b-clear" onclick="clearBill()">New Bill</button>
+    </div>
+    <p style="margin-top:14px;text-align:center">Thank you! Visit again 🙏</p>
+  </section>
+</div>
+<div class="sticky-total no-print"><span id="stickyTotal">TOTAL: ₹0.00</span><button onclick="document.getElementById('billPanel').scrollIntoView({behavior:'smooth'})">Bill Bagha ↓</button></div>
+<script src="config.js"></script>
+<script>
+const C = window.CLIENT, cur = C.currency;
+let cart = {}; // name -> {price, qty}
+document.title = C.businessName + " — Billing";
+bizTop.textContent = C.businessName + " • Billing";
+billBiz.textContent = C.businessName;
+billMeta.innerHTML = C.address + "<br>📞 " + C.phoneDisplay + "<br><span id='billNoLine'></span>";
+
+function billNo(){ return "B" + Date.now().toString().slice(-6); }
+let currentBillNo = billNo();
+function renderMeta(){
+  billNoLine.textContent = "Bill No: " + currentBillNo + " • " + new Date().toLocaleString("en-IN");
+}
+function renderItems(filter=""){
+  itemGrid.innerHTML = C.items
+    .filter(i => i.name.toLowerCase().includes(filter.toLowerCase()))
+    .map(i => `<button class="item-btn" onclick="addItem('${i.name.replace(/'/g,"\\'")}',${i.price})">${i.name}<small>${cur}${i.price}</small></button>`)
+    .join("") || "<p>No item found. Add custom item below.</p>";
+}
+search.oninput = e => renderItems(e.target.value);
+function addItem(name, price){
+  if(!cart[name]) cart[name] = {price, qty:0};
+  cart[name].qty++; renderBill();
+}
+function addCustom(){
+  const n = customName.value.trim(), p = parseFloat(customPrice.value);
+  if(!n || !(p >= 0)) { alert("Item name ani price taka"); return; }
+  addItem(n, p); customName.value=""; customPrice.value="";
+}
+function changeQty(name, d){
+  cart[name].qty += d;
+  if(cart[name].qty <= 0) delete cart[name];
+  renderBill();
+}
+function totals(){
+  let sub = 0;
+  for(const n in cart) sub += cart[n].price * cart[n].qty;
+  const disc = Math.min(parseFloat(discount.value)||0, sub);
+  const gst = (sub - disc) * (C.gstPercent||0) / 100;
+  return {sub, disc, gst, total: sub - disc + gst};
+}
+function renderBill(){
+  renderMeta();
+  custLine.textContent = customer.value.trim() ? "Customer: " + customer.value.trim() : "";
+  const rows = Object.keys(cart).map(n => {
+    const it = cart[n];
+    return `<tr><td>${n}<br><small>${cur}${it.price}</small></td>
+      <td class="qty"><button class="no-print" onclick="changeQty('${n.replace(/'/g,"\\'")}',-1)">−</button> ${it.qty} <button class="no-print" onclick="changeQty('${n.replace(/'/g,"\\'")}',1)">+</button></td>
+      <td>${cur}${(it.price*it.qty).toFixed(2)}</td></tr>`;
+  }).join("");
+  billRows.innerHTML = rows || `<tr><td colspan="3">No items yet — tap an item</td></tr>`;
+  const t = totals();
+  breakdown.innerHTML =
+    `Subtotal: ${cur}${t.sub.toFixed(2)}` +
+    (t.disc ? `<br>Discount: −${cur}${t.disc.toFixed(2)}` : "") +
+    (C.gstPercent ? `<br>GST (${C.gstPercent}%): ${cur}${t.gst.toFixed(2)}` : "");
+  grandTotal.textContent = "TOTAL: " + cur + t.total.toFixed(2);
+  stickyTotal.textContent = "TOTAL: " + cur + t.total.toFixed(2);
+  payLine.textContent = "Payment: " + payMode.value;
+}
+customer.oninput = renderBill;
+discount.oninput = renderBill;
+payMode.onchange = renderBill;
+
+function loadBills(){ try { return JSON.parse(localStorage.getItem("bills")||"[]"); } catch(e){ return []; } }
+function saveBill(){
+  const t = totals();
+  if(t.sub <= 0){ alert("Pehle item add kara"); return; }
+  const bills = loadBills();
+  bills.push({no: currentBillNo, date: new Date().toISOString(),
+    customer: customer.value.trim(), phone: custPhone.value.trim(), payment: payMode.value, items: JSON.parse(JSON.stringify(cart)), total: t.total});
+  localStorage.setItem("bills", JSON.stringify(bills));
+  alert("Bill saved: " + currentBillNo + " • " + cur + t.total.toFixed(2));
+  renderHistory();
+}
+function renderHistory(){
+  const bills = loadBills();
+  const today = new Date().toDateString();
+  const todayBills = bills.filter(b => new Date(b.date).toDateString() === today);
+  const todayTotal = todayBills.reduce((s,b)=>s+b.total,0);
+  dailyBox.innerHTML = `<b>Today:</b> ${todayBills.length} bills • <b>${cur}${todayTotal.toFixed(2)}</b><br><small>All saved bills: ${bills.length}</small>`;
+  history.innerHTML = bills.slice().reverse().slice(0,30).map(b =>
+    `${new Date(b.date).toLocaleString("en-IN")} • ${b.no} • ${b.customer||"—"} • <b>${cur}${b.total.toFixed(2)}</b>`).join("<br>") || "No saved bills yet.";
+}
+function clearBill(){
+  cart = {}; customer.value=""; custPhone.value=""; discount.value=0; currentBillNo = billNo(); renderBill();
+}
+function waBill(){
+  const t = totals();
+  if(t.sub <= 0){ alert("Pehle item add kara"); return; }
+  const lines = [C.businessName, "Bill No: " + currentBillNo, "Date: " + new Date().toLocaleString("en-IN"),
+    customer.value.trim() ? "Customer: " + customer.value.trim() : "", "----------------"];
+  for(const n in cart) lines.push(n + " x" + cart[n].qty + " = " + cur + (cart[n].price*cart[n].qty).toFixed(2));
+  lines.push("----------------", "TOTAL: " + cur + t.total.toFixed(2), "Payment: " + payMode.value, "Thank you! Visit again");
+  const ph = custPhone.value.replace(/\D/g,"");
+  const num = ph.length===10 ? "91"+ph : ph;
+  window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(lines.filter(Boolean).join("\n")), "_blank");
+}
+renderItems(); renderBill(); renderHistory();
+</script>
+</body>
+</html>

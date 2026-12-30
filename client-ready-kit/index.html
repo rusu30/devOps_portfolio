@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Business Website</title>
+<meta name="description" content="Local business website — services, prices, booking on WhatsApp.">
+<meta name="theme-color" content="#0b7a3e">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sample">SAMPLE</div>
+
+<nav class="nav">
+  <a class="logo" href="#home" id="logo"></a>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">☰</button>
+  <div class="menu" id="menu">
+    <a href="#home">Home</a><a href="#services">Services</a><a href="#booking">Book / Order</a><a href="#contact">Contact</a><a href="billing.html">Billing App</a>
+  </div>
+</nav>
+
+<header id="home">
+  <div class="hero-badge" id="timing"></div>
+  <h1 id="bizName"></h1>
+  <p id="tagline"></p>
+  <div class="btns">
+    <a class="btn btn-wa" id="waBtn" target="_blank" rel="noopener">💬 WhatsApp Order</a>
+    <a class="btn btn-call" id="callBtn">📞 Call Now</a>
+    <a class="btn btn-map" id="mapBtn" target="_blank" rel="noopener">📍 Directions</a>
+  </div>
+  <div class="hero-stats"><span>✓ Home Delivery</span><span>✓ Best Prices</span><span>✓ Daily Fresh</span></div>
+</header>
+
+<main>
+  <section id="services"><h2>Our Services</h2><div class="grid" id="serviceGrid"></div></section>
+
+  <section id="booking">
+    <h2>Book / Order</h2>
+    <form class="form" id="bookForm">
+      <label>Your name<input required id="fName" placeholder="Full name" autocomplete="name"></label>
+      <label>Mobile number<input required id="fPhone" type="tel" inputmode="tel" placeholder="10-digit mobile" autocomplete="tel"></label>
+      <label>Service / Order
+        <select id="fService"></select>
+      </label>
+      <label>Date<input id="fDate" type="date"></label>
+      <label>Message<textarea id="fMsg" rows="3" placeholder="What do you need? Quantity, address..."></textarea></label>
+      <button class="btn btn-wa big" type="submit">Send Booking on WhatsApp →</button>
+      <p class="note">Button dabavla ki WhatsApp madhe booking message ready yeil. Fakt Send dabva.</p>
+    </form>
+  </section>
+
+  <section id="contact">
+    <h2>Visit Us</h2>
+    <div class="info" id="info"></div>
+    <div class="btns left">
+      <a class="btn btn-map" id="mapBtn2" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      <a class="btn btn-call dark" id="callBtn2">📞 Call</a>
+    </div>
+  </section>
+</main>
+
+<footer id="foot"></footer>
+
+<nav class="bottom-nav">
+  <a href="#home">🏠<span>Home</span></a>
+  <a href="#services">🛒<span>Services</span></a>
+  <a href="#booking">📅<span>Book</span></a>
+  <a id="bnCall">📞<span>Call</span></a>
+  <a id="bnWa" target="_blank" rel="noopener">💬<span>WhatsApp</span></a>
+</nav>
+
+<script src="config.js"></script>
+<script>
+const C = window.CLIENT, $ = id => document.getElementById(id);
+document.title = C.businessName;
+$("logo").textContent = C.businessName;
+$("bizName").textContent = C.businessName;
+$("tagline").textContent = C.tagline;
+$("timing").textContent = "🕐 " + C.timing;
+const waBase = "https://wa.me/" + C.phone + "?text=";
+const wa = waBase + encodeURIComponent("Namaste " + C.businessName + ", mala order karaycha aahe.");
+const tel = "tel:+" + C.phone;
+const map = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(C.businessName + ", " + C.address);
+["waBtn","bnWa"].forEach(i=>$(i).href=wa);
+["callBtn","callBtn2","bnCall"].forEach(i=>$(i).href=tel);
+["mapBtn","mapBtn2"].forEach(i=>$(i).href=map);
+
+$("serviceGrid").innerHTML = C.services.map(s =>
+  `<div class="card"><h3>${s.name}</h3><p>${s.desc}</p><div class="price">${s.price}</div>
+   <a class="mini" target="_blank" rel="noopener" href="${waBase+encodeURIComponent("Namaste, mala "+s.name+" havay.")}">Order on WhatsApp →</a></div>`).join("");
+$("fService").innerHTML = C.services.map(s=>`<option>${s.name}</option>`).join("") + "<option>Other / General Enquiry</option>";
+$("fDate").min = new Date().toISOString().slice(0,10);
+
+$("bookForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const msg = ["New Booking — " + C.businessName,
+    "Name: " + $("fName").value.trim(),
+    "Mobile: " + $("fPhone").value.trim(),
+    "Service: " + $("fService").value,
+    $("fDate").value ? "Date: " + $("fDate").value : "",
+    $("fMsg").value.trim() ? "Message: " + $("fMsg").value.trim() : ""].filter(Boolean).join("\n");
+  window.open(waBase + encodeURIComponent(msg), "_blank");
+});
+
+$("info").innerHTML = `<b>${C.businessName}</b><br>Owner: ${C.ownerName}<br>📍 ${C.address}<br>📞 ${C.phoneDisplay}<br>🕐 ${C.timing}`;
+$("foot").textContent = "© " + new Date().getFullYear() + " " + C.businessName + " • Sample website";
+
+const burger=$("burger"), menu=$("menu");
+burger.onclick=()=>{const o=menu.classList.toggle("open");burger.setAttribute("aria-expanded",o);burger.textContent=o?"✕":"☰";};
+menu.querySelectorAll("a").forEach(a=>a.onclick=()=>{menu.classList.remove("open");burger.textContent="☰";});
+</script>
+</body>
+</html>
