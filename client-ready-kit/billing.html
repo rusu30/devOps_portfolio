@@ -14,7 +14,7 @@
 <div class="wrap">
   <section class="panel" id="leftPanel">
     <h2 style="margin-top:0">Items — tap to add</h2>
-    <input id="search" placeholder="Search item...">
+    <div class="row"><div><label>Item search (3 akshar taka)</label><input id="search" placeholder="ande / egg / atta..." autocomplete="off"><div id="suggest" class="hist"></div></div><div><label>Qty</label><input id="qtyInput" type="number" min="1" value="1"></div></div><p><small>Price locked ahe — fakt item nivda, qty taka, total automatic.</small></p>
     <div class="items" id="itemGrid"></div>
     <h2>Add custom item</h2>
     <div class="row">
@@ -70,16 +70,18 @@ let currentBillNo = billNo();
 function renderMeta(){
   billNoLine.textContent = "Bill No: " + currentBillNo + " • " + new Date().toLocaleString("en-IN");
 }
+function matchItems(q){ q=q.trim().toLowerCase(); if(q.length<3) return []; return C.items.filter(i=>(i.name+" "+(i.aliases||"")).toLowerCase().includes(q)); }
 function renderItems(filter=""){
-  itemGrid.innerHTML = C.items
-    .filter(i => i.name.toLowerCase().includes(filter.toLowerCase()))
-    .map(i => `<button class="item-btn" onclick="addItem('${i.name.replace(/'/g,"\\'")}',${i.price})">${i.name}<small>${cur}${i.price}</small></button>`)
-    .join("") || "<p>No item found. Add custom item below.</p>";
+  const list = filter.trim().length>=3 ? matchItems(filter) : C.items;
+  itemGrid.innerHTML = list.map(i => `<button class="item-btn" onclick="addItem('${i.name.replace(/'/g,"\\'")}',${i.price})">${i.name}<small>${cur}${i.price} locked</small></button>`).join("") || "<p>No item found.</p>";
+  const s = matchItems(filter);
+  suggest.innerHTML = s.map(i=>`<button class="item-btn" style="width:100%;text-align:left;margin:4px 0" onclick="addItem('${i.name.replace(/'/g,"\\'")}',${i.price})">${i.name} — ${cur}${i.price} <small>tap = add</small></button>`).join("");
 }
 search.oninput = e => renderItems(e.target.value);
 function addItem(name, price){
+  const q = Math.max(1, parseInt(qtyInput.value)||1);
   if(!cart[name]) cart[name] = {price, qty:0};
-  cart[name].qty++; renderBill();
+  cart[name].price = price; cart[name].qty += q; qtyInput.value=1; renderBill();
 }
 function addCustom(){
   const n = customName.value.trim(), p = parseFloat(customPrice.value);

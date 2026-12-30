@@ -20,15 +20,15 @@ window.CLIENT = {
   ],
   // Billing items — name + price. Add/remove freely.
   items: [
-    { name: "Atta 10kg", price: 420 },
-    { name: "Rice 5kg", price: 340 },
-    { name: "Sugar 1kg", price: 45 },
-    { name: "Toor Dal 1kg", price: 160 },
-    { name: "Sunflower Oil 1L", price: 135 },
-    { name: "Milk 500ml", price: 27 },
-    { name: "Bread", price: 25 },
-    { name: "Eggs (12)", price: 84 },
-    { name: "Tea Powder 250g", price: 120 },
-    { name: "Soap", price: 35 }
+    { name: "Atta 10kg", aliases: "atta aata peeth wheat", price: 420 },
+    { name: "Rice 5kg", aliases: "rice chawal tandul bhat", price: 340 },
+    { name: "Sugar 1kg", aliases: "sugar sakhar chini", price: 45 },
+    { name: "Toor Dal 1kg", aliases: "dal toor tur dal", price: 160 },
+    { name: "Sunflower Oil 1L", aliases: "oil tel sunflower", price: 135 },
+    { name: "Milk 500ml", aliases: "milk doodh dudh", price: 27 },
+    { name: "Bread", aliases: "bread pav", price: 25 },
+    { name: "Eggs (12)", aliases: "egg eggs ande anda andi", price: 84 },
+    { name: "Tea Powder 250g", aliases: "tea chai chaha powder", price: 120 },
+    { name: "Soap", aliases: "soap saban sabun", price: 35 }
   ]
 };
