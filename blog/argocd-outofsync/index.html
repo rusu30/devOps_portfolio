@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArgoCD Tutorial: OutOfSync Fix — Git vs Live, Diff, Sync and selfHeal</title>
+<meta name="description" content="ArgoCD tutorial for OutOfSync: read sync status vs health status, run argocd app get and argocd app diff, find manual kubectl edits, auto-sync and ignoreDifferences issues, then sync safely and enable automated selfHeal, step by step.">
+<link rel="canonical" href="https://sumedhlokhande.in/blog/argocd-outofsync/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ArgoCD Tutorial: OutOfSync Fix — Git vs Live, Diff, Sync and selfHeal">
+<meta property="og:description" content="ArgoCD tutorial for OutOfSync: read sync status vs health status, run argocd app get and argocd app diff, find manual kubectl edits, auto-sync and ignoreDifferences issues, then sync safely and enable automated selfHeal, step by step.">
+<meta property="og:url" content="https://sumedhlokhande.in/blog/argocd-outofsync/">
+<meta property="og:site_name" content="Sumedh Lokhande">
+<meta property="article:published_time" content="2026-12-31">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="ArgoCD Tutorial: OutOfSync Fix — Git vs Live, Diff, Sync and selfHeal">
+<meta name="twitter:description" content="ArgoCD tutorial for OutOfSync: read sync status vs health status, run argocd app get and argocd app diff, find manual kubectl edits, auto-sync and ignoreDifferences issues, then sync safely and enable automated selfHeal, step by step.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<meta name="google-site-verification" content="zv1_FUy6rTaJsyBn-XqstAYFnoBIyPIShOaRWiTeeMc">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PQ7GT63FR8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PQ7GT63FR8');</script>
+<meta property="og:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"><meta name="twitter:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap nav">
+<a class="brand" href="../../index.html">Sumedh <span>Lokhande</span></a>
+<button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+<nav class="menu" id="menu" aria-label="Main navigation">
+<a href="../../index.html">Home</a>
+<a href="../../blog/index.html" aria-current="page">Blog</a>
+<a href="../../insights/index.html">Insights</a>
+<a href="../../open-source/index.html">Contribution to Open Source</a>
+<a href="../../about/index.html">About</a>
+<a href="../../contact/index.html">Contact</a>
+<a class="btn primary" href="https://sumedhlokhande.in/">View My Portfolio</a>
+</nav></div></header><main id="main"><article class="article">
+<p class="tag">ArgoCD • GitOps</p>
+<h1>ArgoCD Tutorial: OutOfSync Fix — Git vs Live, Diff, Sync and selfHeal</h1>
+<p class="meta">By Sumedh Lokhande • 31 Dec 2026 • Basics → Find the Bottleneck → Solution</p>
+<p><strong>Watch the full practical video:</strong> <a href="https://youtu.be/2lI9z2wtLgI">ArgoCD Tutorial Hindi | OutOfSync Fix — Git vs Live, Diff and selfHeal</a></p>
+<h2>What ArgoCD and GitOps are</h2>
+<p>ArgoCD is a declarative, GitOps continuous delivery tool for Kubernetes. You declare the desired state of your application in a Git repository — Deployments, Services, ConfigMaps and the rest as YAML, Helm charts or Kustomize overlays. ArgoCD continuously compares that desired state in Git with the live state in the cluster and reports whether they match.</p>
+<p>That comparison gives every ArgoCD Application two separate statuses. Sync status tells you whether Git and the cluster are equal: <code>Synced</code> when they match, <code>OutOfSync</code> when they differ. Health status tells you whether the resources themselves are running well: <code>Healthy</code>, <code>Progressing</code>, <code>Degraded</code>, <code>Suspended</code>, <code>Missing</code> or <code>Unknown</code>. These two are independent. An application can be Healthy and OutOfSync at the same time, and it can be Synced and Degraded.</p>
+<h2>A short history of ArgoCD</h2>
+<p>ArgoCD was created by the team at Intuit and open-sourced in 2018. It became part of the Argo project family and is now a graduated project of the Cloud Native Computing Foundation (CNCF), alongside tools like Kubernetes and Prometheus. Its core idea comes from GitOps: Git is the single source of truth, every change is a commit that can be reviewed and reverted, and an agent in the cluster reconciles reality towards Git.</p>
+<p>That design explains this failure. OutOfSync is not ArgoCD breaking your application. It is ArgoCD doing its job — telling you the cluster no longer matches Git. Your job is to read the difference, decide which side is right, and bring them back together safely.</p>
+<h2>The problem: web is OutOfSync, but Healthy</h2>
+<p>In this demo the Application is <code>web</code>, the namespace is <code>production</code>, and the Deployment is also <code>web</code>. ArgoCD shows Sync Status: OutOfSync and Health Status: Healthy. The application is running, but Git and the live cluster disagree: Git wants 4 replicas, the cluster is running 2, because someone scaled the Deployment by hand and automated sync was off, so the drift survived.</p>
+<h2>Step 1: Read the application status</h2>
+<pre><code>
+argocd app get web
+</code></pre>
+<p>Read sync status and health status separately. OutOfSync with Healthy means the app runs but differs from Git. Note which resources are marked OutOfSync — often it is one resource, not the whole application.</p>
+<h2>Step 2: Read the real difference</h2>
+<pre><code>
+argocd app diff web
+</code></pre>
+<p>The diff shows exactly what would change if you synced. In the demo it shows <code>replicas: 4</code> in Git against <code>replicas: 2</code> live. Never sync before reading the diff. A sync applies Git to the cluster, so the diff is your preview of the change — including deletions if prune is enabled.</p>
+<h2>Step 3: Find where the drift came from</h2>
+<p>Common causes of OutOfSync:</p>
+<ul>
+<li>A manual change in the cluster, for example <code>kubectl edit</code> or <code>kubectl scale</code>, that was never committed to Git.</li>
+<li>Automated sync is off, so a new Git commit has not been applied yet, or manual drift is never reverted.</li>
+<li><code>ignoreDifferences</code> is configured for some fields, so expected differences are hidden — or missing, so harmless fields like defaulted values keep showing as drift.</li>
+<li>Resource hooks: PreSync and PostSync hook Jobs run during a sync and can look different from Git between syncs.</li>
+<li>A controller or operator in the cluster mutates a resource after ArgoCD applies it.</li>
+</ul>
+<p>Check the live resource against Git:</p>
+<pre><code>
+kubectl get deployment web -n production
+</code></pre>
+<h2>Step 4: Check the sync policy</h2>
+<p>Look at the Application&#x27;s <code>syncPolicy</code>. If <code>automated</code> is missing, ArgoCD will never sync on its own: Git changes wait for a manual sync and manual drift stays forever. Also review <code>ignoreDifferences</code> entries and make sure each one is deliberate and documented.</p>
+<h2>Before you fix: three checks</h2>
+<ol>
+<li>You have read the diff and understand exactly what syncing will change.</li>
+<li>The manual change is not an emergency fix that production still needs. If it is, commit it to Git first instead of reverting it.</li>
+<li>You understand prune and force before using them. Prune deletes live resources that are no longer in Git. Force can replace resources. Never use either blindly.</li>
+</ol>
+<h2>The fix: sync, then enable automated sync with selfHeal</h2>
+<pre><code>
+argocd app sync web
+</code></pre>
+<p>This applies the Git state to the cluster. Then, in Git, enable automated sync on the Application so drift does not survive again:</p>
+<pre><code>
+spec:
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: false
+</code></pre>
+<p>With <code>selfHeal: true</code>, ArgoCD reverts manual changes in the cluster back to the Git state automatically. Keep <code>prune: false</code> unless you fully understand that resources removed from Git will be deleted from the cluster. Remember the trade-off: emergency hand-fixes will also be reverted by selfHeal, so emergency changes must go through Git quickly.</p>
+<h2>Verify: Synced, Healthy, empty diff, Pods running</h2>
+<pre><code>
+argocd app get web
+kubectl get pods -n production
+argocd app diff web
+</code></pre>
+<p>Sync Status should read Synced and Health Status Healthy. The web Pods should be 4/4 Running, back at the Git replica count. The real proof is the last command: an empty diff means Git and live are truly equal, not just that a status word changed.</p>
+<h2>Prevent it next time</h2>
+<ul>
+<li>Make production changes only through Git. Treat <code>kubectl edit</code> in production as an incident action that must be committed to Git immediately after.</li>
+<li>Enable automated sync with selfHeal where it fits your risk model.</li>
+<li>Alert on applications staying OutOfSync, so drift is noticed in minutes, not days.</li>
+<li>Keep <code>ignoreDifferences</code> small, deliberate and documented.</li>
+<li>Review hook resources separately so PreSync/PostSync Jobs are not mistaken for drift.</li>
+</ul>
+<h2>Checklist</h2>
+<ol>
+<li><code>argocd app get web</code> — read sync status and health status separately.</li>
+<li><code>argocd app diff web</code> — read the real difference before syncing.</li>
+<li>Check the cause: manual edit, automated sync off, <code>ignoreDifferences</code>, hooks.</li>
+<li>Sync with understanding — never blind force or blind prune.</li>
+<li>Verify Synced, Healthy, empty diff and Pods Running.</li>
+</ol>
+<h2>Interview Q&amp;A</h2>
+<p><strong>Q1. What does OutOfSync mean?</strong></p>
+<p>The desired state in Git is not equal to the live state in the cluster. Causes include manual edits, automated sync being off, or a new Git change that has not been applied. Read the diff first, then sync.</p>
+<p><strong>Q2. What is the difference between sync status and health status?</strong></p>
+<p>Sync status compares Git with live: Synced or OutOfSync. Health status describes whether resources are running well: Healthy, Progressing, Degraded and so on. An app can be Healthy and OutOfSync, or Synced and Degraded.</p>
+<p><strong>Q3. What does selfHeal do?</strong></p>
+<p>With automated sync and <code>selfHeal: true</code>, ArgoCD automatically reverts manual changes in the cluster back to the Git state, so drift does not survive. Emergency hand-fixes are reverted too, so they must be committed to Git.</p>
+<h2>Official links</h2>
+<ul>
+<li>ArgoCD documentation: <a href="https://argo-cd.readthedocs.io/">https://argo-cd.readthedocs.io/</a></li>
+<li>Automated sync and self-healing: <a href="https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/">https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/</a></li>
+<li>Sync options and prune: <a href="https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/">https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/</a></li>
+<li>Diff customization and ignoreDifferences: <a href="https://argo-cd.readthedocs.io/en/stable/user-guide/diffing/">https://argo-cd.readthedocs.io/en/stable/user-guide/diffing/</a></li>
+<li>Resource hooks: <a href="https://argo-cd.readthedocs.io/en/stable/user-guide/resource_hooks/">https://argo-cd.readthedocs.io/en/stable/user-guide/resource_hooks/</a></li>
+<li>Kubernetes documentation: <a href="https://kubernetes.io/docs/home/">https://kubernetes.io/docs/home/</a></li>
+</ul>
+<p>Comment your real issue — the next video will be on that.</p>
+<p>— Sumedh Lokhande</p>
+</article></main>
+<footer><div class="wrap">
+<p><strong>Production Down Hai by Sumedh</strong> — DevOps, Kubernetes and SRE lessons in simple Hinglish and clear English.</p>
+<div class="links">
+<a href="../../blog/index.html">Blog</a><a href="../../about/index.html">About</a><a href="../../contact/index.html">Contact</a>
+<a href="../../privacy-policy/index.html">Privacy Policy</a><a href="../../terms/index.html">Terms</a><a href="../../disclaimer/index.html">Disclaimer</a>
+<a href="https://youtube.com/@sumedhlokhande">YouTube</a><a href="https://github.com/rusu30">GitHub</a><a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a>
+</div><p>© <span data-year>2026</span> Sumedh Keshavrao Lokhande. Ghabrao mat. Pehle logs dekho.</p>
+</div></footer>
+<script src="../../assets/js/main.js?v=20261229c" defer></script>
+</body></html>
