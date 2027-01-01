@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CI/CD Pipeline Failures: Secrets, Cache and Runner Fix Guide</title>
+<meta name="description" content="CI/CD pipeline failing? Debug the three real causes step by step: missing or empty secrets, stale cache restoring old dependencies, and runner label or offline runner problems, with gh commands, fixes, checklist and interview Q&A.">
+<link rel="canonical" href="https://sumedhlokhande.in/blog/cicd-pipeline-failures/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CI/CD Pipeline Failures: Secrets, Cache and Runner Fix Guide">
+<meta property="og:description" content="CI/CD pipeline failing? Debug the three real causes step by step: missing or empty secrets, stale cache restoring old dependencies, and runner label or offline runner problems, with gh commands, fixes, checklist and interview Q&A.">
+<meta property="og:url" content="https://sumedhlokhande.in/blog/cicd-pipeline-failures/">
+<meta property="og:site_name" content="Sumedh Lokhande">
+<meta property="article:published_time" content="2027-01-02">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="CI/CD Pipeline Failures: Secrets, Cache and Runner Fix Guide">
+<meta name="twitter:description" content="CI/CD pipeline failing? Debug the three real causes step by step: missing or empty secrets, stale cache restoring old dependencies, and runner label or offline runner problems, with gh commands, fixes, checklist and interview Q&A.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<meta name="google-site-verification" content="zv1_FUy6rTaJsyBn-XqstAYFnoBIyPIShOaRWiTeeMc">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PQ7GT63FR8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PQ7GT63FR8');</script>
+<meta property="og:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"><meta name="twitter:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap nav">
+<a class="brand" href="../../index.html">Sumedh <span>Lokhande</span></a>
+<button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+<nav class="menu" id="menu" aria-label="Main navigation">
+<a href="../../index.html">Home</a>
+<a href="../../blog/index.html" aria-current="page">Blog</a>
+<a href="../../insights/index.html">Insights</a>
+<a href="../../open-source/index.html">Contribution to Open Source</a>
+<a href="../../about/index.html">About</a>
+<a href="../../contact/index.html">Contact</a>
+<a class="btn primary" href="https://sumedhlokhande.in/">View My Portfolio</a>
+</nav></div></header><main id="main"><article class="article">
+<p class="tag">CI/CD • Troubleshooting</p>
+<h1>CI/CD Pipeline Failures: Secrets, Cache and Runner Fix Guide</h1>
+<p class="meta">By Sumedh Lokhande • 2 Jan 2027 • Basics → Find the Bottleneck → Solution</p>
+<p>The pipeline is red. The code did not change. Yesterday the same pipeline was green.</p>
+<p>I have seen this scene many times in production work. The team starts reading application code. But most of the time the code is fine. The pipeline itself is broken — a secret is missing, the cache is serving old dependencies, or no runner is picking up the job.</p>
+<p>So do not guess. Read the failed step first. Then check these three, in this order: secrets, cache, runner.</p>
+<h2>What CI/CD actually is</h2>
+<p>CI means Continuous Integration. Every push, the system builds your code and runs tests automatically. CD means Continuous Delivery or Deployment. After tests pass, the build is released or deployed automatically.</p>
+<p>The pipeline is the full chain: checkout, build, test, package, deploy. Each step runs on a machine called a runner. Secrets give the pipeline passwords and tokens. Cache saves dependencies so the next run is faster.</p>
+<p>Three moving parts. Three classic failure families. That is exactly what this guide covers.</p>
+<h2>A short history of CI/CD tools</h2>
+<p>Jenkins came in 2011, forked from Hudson, and became the default pipeline server for a decade. Teams ran it on their own machines and managed plugins, credentials and agents themselves.</p>
+<p>GitLab CI grew inside GitLab, so pipeline config lived beside the code in one file. GitHub Actions launched in 2018 and became generally available in 2019. It made hosted runners normal: you write YAML, GitHub gives you a fresh machine for every job.</p>
+<p>That history explains today's failures. Hosted runners are clean and temporary, so secrets must be injected and cache must be restored. Self-hosted runners are your machines, so they can go offline, fill their disk, or carry old state. Same pipeline, different failure style.</p>
+<h2>Step 1: Read the failed run, not the whole log</h2>
+<pre><code>
+gh run list --limit 5
+gh run view --log-failed
+</code></pre>
+<p>Meaning: the first command shows the last five pipeline runs and their status. The second prints only the failed step's log. Do not scroll 2,000 lines. The failed step name alone tells you the family: a login step points to secrets, an install step points to cache, and a job stuck on "queued" points to the runner.</p>
+<h2>Failure 1: Secrets — missing, empty, or wrong scope</h2>
+<p>Symptoms: "unauthorized", "permission denied", "secret not found", a login that worked yesterday and fails today, or a variable that prints empty in the log.</p>
+<p>Why it happens:</p>
+<ul>
+<li>The secret name in YAML does not match the name saved in settings. One underscore difference is enough.</li>
+<li>The secret was saved at organisation level but the repository has no access to it, or it was saved in an environment and the job does not declare that environment.</li>
+<li>The token expired or was rotated, and the pipeline still holds the old value.</li>
+<li>For pull requests from forks, secrets are not passed at all. That is a safety feature, not a bug.</li>
+</ul>
+<pre><code>
+gh secret list
+gh variable list
+</code></pre>
+<p>Meaning: these list the secret and variable names saved for the repository. Values are never shown — that is correct. Compare the names letter by letter with your YAML. If a name is missing here, the pipeline receives an empty value, and the failure will look like a login or permission problem.</p>
+<p>Fix: add the secret at the right scope — repository, environment, or organisation — with the exact name the YAML uses. Rotate expired tokens and update the secret in the same change. Never print a secret in a log to "check" it. If you must verify, check only whether it is empty:</p>
+<pre><code>
+- name: Check secret exists
+  run: |
+    if [ -z "$TOKEN" ]; then echo "TOKEN is empty"; exit 1; fi
+    echo "TOKEN is set"
+  env:
+    TOKEN: ${{ secrets.MY_TOKEN }}
+</code></pre>
+<p>Meaning: this fails fast with a clear message when the secret is empty, without ever showing the value.</p>
+<h2>Failure 2: Cache — fast, but serving yesterday's dependencies</h2>
+<p>Symptoms: tests pass locally but fail in the pipeline, "module not found" for a package you just added, an old version of a library keeps coming back, or the build breaks right after a dependency update.</p>
+<p>Why it happens: cache is keyed by a string you choose. If the key does not change when dependencies change, the pipeline restores the old cache and skips a fresh install. The pipeline is fast — and wrong.</p>
+<pre><code>
+- uses: actions/cache@v4
+  with:
+    path: ~/.cache/pip
+    key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+    restore-keys: |
+      ${{ runner.os }}-pip-
+</code></pre>
+<p>Meaning: the key includes a hash of the dependency file. When <code>requirements.txt</code> changes, the hash changes, the old cache is not restored as an exact hit, and fresh dependencies install. The same idea applies to <code>package-lock.json</code>, <code>go.sum</code> or <code>pom.xml</code> — hash the lock file, not just the operating system name.</p>
+<p>Fix order: first re-run once with cache disabled or a changed key prefix to prove cache is the cause. If the pipeline goes green, fix the key properly. Do not delete cache blindly every run — you lose the speed benefit and learn nothing.</p>
+<h2>Failure 3: Runner — queued forever, or the wrong machine</h2>
+<p>Symptoms: the job sits in "queued" and never starts, "no runner matching the labels", or the job starts and dies with disk-full or missing-tool errors.</p>
+<p>Why it happens:</p>
+<ul>
+<li>The <code>runs-on</code> label in YAML does not match any runner. A typo like <code>ubuntu-latestt</code> or a custom label nobody registered.</li>
+<li>Your self-hosted runner service is stopped, the machine rebooted, or the runner lost its connection.</li>
+<li>The self-hosted disk is full of old workspaces and Docker images, so checkout or build fails midway.</li>
+</ul>
+<pre><code>
+runs-on: ubuntu-latest
+</code></pre>
+<p>Meaning: this one line decides which machine runs the job. For hosted runners use a label that exists, like <code>ubuntu-latest</code>. For self-hosted, the labels must match what you registered on that machine.</p>
+<pre><code>
+gh api repos/{owner}/{repo}/actions/runners --jq '.runners[] | {name, status, busy}'
+</code></pre>
+<p>Meaning: this lists your self-hosted runners and whether each is online. If status is offline, no YAML change will help — go to that machine and restart the runner service first. On the runner machine itself, also check free disk space before blaming the pipeline.</p>
+<h2>Before you fix: three checks</h2>
+<ol>
+<li>You read the failed step log, not just the red cross.</li>
+<li>You changed one thing at a time. Secret, cache and runner fixes together teach you nothing.</li>
+<li>You did not print any secret value while debugging.</li>
+</ol>
+<h2>Verify: green run, same commit</h2>
+<pre><code>
+gh run list --limit 3
+gh run view --log-failed
+</code></pre>
+<p>Meaning: re-run the same commit after the fix. Green on the same code proves the pipeline was the problem, not the application. If the failed log is now empty and the run is green, you are done. Then write down which of the three it was — your team will hit it again.</p>
+<h2>Prevent it next time</h2>
+<ul>
+<li>Name secrets clearly and keep a list of which pipeline uses which secret, so rotation does not break builds silently.</li>
+<li>Always hash the lock file into the cache key.</li>
+<li>Alert when a self-hosted runner goes offline or its disk crosses 80 percent.</li>
+<li>Pin action versions, so an upstream change does not break you overnight.</li>
+<li>Keep one small smoke pipeline that runs daily, so a broken secret or runner is found before release day.</li>
+</ul>
+<h2>Checklist</h2>
+<ol>
+<li><code>gh run view --log-failed</code> — read the failed step first.</li>
+<li>Secrets: <code>gh secret list</code>, compare names and scope, check expiry.</li>
+<li>Cache: prove it with one cache-free run, then hash the lock file into the key.</li>
+<li>Runner: check <code>runs-on</code> label, runner status and disk space.</li>
+<li>Re-run the same commit and confirm green.</li>
+</ol>
+<h2>Interview Q&amp;A</h2>
+<p><strong>Q1. The pipeline fails with unauthorized, but the code did not change. What do you check first?</strong></p>
+<p>The secret. Name mismatch, wrong scope, or an expired token. I list secret names, compare with the YAML, and check whether the job declares the environment where the secret lives. I never print the value.</p>
+<p><strong>Q2. Tests pass locally but fail in CI after a dependency update. Why?</strong></p>
+<p>Usually stale cache. The cache key did not change with the lock file, so CI restored old dependencies. Fix the key to include a hash of the lock file, and prove it with one cache-free run.</p>
+<p><strong>Q3. A job is stuck in queued. What are the causes?</strong></p>
+<p>No runner matches the <code>runs-on</code> labels, or the self-hosted runner is offline. Check the label spelling first, then runner status, then disk space on the runner machine.</p>
+<h2>Official links</h2>
+<ul>
+<li>GitHub Actions documentation: <a href="https://docs.github.com/en/actions">https://docs.github.com/en/actions</a></li>
+<li>Using secrets in GitHub Actions: <a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions">https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions</a></li>
+<li>Caching dependencies: <a href="https://docs.github.com/en/actions/using-workflows/caching-dependencies-to-speed-up-workflows">https://docs.github.com/en/actions/using-workflows/caching-dependencies-to-speed-up-workflows</a></li>
+<li>Self-hosted runners: <a href="https://docs.github.com/en/actions/hosting-your-own-runners/managing-self-hosted-runners/about-self-hosted-runners">https://docs.github.com/en/actions/hosting-your-own-runners/managing-self-hosted-runners/about-self-hosted-runners</a></li>
+<li>Jenkins documentation: <a href="https://www.jenkins.io/doc/">https://www.jenkins.io/doc/</a></li>
+<li>GitLab CI/CD documentation: <a href="https://docs.gitlab.com/ci/">https://docs.gitlab.com/ci/</a></li>
+</ul>
+<p>Comment your real issue — the next video will be on that.</p>
+<p>— Sumedh Lokhande</p>
+</article></main>
+<footer><div class="wrap">
+<p><strong>Production Down Hai by Sumedh</strong> — DevOps, Kubernetes and SRE lessons in simple Hinglish and clear English.</p>
+<div class="links">
+<a href="../../blog/index.html">Blog</a><a href="../../about/index.html">About</a><a href="../../contact/index.html">Contact</a>
+<a href="../../privacy-policy/index.html">Privacy Policy</a><a href="../../terms/index.html">Terms</a><a href="../../disclaimer/index.html">Disclaimer</a>
+<a href="https://youtube.com/@sumedhlokhande">YouTube</a><a href="https://github.com/rusu30">GitHub</a><a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a>
+</div><p>© <span data-year>2026</span> Sumedh Keshavrao Lokhande. Ghabrao mat. Pehle logs dekho.</p>
+</div></footer>
+<script src="../../assets/js/main.js?v=20261229c" defer></script>
+</body></html>
