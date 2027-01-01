@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I Built virtax-py: Test Python Programs for virtax Without a Server</title>
+<meta name="description" content="I built virtax-py for the Boxd virtax Holiday Hackathon: a fake control plane and chaos fault injection so Python programs can be tested for virtax microVMs on a laptop, with no server. Demo video, code and honest limits inside.">
+<link rel="canonical" href="https://sumedhlokhande.in/blog/virtax-py-test-python-without-server/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="I Built virtax-py: Test Python Programs for virtax Without a Server">
+<meta property="og:description" content="I built virtax-py for the Boxd virtax Holiday Hackathon: a fake control plane and chaos fault injection so Python programs can be tested for virtax microVMs on a laptop, with no server. Demo video, code and honest limits inside.">
+<meta property="og:url" content="https://sumedhlokhande.in/blog/virtax-py-test-python-without-server/">
+<meta property="og:site_name" content="Sumedh Lokhande">
+<meta property="article:published_time" content="2027-01-02">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="I Built virtax-py: Test Python Programs for virtax Without a Server">
+<meta name="twitter:description" content="I built virtax-py for the Boxd virtax Holiday Hackathon: a fake control plane and chaos fault injection so Python programs can be tested for virtax microVMs on a laptop, with no server. Demo video, code and honest limits inside.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<meta name="google-site-verification" content="zv1_FUy6rTaJsyBn-XqstAYFnoBIyPIShOaRWiTeeMc">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PQ7GT63FR8"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-PQ7GT63FR8');</script>
+<meta property="og:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"><meta name="twitter:image" content="https://sumedhlokhande.in/assets/img/sumedh-og.jpg"></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap nav">
+<a class="brand" href="../../index.html">Sumedh <span>Lokhande</span></a>
+<button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+<nav class="menu" id="menu" aria-label="Main navigation">
+<a href="../../index.html">Home</a>
+<a href="../../blog/index.html" aria-current="page">Blog</a>
+<a href="../../insights/index.html">Insights</a>
+<a href="../../open-source/index.html">Contribution to Open Source</a>
+<a href="../../about/index.html">About</a>
+<a href="../../contact/index.html">Contact</a>
+<a class="btn primary" href="https://sumedhlokhande.in/">View My Portfolio</a>
+</nav></div></header><main id="main"><article class="article">
+<p class="tag">Open Source • Hackathon</p>
+<h1>I Built virtax-py: Test Python Programs for virtax Without a Server</h1>
+<p class="meta">By Sumedh Lokhande — SRE / Platform Engineer, Hyderabad • 2 Jan 2027</p>
+<p>I took part in the Boxd virtax Holiday Hackathon. This is what I built, how I built it, and what I honestly could not test.</p>
+<p><strong>Watch the demo (2 minutes 7 seconds, my own voice):</strong> <a href="https://github.com/rusu30/virtax-py/releases/download/v0.1.0-hackathon/virtax-demo-v2.mp4">virtax-py demo video</a></p>
+<video controls preload="metadata" style="width:100%;max-width:100%;border-radius:12px" src="https://github.com/rusu30/virtax-py/releases/download/v0.1.0-hackathon/virtax-demo-v2.mp4"></video>
+<p><strong>Try the project:</strong> <a href="https://github.com/rusu30/virtax-py">github.com/rusu30/virtax-py</a></p>
+<h2>First, what is virtax?</h2>
+<p><a href="https://virtax.dev">virtax</a> by boxd is a virtualization platform for fast microVMs. A microVM is a very small virtual machine. It starts fast, like a container, but it has its own kernel, like a real machine.</p>
+<p>virtax gives you machines, disks, networks, and points behind one API. A point is a snapshot with memory. You capture a running machine, then fork a clone from that point. You can also hibernate a machine, so it holds no RAM while it is parked.</p>
+<p>Hosting virtax needs your own Linux server with KVM and kernel 6.17 or newer. I do not have such a server. That one fact decided the whole project.</p>
+<h2>The problem I found</h2>
+<p>I work in SRE and platform engineering. Most of my automation is Python: CI glue, runbooks, small tools. So my first idea was simple — build a Python SDK for virtax.</p>
+<p>Then I checked properly. boxd already ships an official Python SDK, <a href="https://pypi.org/project/virtax/">virtax on PyPI</a>, published with every release since 0.1.19. I tested version 0.1.30. It covers the whole control API, blocking and asyncio. Building one more copy would help nobody.</p>
+<p>But I found a real gap. The TypeScript SDK ships <code>virtax/testing</code>, a fake control plane, so a program can be tested without a cluster. The official Python SDK has no equivalent.</p>
+<p>So a Python program that drives virtax cannot be tested on a laptop. And the hardest failure in the docs — <code>OutcomeUnknown</code>, where the change may or may not have been made and the answer never arrives — cannot be rehearsed at all.</p>
+<p>That gap became my entry: <strong>virtax-py — rehearse the bad day.</strong></p>
+<h2>What I built</h2>
+<h3>1. A fake control plane</h3>
+<p><code>virtax_py.fake</code> is an in-memory fake of the virtax control plane. Same lifecycle, same phases, same typed IDs, same typed errors. It records every call, so a test can assert exactly what happened. Zero dependencies.</p>
+<p>The design is one line: test with <code>Client(transport=FakeControlPlane())</code>, then swap to <code>connect()</code> and the same program runs against a real cluster.</p>
+<h3>2. Chaos fault injection</h3>
+<p><code>virtax_py.chaos</code> sits on top of any transport and breaks it on purpose, in a controlled way:</p>
+<ul><li>fail before the change is applied</li><li><strong>drop the answer after the change is applied</strong> — the <code>OutcomeUnknown</code> case</li><li>seeded-random failure rates, so a red CI run reproduces from its seed</li><li>injected latency</li><li>a journal of every injected fault</li><li><code>leaks(client)</code> — what your program left behind, so a test can end with <code>assert leaks(client) == []</code></li></ul>
+<p>The rule it teaches is the rule from the virtax docs: when the answer is lost, look with get or list before you try again. Never blind-retry.</p>
+<h3>3. A small client and CLI in virtax&#x27;s own words</h3>
+<p>Same endpoint forms, same environment variables (<code>VIRTAX_API</code>, <code>VIRTAX_API_KEY</code>), same typed IDs (<code>mch_</code>, <code>dsk_</code>, <code>pnt_</code>), same error classes with the same exit codes as the <code>vx</code> CLI. Plus <code>vxp doctor</code>, <code>vxp demo</code>, <code>vxp chaos-demo</code>, and <code>vxp check-host</code>, which tells you whether your machine can host virtax.</p>
+<h2>A real bug I found in the official SDK</h2>
+<p>While testing, I found a reproducible bug in the official Python SDK 0.1.30. A malformed API address, like an empty string or an address with a path, is accepted by the constructor. The first call then fails with <code>Unavailable / NoAddress</code>, instead of a clear <code>Invalid</code> error at the start.</p>
+<p>A wrong address should fail fast, with a clear message. I documented the bug with exact reproduction steps in the repo, so the maintainers can check it themselves.</p>
+<p>I also compiled virtax&#x27;s own gRPC protos. All 37 compile. Compiling them showed a third name clash in <code>files.proto</code> that the docs do not mention. My generator fixes all three clashes and makes the stubs a self-contained package.</p>
+<h2>How I built it, step by step</h2>
+<ol><li>Read the virtax docs and the other SDKs first. I copied their words — endpoint forms, IDs, errors, exit codes — instead of inventing my own.</li><li>Built the fake control plane first, because I had no server. Every lifecycle rule lives there: you cannot exec in a hibernated machine, you cannot remove a running one.</li><li>Wrote the client against the fake, so the demo and the tests run anywhere, with no install and no cluster.</li><li>Generated the gRPC transport from virtax&#x27;s own protos and checked that requests serialize correctly and a dead endpoint fails as a typed <code>Unavailable</code> error, exit code 7, not a crash.</li><li>Checked the official Python SDK honestly, found the testing gap and the endpoint bug, and corrected my README to say clearly what this project is and is not.</li><li>Built the chaos transport and the leak audit on top, with deterministic seeds so every failure can be repeated.</li><li>Recorded the demo in my own voice, registered for the hackathon, joined the Discord, and submitted the entry on 1 January 2027. Confirmation received: &quot;Received — Sumedh&#x27;s entry is in.&quot;</li></ol>
+<p>Final check: <strong>17 of 17 tests pass.</strong></p>
+<h2>Try it yourself in 30 seconds</h2>
+<p>No cluster, no install:</p>
+<pre><code>
+git clone https://github.com/rusu30/virtax-py &amp;&amp; cd virtax-py
+
+PYTHONPATH=src python3 -m virtax_py.cli demo        # full lifecycle, fake plane
+PYTHONPATH=src python3 -m virtax_py.cli chaos-demo  # lost answer, rehearsed
+PYTHONPATH=src python3 -m virtax_py.cli doctor      # env / endpoint check
+PYTHONPATH=src python3 -m virtax_py.cli check-host  # can this machine host virtax?
+PYTHONPATH=src python3 -m unittest discover -s tests -v   # 17 tests
+</code></pre>
+<p>The demo creates a disk from an OCI image, a network, and a machine, runs a command inside it, captures a point, forks a clone, hibernates the original, and cleans up. Every line is a real lifecycle call against the fake control plane.</p>
+<h2>Honest limits</h2>
+<p>I will say this clearly, because it matters:</p>
+<ul><li>Everything here is developed and demoed against the fake plane. <strong>It has not run against a real virtax cluster</strong>, because I have no KVM host.</li><li>The gRPC transport is mapped and stub-checked, not cluster-verified.</li><li>Not yet covered: ports, hosts, zones, certificates, secrets, gateways, filesystem access inside a machine, move, resize, and the async API.</li></ul>
+<p>The transport interface is one method per API call, so each missing piece is a small, mechanical addition.</p>
+<h2>Why this matters to me</h2>
+<p>In production, the bad day is not when a call fails cleanly. The bad day is when the change happened and the answer never came back. Most programs are never tested for that day, because testing it needs a real cluster that you can break safely.</p>
+<p>Now a Python program can rehearse that day on a laptop, before it ever touches a real server. That is the whole idea.</p>
+<h2>All links</h2>
+<ul><li>Project (app code): <a href="https://github.com/rusu30/virtax-py">https://github.com/rusu30/virtax-py</a></li><li>Demo video: <a href="https://github.com/rusu30/virtax-py/releases/download/v0.1.0-hackathon/virtax-demo-v2.mp4">https://github.com/rusu30/virtax-py/releases/download/v0.1.0-hackathon/virtax-demo-v2.mp4</a></li><li>Demo release page: <a href="https://github.com/rusu30/virtax-py/releases/tag/v0.1.0-hackathon">https://github.com/rusu30/virtax-py/releases/tag/v0.1.0-hackathon</a></li><li>virtax official site: <a href="https://virtax.dev">https://virtax.dev</a></li><li>virtax hackathon: <a href="https://virtax.dev/hackathon/submit/">https://virtax.dev/hackathon/submit/</a></li><li>Official virtax Python SDK: <a href="https://pypi.org/project/virtax/">https://pypi.org/project/virtax/</a></li><li>My website: <a href="https://sumedhlokhande.in">https://sumedhlokhande.in</a></li><li>My YouTube channel, Production Down Hai: <a href="https://www.youtube.com/@sumedhlokhande">https://www.youtube.com/@sumedhlokhande</a></li></ul>
+<p>Thank you for reading. If you test Python programs that drive infrastructure, I would love to hear how you rehearse the bad day.</p>
+<p>— Sumedh</p>
+</article></main>
+<footer><div class="wrap">
+<p><strong>Production Down Hai by Sumedh</strong> — DevOps, Kubernetes and SRE lessons in simple Hinglish and clear English.</p>
+<div class="links">
+<a href="../../blog/index.html">Blog</a><a href="../../about/index.html">About</a><a href="../../contact/index.html">Contact</a>
+<a href="../../privacy-policy/index.html">Privacy Policy</a><a href="../../terms/index.html">Terms</a><a href="../../disclaimer/index.html">Disclaimer</a>
+<a href="https://youtube.com/@sumedhlokhande">YouTube</a><a href="https://github.com/rusu30">GitHub</a><a href="https://www.linkedin.com/in/sumedh-l-8ab91527b">LinkedIn</a>
+</div><p>© <span data-year>2026</span> Sumedh Keshavrao Lokhande. Ghabrao mat. Pehle logs dekho.</p>
+</div></footer>
+<script src="../../assets/js/main.js?v=20261229c" defer></script>
+</body></html>
