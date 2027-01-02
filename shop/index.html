@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dukaan Express — Sample Shop by Sumedh</title>
+<meta name="description" content="Sample e-commerce shop demo by Sumedh Lokhande. Categories, search, offers and cart. Demo only — no real order, payment or delivery.">
+<meta name="theme-color" content="#0c831f">
+<link rel="canonical" href="https://sumedhlokhande.in/shop/">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f4f6f4;color:#17211a;padding-bottom:92px}
+a{color:inherit}button{font:inherit;cursor:pointer}
+.sample{background:#17211a;color:#fff;text-align:center;padding:8px 12px;font-size:13px;font-weight:700}
+.sample span{color:#f8cb46}
+header{background:linear-gradient(135deg,#f8cb46,#ffe58a);padding:14px 16px 16px;position:sticky;top:0;z-index:20;box-shadow:0 2px 14px #0002}
+.top{max-width:1120px;margin:auto;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.brand{font-size:26px;font-weight:900;letter-spacing:-.5px}.brand i{color:#0c831f;font-style:normal}
+.deliver{font-size:13px;margin-top:2px}.deliver b{font-size:17px}
+.cartBtn{background:#0c831f;color:#fff;border:0;border-radius:12px;padding:11px 14px;font-weight:800;min-width:104px}
+.search{max-width:1120px;margin:13px auto 0;display:flex;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px #0002}
+.search input{flex:1;border:0;outline:0;padding:14px;font-size:16px;min-width:0}
+.search button{border:0;background:#fff;padding:0 16px;font-size:20px}
+main{max-width:1120px;margin:auto;padding:16px}
+.offers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.offer{border-radius:18px;padding:18px;color:#fff;min-height:112px}
+.offer h2{margin:0 0 6px;font-size:22px}.offer p{margin:0;opacity:.94}
+.o1{background:linear-gradient(135deg,#0c831f,#25a244)}.o2{background:linear-gradient(135deg,#7b2d8b,#b13aa0)}.o3{background:linear-gradient(135deg,#e65100,#f28c28)}
+.offer button{margin-top:12px;border:0;border-radius:999px;padding:7px 12px;font-weight:800;background:#fff;color:#17211a}
+h2.sec{margin:24px 0 12px;font-size:21px}
+.cats{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.cat{background:#fff;border:2px solid transparent;border-radius:16px;padding:12px 4px;text-align:center;font-size:12px;font-weight:700}
+.cat .ic{font-size:30px;display:block;margin-bottom:5px}.cat.active{border-color:#0c831f;background:#eaf7ec}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0 4px}
+.chip{border:1px solid #cfd8cf;background:#fff;border-radius:999px;padding:8px 13px;font-weight:700}
+.chip.active{background:#17211a;color:#fff}
+select{margin-left:auto;padding:9px;border-radius:10px;border:1px solid #cfd8cf;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.card{background:#fff;border-radius:18px;padding:13px;position:relative;display:flex;flex-direction:column;box-shadow:0 1px 5px #0001}
+.off{position:absolute;left:10px;top:10px;background:#256fef;color:#fff;font-size:11px;font-weight:900;border-radius:7px;padding:4px 6px;z-index:1}
+.pic{height:118px;border-radius:14px;background:linear-gradient(145deg,#fff8d6,#eaf7ec);display:grid;place-items:center;font-size:62px}
+.unit{font-size:12px;color:#667;margin-top:10px}.name{font-weight:800;line-height:1.3;margin:3px 0;min-height:42px}
+.meta{font-size:12px;color:#0c831f;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:auto;padding-top:12px}
+.price{font-weight:900}.mrp{color:#889;text-decoration:line-through;font-size:13px;font-weight:500}
+.add{border:1px solid #0c831f;color:#0c831f;background:#f2fbf3;border-radius:10px;padding:8px 18px;font-weight:900}
+.qty{display:flex;align-items:center;background:#0c831f;color:#fff;border-radius:10px;overflow:hidden}
+.qty button{background:transparent;color:#fff;border:0;width:32px;height:36px;font-size:20px;font-weight:900}.qty b{min-width:20px;text-align:center}
+.empty{background:#fff;border-radius:18px;padding:34px;text-align:center}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid #ddd;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.bottomIn{max-width:1120px;margin:auto;display:flex;gap:10px;align-items:center}
+.nav{display:flex;gap:4px}.nav button{border:0;background:#fff;padding:7px 10px;font-size:12px;font-weight:800;border-radius:10px}
+.viewCart{flex:1;background:#0c831f;color:#fff;border:0;border-radius:13px;padding:14px;font-weight:900;font-size:16px}
+.viewCart:disabled{background:#a8b8aa}
+.drawer{position:fixed;inset:0;background:#0008;z-index:50;display:none}
+.drawer.open{display:block}
+.sheet{position:absolute;right:0;top:0;bottom:0;width:min(460px,100%);background:#f4f6f4;overflow:auto;padding:16px}
+.sheetHead{display:flex;justify-content:space-between;align-items:center}.sheetHead h2{margin:4px 0}
+.close{border:0;background:#fff;border-radius:50%;width:38px;height:38px;font-size:20px}
+.box{background:#fff;border-radius:16px;padding:15px;margin:12px 0}
+.line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #eee}.line:last-child{border:0}
+.green{color:#0c831f;font-weight:800}.muted{color:#667;font-size:13px}
+.promo{display:flex;gap:8px}.promo input{flex:1;min-width:0;padding:11px;border:1px solid #ccc;border-radius:10px;text-transform:uppercase}
+.promo button{background:#17211a;color:#fff;border:0;border-radius:10px;padding:0 16px;font-weight:800}
+.checkout{width:100%;background:#0c831f;color:#fff;border:0;border-radius:13px;padding:16px;font-weight:900;font-size:16px}
+.notice{background:#fff3cd;border:1px solid #f0d27a;border-radius:13px;padding:12px;font-size:14px}
+.progress{height:8px;background:#e3e8e3;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:#0c831f;width:0}
+footer{max-width:1120px;margin:auto;padding:8px 16px 24px;color:#667;font-size:13px}
+@media(max-width:760px){.offers{grid-template-columns:1fr 1fr 1fr;overflow:auto}.offer{min-width:220px}.cats{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(2,1fr)}.brand{font-size:22px}.deliver b{font-size:15px}.nav{display:none}.pic{height:104px;font-size:54px}}
+</style>
+</head>
+<body>
+<div class="sample">SAMPLE SHOP DEMO — <span>sample products only. No real order, payment or delivery.</span></div>
+<header>
+  <div class="top">
+    <div>
+      <div class="brand">Dukaan<i>Express</i></div>
+      <div class="deliver">⚡ Delivery in <b>10 minutes</b> <span class="muted">(sample UI)</span><br>📍 Home — Mudkhed / Nanded <span class="muted">(demo location)</span></div>
+    </div>
+    <button class="cartBtn" onclick="openCart()">🛒 Cart<br><span id="headCart">0 items</span></button>
+  </div>
+  <div class="search"><button aria-label="Search">🔎</button><input id="q" type="search" placeholder='Search "milk", "shoes", "atta"…' oninput="render()"></div>
+</header>
+
+<main>
+  <section class="offers" aria-label="Offers">
+    <div class="offer o1"><h2>₹100 OFF*</h2><p>Sample code <b>FIRST100</b> on ₹499+</p><button onclick="applyPromo('FIRST100')">Apply code</button></div>
+    <div class="offer o2"><h2>Free delivery*</h2><p>Sample cart ₹299 and above</p><button onclick="document.getElementById('products').scrollIntoView()">Shop now</button></div>
+    <div class="offer o3"><h2>Up to 40% OFF</h2><p>Sample offers on daily items</p><button onclick="setOfferOnly(true)">See offers</button></div>
+  </section>
+
+  <h2 class="sec">Shop by category</h2>
+  <section class="cats" id="cats"></section>
+
+  <div class="tools" id="products">
+    <button class="chip active" id="allChip" onclick="setOfferOnly(false)">All products</button>
+    <button class="chip" id="offerChip" onclick="setOfferOnly(true)">🏷️ Offers only</button>
+    <select id="sort" onchange="render()" aria-label="Sort products">
+      <option value="pop">Sort: Popular</option>
+      <option value="low">Price: Low to High</option>
+      <option value="high">Price: High to Low</option>
+      <option value="off">Discount: High first</option>
+    </select>
+  </div>
+  <p class="muted" id="count"></p>
+  <section class="grid" id="grid"></section>
+  <div class="empty" id="empty" hidden><h3>Product sapadla nahi</h3><p>Search kinva category badlun bagha.</p><button class="chip" onclick="resetFilters()">Show all products</button></div>
+</main>
+
+<footer>
+  Built from Sumedh's e-commerce DevOps project idea. This live page is a free static demo: cart is saved only in your browser.
+  Real shop sathi backend, database, payment ani delivery partner lagel — te ya demo madhe connected nahi.
+  <br><a href="https://github.com/rusu30/ecommerce-platform">GitHub project</a> · <a href="/">sumedhlokhande.in</a>
+</footer>
+
+<div class="bottom"><div class="bottomIn">
+  <nav class="nav"><button onclick="scrollTo({top:0,behavior:'smooth'})">🏠<br>Home</button><button onclick="document.getElementById('cats').scrollIntoView()">▦<br>Categories</button></nav>
+  <button class="viewCart" id="viewCart" onclick="openCart()">Cart rikama ahe — product add kara</button>
+</div></div>
+
+<div class="drawer" id="drawer" onclick="if(event.target===this)closeCart()">
+  <aside class="sheet" aria-label="Cart">
+    <div class="sheetHead"><div><h2>Your Cart</h2><div class="muted">⚡ Sample delivery in 10 minutes</div></div><button class="close" onclick="closeCart()">×</button></div>
+    <div class="box" id="freeBox"></div>
+    <div class="box" id="cartLines"></div>
+    <div class="box">
+      <b>Promo code</b><p class="muted">Try FIRST100 (₹100 off on ₹499+) or DUKAAN50 (₹50 off on ₹299+)</p>
+      <div class="promo"><input id="promo" placeholder="Enter code"><button onclick="applyPromo(document.getElementById('promo').value)">Apply</button></div>
+      <p id="promoMsg" class="muted"></p>
+    </div>
+    <div class="box" id="bill"></div>
+    <div class="notice"><b>Demo checkout:</b> ya page var real order, payment kinva delivery hot nahi. He fakt shop kasa disel / chalel yacha sample ahe.</div>
+    <p><button class="checkout" onclick="demoCheckout()">Demo checkout bagha →</button></p>
+    <p id="demoMsg" class="green"></p>
+  </aside>
+</div>
+
+<script>
+const PRODUCTS=[
+{id:1,name:"Running Shoes (Sample)",cat:"Fashion",icon:"👟",unit:"1 pair",price:1499,mrp:2499,time:"10 min"},
+{id:2,name:"Cotton T-Shirt (Sample)",cat:"Fashion",icon:"👕",unit:"1 piece",price:799,mrp:1299,time:"10 min"},
+{id:3,name:"Smart Watch (Sample)",cat:"Fashion",icon:"⌚",unit:"1 piece",price:2999,mrp:4999,time:"10 min"},
+{id:4,name:"Fresh Milk (Sample)",cat:"Dairy",icon:"🥛",unit:"500 ml",price:27,mrp:30,time:"8 min"},
+{id:5,name:"Curd Cup (Sample)",cat:"Dairy",icon:"🍶",unit:"400 g",price:35,mrp:40,time:"8 min"},
+{id:6,name:"Paneer (Sample)",cat:"Dairy",icon:"🧀",unit:"200 g",price:85,mrp:99,time:"8 min"},
+{id:7,name:"Brown Bread (Sample)",cat:"Dairy",icon:"🍞",unit:"400 g",price:45,mrp:55,time:"8 min"},
+{id:8,name:"Banana (Sample)",cat:"Fruits & Veg",icon:"🍌",unit:"1 dozen",price:59,mrp:80,time:"9 min"},
+{id:9,name:"Apple (Sample)",cat:"Fruits & Veg",icon:"🍎",unit:"500 g",price:119,mrp:160,time:"9 min"},
+{id:10,name:"Tomato (Sample)",cat:"Fruits & Veg",icon:"🍅",unit:"500 g",price:24,mrp:35,time:"9 min"},
+{id:11,name:"Onion (Sample)",cat:"Fruits & Veg",icon:"🧅",unit:"1 kg",price:38,mrp:50,time:"9 min"},
+{id:12,name:"Potato (Sample)",cat:"Fruits & Veg",icon:"🥔",unit:"1 kg",price:32,mrp:45,time:"9 min"},
+{id:13,name:"Atta (Sample)",cat:"Grocery",icon:"🌾",unit:"5 kg",price:229,mrp:280,time:"12 min"},
+{id:14,name:"Rice (Sample)",cat:"Grocery",icon:"🍚",unit:"5 kg",price:349,mrp:425,time:"12 min"},
+{id:15,name:"Tur Dal (Sample)",cat:"Grocery",icon:"🫘",unit:"1 kg",price:139,mrp:170,time:"12 min"},
+{id:16,name:"Sugar (Sample)",cat:"Grocery",icon:"🍬",unit:"1 kg",price:45,mrp:55,time:"12 min"},
+{id:17,name:"Tea Powder (Sample)",cat:"Grocery",icon:"🍵",unit:"250 g",price:125,mrp:150,time:"12 min"},
+{id:18,name:"Potato Chips (Sample)",cat:"Snacks",icon:"🥔",unit:"90 g",price:20,mrp:25,time:"8 min"},
+{id:19,name:"Roasted Peanuts (Sample)",cat:"Snacks",icon:"🥜",unit:"200 g",price:49,mrp:65,time:"8 min"},
+{id:20,name:"Chocolate (Sample)",cat:"Snacks",icon:"🍫",unit:"50 g",price:40,mrp:50,time:"8 min"},
+{id:21,name:"Biscuits (Sample)",cat:"Snacks",icon:"🍪",unit:"300 g",price:35,mrp:45,time:"8 min"},
+{id:22,name:"Cold Drink (Sample)",cat:"Drinks",icon:"🥤",unit:"750 ml",price:40,mrp:45,time:"8 min"},
+{id:23,name:"Orange Juice (Sample)",cat:"Drinks",icon:"🧃",unit:"1 L",price:99,mrp:120,time:"8 min"},
+{id:24,name:"Mineral Water (Sample)",cat:"Drinks",icon:"💧",unit:"1 L",price:20,mrp:25,time:"8 min"},
+{id:25,name:"Soap (Sample)",cat:"Personal Care",icon:"🧼",unit:"100 g",price:32,mrp:40,time:"10 min"},
+{id:26,name:"Shampoo (Sample)",cat:"Personal Care",icon:"🧴",unit:"180 ml",price:119,mrp:149,time:"10 min"},
+{id:27,name:"Toothpaste (Sample)",cat:"Personal Care",icon:"🪥",unit:"150 g",price:85,mrp:105,time:"10 min"},
+{id:28,name:"Hand Wash (Sample)",cat:"Personal Care",icon:"🫧",unit:"200 ml",price:69,mrp:89,time:"10 min"}
+];
+const CATS=[["All","🛍️"],["Grocery","🌾"],["Fruits & Veg","🥦"],["Dairy","🥛"],["Snacks","🍪"],["Drinks","🥤"],["Personal Care","🧴"],["Fashion","👟"]];
+let category="All",offerOnly=false,promoCode="";
+let cart={};
+try{cart=JSON.parse(localStorage.getItem("dukaan-sample-cart")||"{}")}catch(e){cart={}}
+const money=n=>"₹"+n.toLocaleString("en-IN");
+const byId=id=>PRODUCTS.find(p=>p.id===id);
+const offPct=p=>Math.round((1-p.price/p.mrp)*100);
+function save(){try{localStorage.setItem("dukaan-sample-cart",JSON.stringify(cart))}catch(e){}}
+function cartItems(){return Object.entries(cart).map(([id,q])=>({p:byId(+id),q})).filter(x=>x.p&&x.q>0)}
+function totals(){
+  const items=cartItems();
+  const subtotal=items.reduce((s,x)=>s+x.p.price*x.q,0);
+  const mrpTotal=items.reduce((s,x)=>s+x.p.mrp*x.q,0);
+  let discount=0;
+  if(promoCode==="FIRST100"&&subtotal>=499)discount=100;
+  if(promoCode==="DUKAAN50"&&subtotal>=299)discount=50;
+  const delivery=subtotal===0?0:(subtotal-discount>=299?0:25);
+  return{count:items.reduce((s,x)=>s+x.q,0),subtotal,mrpTotal,savings:mrpTotal-subtotal+discount,discount,delivery,total:subtotal-discount+delivery};
+}
+function change(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];save();render();renderCart()}
+function setCat(c){category=c;render()}
+function setOfferOnly(v){offerOnly=v;render();document.getElementById("products").scrollIntoView({behavior:"smooth"})}
+function resetFilters(){category="All";offerOnly=false;document.getElementById("q").value="";render()}
+function applyPromo(code){
+  promoCode=(code||"").trim().toUpperCase();
+  document.getElementById("promo").value=promoCode;
+  openCart();renderCart();
+}
+function renderCats(){
+  document.getElementById("cats").innerHTML=CATS.map(([c,ic])=>
+   `<button class="cat ${category===c?"active":""}" onclick="setCat('${c}')"><span class="ic">${ic}</span>${c}</button>`).join("");
+}
+function render(){
+  renderCats();
+  document.getElementById("allChip").classList.toggle("active",!offerOnly);
+  document.getElementById("offerChip").classList.toggle("active",offerOnly);
+  const q=document.getElementById("q").value.trim().toLowerCase();
+  let list=PRODUCTS.filter(p=>(category==="All"||p.cat===category)&&(!offerOnly||offPct(p)>=20)&&(!q||(p.name+" "+p.cat).toLowerCase().includes(q)));
+  const sort=document.getElementById("sort").value;
+  if(sort==="low")list.sort((a,b)=>a.price-b.price);
+  if(sort==="high")list.sort((a,b)=>b.price-a.price);
+  if(sort==="off")list.sort((a,b)=>offPct(b)-offPct(a));
+  document.getElementById("count").textContent=list.length+" sample products"+(category!=="All"?" in "+category:"");
+  document.getElementById("empty").hidden=list.length>0;
+  document.getElementById("grid").innerHTML=list.map(p=>{
+    const qn=cart[p.id]||0;
+    const btn=qn?`<div class="qty"><button onclick="change(${p.id},-1)" aria-label="Remove one">−</button><b>${qn}</b><button onclick="change(${p.id},1)" aria-label="Add one">+</button></div>`
+                 :`<button class="add" onclick="change(${p.id},1)">ADD</button>`;
+    return `<article class="card"><span class="off">${offPct(p)}% OFF</span><div class="pic">${p.icon}</div>
+      <div class="unit">${p.unit} · ${p.cat}</div><div class="name">${p.name}</div>
+      <div class="meta">⚡ ${p.time} sample delivery</div>
+      <div class="row"><div class="price">${money(p.price)} <span class="mrp">${money(p.mrp)}</span></div>${btn}</div></article>`;
+  }).join("");
+  const t=totals();
+  document.getElementById("headCart").textContent=t.count+" items · "+money(t.subtotal);
+  const vc=document.getElementById("viewCart");
+  vc.disabled=t.count===0;
+  vc.textContent=t.count?`🛒 ${t.count} items · ${money(t.total)} — View Cart →`:"Cart rikama ahe — product add kara";
+}
+function renderCart(){
+  const items=cartItems(),t=totals();
+  const need=Math.max(0,299-(t.subtotal-t.discount));
+  document.getElementById("freeBox").innerHTML=t.subtotal===0
+    ?"<b>Free delivery*</b><p class='muted'>₹299+ sample cart var delivery free.</p>"
+    :(need?`<b>Ajun ${money(need)} add kara</b><p class='muted'>Mag sample delivery free hoil.</p><div class="progress"><i style="width:${Math.min(100,(t.subtotal-t.discount)/299*100)}%"></i></div>`
+          :"<b class='green'>🎉 Free sample delivery unlocked</b>");
+  document.getElementById("cartLines").innerHTML=items.length?items.map(({p,q})=>
+    `<div class="line"><div>${p.icon} <b>${p.name}</b><br><span class="muted">${p.unit} · ${money(p.price)}</span></div>
+     <div style="text-align:right"><div class="qty"><button onclick="change(${p.id},-1)">−</button><b>${q}</b><button onclick="change(${p.id},1)">+</button></div><b>${money(p.price*q)}</b></div></div>`).join("")
+    :"<p>Cart rikama ahe.</p><button class='chip' onclick='closeCart()'>Products bagha</button>";
+  document.getElementById("bill").innerHTML=`<b>Bill details (sample)</b>
+    <div class="line"><span>Items total</span><b>${money(t.subtotal)}</b></div>
+    <div class="line"><span>Promo discount ${promoCode?"("+promoCode+")":""}</span><b class="green">− ${money(t.discount)}</b></div>
+    <div class="line"><span>Delivery</span><b>${t.delivery?money(t.delivery):"FREE"}</b></div>
+    <div class="line"><span><b>To pay (demo)</b></span><b>${money(t.total)}</b></div>
+    <p class="green">Total sample savings: ${money(t.savings)}</p>`;
+  const msg=document.getElementById("promoMsg");
+  if(!promoCode)msg.textContent="";
+  else if(t.discount)msg.textContent="✅ "+promoCode+" apply zala.";
+  else if(promoCode==="FIRST100")msg.textContent="FIRST100 sathi cart ₹499+ pahije.";
+  else if(promoCode==="DUKAAN50")msg.textContent="DUKAAN50 sathi cart ₹299+ pahije.";
+  else msg.textContent="Ha code sample madhe nahi.";
+}
+function openCart(){renderCart();document.getElementById("drawer").classList.add("open")}
+function closeCart(){document.getElementById("drawer").classList.remove("open")}
+function demoCheckout(){
+  const t=totals();
+  document.getElementById("demoMsg").textContent=t.count
+    ?`Demo summary ready: ${t.count} items, ${money(t.total)}. Real order/payment connected nahi — ha fakt sample ahe.`
+    :"Aadhi cart madhe product add kara.";
+}
+render();renderCart();
+</script>
+</body>
+</html>
